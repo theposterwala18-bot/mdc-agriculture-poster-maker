@@ -1,0 +1,10 @@
+.tools-directory-intro{padding:clamp(18px,4vw,34px);border-radius:17px;background:#104d3b;color:white}
+.tools-directory-intro>a{display:inline-flex;min-height:34px;align-items:center;color:#e0f3e9;text-decoration:none;margin-bottom:9px}
+.tools-directory-intro .tool-tag{color:#174b39;background:#d9ecdf;margin:0 0 .65rem}
+.tools-directory-intro p{color:#e3f4eb}.tools-directory-intro .tools-directory-punjabi{margin-top:.45rem}
+.tools-category{margin:24px 0;scroll-margin-top:58px}.tools-category h2{font-size:1.2rem;margin:0 0 .65rem}
+.tools-directory .tool-card-link small{line-height:1.42}
+.tools-directory-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:28px}
+.tools-directory-footer h2{margin:0 0 5px}.tools-directory-footer p{margin:0;font-size:.9rem}
+.tools-directory-links{display:flex;gap:.5rem;flex-wrap:wrap;margin:18px 0;color:#406555;font-size:.85rem}
+.tools-directory-links a{color:#255e47}

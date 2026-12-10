@@ -4,7 +4,7 @@ let urls=[];const report=(message,failed=false)=>{$("formatStatus").textContent=
 const fileTypes=new Set(["image/jpeg","image/png","image/webp"]);
 function clear(){
  for(const url of urls)URL.revokeObjectURL(url);
- urls=[];$("formatZip").hidden=true;$("formatResults").replaceChildren();
+ urls=[];$("formatZip").hidden=true;$("formatZip").removeAttribute("href");$("formatResults").replaceChildren();
 }
 function isHeic(file){return /\.(heic|heif)$/i.test(file.name)||["image/heic","image/heif"].includes(file.type)}
 function sourceImage(file){
@@ -24,7 +24,8 @@ async function convert(file,mime,quality){
  }
  if(!fileTypes.has(source.type)){
   // Some browsers return an empty MIME for supported formats; try native image decoding.
-  if(!isHeic(file)&&!fileTypes.has(file.type))throw Error("Unsupported image format");
+  const rasterFallback=(!file.type||file.type==="application/octet-stream")&&/\.(?:jpe?g|png|webp)$/i.test(file.name);
+  if(!isHeic(file)&&!rasterFallback)throw Error("Unsupported image format");
  }
  const img=await sourceImage(source);
  if(img.naturalWidth*img.naturalHeight>32e6)throw Error("Image exceeds 32 megapixels");
@@ -36,12 +37,17 @@ async function convert(file,mime,quality){
   canvas.toBlob(blob=>blob&&blob.type===mime?resolve(blob):reject(Error("Output format not supported on this browser")),mime,quality);
  });
 }
-$("formatQuality").addEventListener("input",()=>{$("formatQualityValue").textContent=$("formatQuality").value+"%"});
+const inputIds=["formatFiles","outputFormat","formatQuality"];
+function resetFormat(){clear();report("Ready to convert photos.")}
+$("formatFiles").addEventListener("change",resetFormat);
+$("outputFormat").addEventListener("change",resetFormat);
+$("formatQuality").addEventListener("input",()=>{$("formatQualityValue").textContent=$("formatQuality").value+"%";resetFormat()});
 $("convertFormat").addEventListener("click",async()=>{
  const files=Array.from($("formatFiles").files||[]);
  if(!files.length||files.length>15){report("Select 1 to 15 photos",true);return}
  if(files.some(file=>!file.size||file.size>35*1048576)){report("Each photo must be under 35 MB",true);return}
- const button=$("convertFormat");button.disabled=true;clear();
+ const button=$("convertFormat");button.disabled=true;for(const id of inputIds)$(id).disabled=true;clear();
+ try{
  const mime=$("outputFormat").value,q=Number($("formatQuality").value)/100;
  const ext=mime==="image/png"?"png":mime==="image/webp"?"webp":"jpg";
  const result=[];let failures=0;
@@ -62,6 +68,6 @@ $("convertFormat").addEventListener("click",async()=>{
   catch(error){report("ZIP creation failed: "+error.message,true)}
  }
  report(result.length+" files converted"+(failures?" • "+failures+" failed":""),failures>0);
- button.disabled=false;
+ }finally{button.disabled=false;for(const id of inputIds)$(id).disabled=false}
 });
 window.addEventListener("pagehide",clear);

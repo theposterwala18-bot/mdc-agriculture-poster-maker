@@ -30,22 +30,19 @@ service cloud.firestore {
         allow get: if member(uid);
         allow list: if member(uid) && request.query.limit <= 100;
         allow create: if member(uid) && threadExists(uid) && validNew();
-        allow update: if member(uid) && resource.data.sender == request.auth.uid &&
-          resource.data.state == 'sent' && request.resource.data.state == 'unsent' &&
-          request.resource.data.text == '' &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','text']);
+        allow update: if false;
         allow delete: if false;
       }
     }
     match /tpwChatViews/{uid}/threads/{threadId} {
       function ownView() { return signed() && request.auth.uid == uid && member(threadId); }
       allow get, list: if ownView();
-      allow create, update: if ownView() && request.resource.data.keys().hasOnly(['archived']) &&
-        request.resource.data.archived is bool;
+      allow create, update: if owner() && ownView() && request.resource.data.keys().hasOnly(['archived','removed']) &&
+        request.resource.data.archived is bool && request.resource.data.get('removed', false) is bool;
       allow delete: if false;
       match /hidden/{mid} {
         allow get, list: if ownView();
-        allow create, update: if ownView() && request.resource.data.keys().hasOnly(['hidden']) &&
+        allow create, update: if owner() && ownView() && request.resource.data.keys().hasOnly(['hidden']) &&
           request.resource.data.hidden is bool;
         allow delete: if false;
       }

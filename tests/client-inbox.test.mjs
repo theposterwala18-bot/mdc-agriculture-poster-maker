@@ -40,3 +40,15 @@ test("Inbox binds Firestore to the existing poster Google Auth app",async()=>{
    assert.match(html,/src="auth\.js\?/);
  }
 });
+
+
+test("Only owner gets archive and trash; author cannot withdraw their message",async()=>{
+ const read=f=>readFile(new URL("../"+f,import.meta.url),"utf8");
+ const [html,js,rules]=await Promise.all([read("dist/client-inbox.html"),read("dist/client-inbox.js"),read("firestore.inbox.rules")]);
+ assert.match(html,/id="inboxOwnerFilters" hidden/);
+ assert.match(js,/inboxOwnerActions"\)\.hidden = !owner/);
+ assert.match(js,/if \(owner\) button\(wasHidden/);
+ assert.doesNotMatch(js,/unsendData|ਦੋਵਾਂ ਲਈ ਵਾਪਸ ਲਵੋ/);
+ assert.match(rules,/allow create, update: if owner\(\) && ownView\(\)/);
+ assert.match(rules,/allow update: if false/);
+});

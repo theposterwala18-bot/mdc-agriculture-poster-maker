@@ -7,10 +7,10 @@
 <p id="inboxStatus" role="status" aria-live="polite">Login ਕਰੋ।</p>
 <p class="support-note">ਸਾਈਟ ਜਾਂ ਪੋਸਟਰ ਬਣਾਉਣ ਵਿੱਚ ਦਿੱਕਤ ਹੈ? ਸੁਨੇਹਾ ਛੱਡੋ। ਜਵਾਬ ਇੱਥੇ ਹੀ ਮਿਲੇਗਾ। ਪਾਸਵਰਡ, OTP ਜਾਂ ਭੁਗਤਾਨ ਦੀ ਜਾਣਕਾਰੀ ਨਾ ਭੇਜੋ। <a href="./privacy-policy.html">ਨਿੱਜਤਾ ਨੀਤੀ</a> · <a href="./contact.html">ਹੋਰ ਸੰਪਰਕ</a></p>
 <main id="inbox" hidden>
- <aside><h2>ਚੈਟਾਂ</h2><label><input type="checkbox" id="inboxArchived"> Archive ਵੇਖੋ</label><ul id="inboxThreads"></ul>
+ <aside><h2>ਚੈਟਾਂ</h2><div id="inboxOwnerFilters" hidden><label for="inboxFilter">ਚੈਟਾਂ ਵੇਖੋ</label><select id="inboxFilter"><option value="active">ਚੱਲ ਰਹੀਆਂ</option><option value="archived">Archive</option><option value="removed">ਹਟਾਈਆਂ ਚੈਟਾਂ</option></select></div><ul id="inboxThreads"></ul>
 </aside>
- <section id="inboxConversation" hidden><div class="conversation-title"><h2 id="inboxClient"></h2><button id="inboxArchive" type="button"></button></div>
- <label><input type="checkbox" id="inboxShowHidden"> ਮੇਰੇ ਲੁਕਾਏ ਸੁਨੇਹੇ ਵੇਖੋ</label>
+ <section id="inboxConversation" hidden><div class="conversation-title"><h2 id="inboxClient"></h2><div id="inboxOwnerActions" hidden><button id="inboxArchive" type="button"></button> <button id="inboxRemove" type="button"></button></div></div>
+ <label id="inboxOwnerHidden" hidden><input type="checkbox" id="inboxShowHidden"> ਮੇਰੇ ਲੁਕਾਏ ਸੁਨੇਹੇ ਵੇਖੋ</label>
  <ol id="inboxMessages" aria-label="ਚੈਟ ਸੁਨੇਹੇ"></ol>
  <button id="inboxNewer" type="button" hidden>ਨਵੇਂ ਸੁਨੇਹੇ ਵੇਖੋ</button>
  <button id="inboxOlder" type="button" hidden>ਪੁਰਾਣੇ ਸੁਨੇਹੇ ਵੇਖੋ</button>

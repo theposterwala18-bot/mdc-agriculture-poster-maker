@@ -33,15 +33,18 @@ try {
   await assertFails(setDoc(message(ad,"file"),{...m("alice"),fileName:"demo.jpg"}));
   await assertFails(setDoc(message(ad,"blank"),m("alice","sent","")));
   await assertFails(setDoc(message(ad,"fake-owner"),m(ownerUID)));
-  await assertSucceeds(updateDoc(message(ad,"one"),{state:"unsent",text:""}));
-  assert.equal((await getDoc(message(od,"one"))).data().text,"");
+  await assertFails(updateDoc(message(ad,"one"),{state:"unsent",text:""}));
+  assert.equal((await getDoc(message(od,"one"))).data().text,"Hi");
   const ownView=db=>doc(db,"tpwChatViews","alice","threads","alice");
-  await assertSucceeds(setDoc(ownView(ad),{archived:true}));
+  await assertFails(setDoc(ownView(ad),{archived:true}));
   await assertFails(getDoc(ownView(od)));
-  await assertSucceeds(setDoc(ownView(ad),{archived:false}));
+  const ownerView=doc(od,"tpwChatViews",ownerUID,"threads","alice");
+  await assertSucceeds(setDoc(ownerView,{archived:true,removed:false}));
+  await assertSucceeds(setDoc(ownerView,{archived:false,removed:true}));
+  await assertSucceeds(setDoc(ownerView,{archived:false,removed:false}));
   const hideDB=collection(ownView(ad),"hidden");
-  await assertSucceeds(setDoc(doc(hideDB,"one"),{hidden:true}));
+  await assertFails(setDoc(doc(hideDB,"one"),{hidden:true}));
   await assertSucceeds(getDocs(hideDB));
-  await assertSucceeds(setDoc(doc(hideDB,"one"),{hidden:false}));
+  await assertSucceeds(setDoc(doc(collection(ownerView,"hidden"),"one"),{hidden:true}));
   console.log("Firebase emulator: private text, forged attachment rejection, visibility, and unsend assertions passed.");
 } finally { await env.cleanup(); }

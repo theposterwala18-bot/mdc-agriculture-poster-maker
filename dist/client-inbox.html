@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Client Inbox | The Poster Wala</title>
+<link rel="stylesheet" href="./auth.css"><link rel="stylesheet" href="./client-inbox.css"></head>
+<body>
+<header><a href="./index.html">← The Poster Wala</a><h1>ਮਦਦ ਲਈ ਚੈਟ</h1><button id="inboxLogin" type="button">Google ਨਾਲ Login ਕਰੋ</button><button id="inboxLogout" type="button" hidden>Logout</button></header>
+<p id="inboxStatus" role="status" aria-live="polite">Login ਕਰੋ।</p>
+<p class="support-note">ਸਾਈਟ ਜਾਂ ਪੋਸਟਰ ਬਣਾਉਣ ਵਿੱਚ ਦਿੱਕਤ ਹੈ? ਸੁਨੇਹਾ ਛੱਡੋ। ਜਵਾਬ ਇੱਥੇ ਹੀ ਮਿਲੇਗਾ। ਪਾਸਵਰਡ, OTP ਜਾਂ ਭੁਗਤਾਨ ਦੀ ਜਾਣਕਾਰੀ ਨਾ ਭੇਜੋ। <a href="./privacy-policy.html">ਨਿੱਜਤਾ ਨੀਤੀ</a> · <a href="./contact.html">ਹੋਰ ਸੰਪਰਕ</a></p>
+<main id="inbox" hidden>
+ <aside><h2>ਚੈਟਾਂ</h2><label><input type="checkbox" id="inboxArchived"> Archive ਵੇਖੋ</label><ul id="inboxThreads"></ul>
+</aside>
+ <section id="inboxConversation" hidden><div class="conversation-title"><h2 id="inboxClient"></h2><button id="inboxArchive" type="button"></button></div>
+ <label><input type="checkbox" id="inboxShowHidden"> ਮੇਰੇ ਲੁਕਾਏ ਸੁਨੇਹੇ ਵੇਖੋ</label>
+ <ol id="inboxMessages" aria-label="ਚੈਟ ਸੁਨੇਹੇ"></ol>
+ <button id="inboxNewer" type="button" hidden>ਨਵੇਂ ਸੁਨੇਹੇ ਵੇਖੋ</button>
+ <button id="inboxOlder" type="button" hidden>ਪੁਰਾਣੇ ਸੁਨੇਹੇ ਵੇਖੋ</button>
+ <form id="inboxCompose"><label for="inboxText">ਸੁਨੇਹਾ</label><textarea id="inboxText" rows="3" maxlength="4000" required></textarea>
+ <button id="inboxSend">ਭੇਜੋ</button></form></section>
+</main>
+<script type="module" src="./client-inbox.js"></script>
+</body></html>

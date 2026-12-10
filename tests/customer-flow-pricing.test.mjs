@@ -63,3 +63,13 @@ test("homepage features templates before portfolio and pricing, and preserves ca
  assert.match(notice,/data-hide-resolved-payment-notice/);
  for(const page of ["assets/support-chat.svg","professional-home.css","home-preview-cards.js"])await access(new URL(page,root));
 });
+
+test("key English actions have concise Punjabi guidance without changing their routes",async()=>{
+ const [home,quote,chat]=await Promise.all([read("index.html"),read("design-quote.html"),read("client-inbox.html")]);
+ assert.match(home,/href="#moduleGroups">Browse Templates[\s\S]*?<small lang="pa">ਤਿਆਰ ਡਿਜ਼ਾਈਨ ਚੁਣੋ<\/small>/u);
+ assert.match(home,/href="design-quote.html">Get a Custom Quote[\s\S]*?<small lang="pa">ਆਪਣੇ ਡਿਜ਼ਾਈਨ ਦੀ ਕੀਮਤ ਪੁੱਛੋ<\/small>/u);
+ assert.match(home,/Support Chat<small lang="pa">ਮਦਦ ਲਈ ਚੈਟ<\/small>/u);
+ assert.match(quote,/id="quoteContactHint" lang="pa"/);
+ assert.match(chat,/making a poster\?[\s\S]*?<p lang="pa">/u);
+ for(const html of [home,quote,chat])assert.match(html,/<html lang="en">/);
+});

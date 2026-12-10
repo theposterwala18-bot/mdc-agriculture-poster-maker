@@ -1,8 +1,8 @@
 import "./auth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { collection, doc, getDoc, getFirestore, limit, onSnapshot, orderBy,
-  query, serverTimestamp, setDoc, startAfter, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { messageData, unsendData, visibleMessage } from "./client-inbox-core.js";
+  query, serverTimestamp, setDoc, startAfter, writeBatch } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { messageData, visibleMessage } from "./client-inbox-core.js";
 
 const auth = window.ThePosterWalaAuth;
 const db = getFirestore(auth.auth.app);
@@ -44,15 +44,18 @@ function resetComposer() { $("inboxCompose").reset(); $("inboxSend").disabled = 
 async function refreshThreads() {
   const g = ++generation;
   const sources = threads;
-  const rows = await Promise.all(sources.map(async t => ({ ...t, archived: (await getDoc(viewRef(t.id))).data()?.archived === true })));
+  const rows = owner ? await Promise.all(sources.map(async t => {
+    const v = (await getDoc(viewRef(t.id))).data();
+    return { ...t, archived: v?.archived === true, removed: v?.removed === true };
+  })) : sources;
   if (g !== generation || !user) return;
-  const archive = $("inboxArchived").checked, list = $("inboxThreads");
+  const mode = $("inboxFilter").value, list = $("inboxThreads");
   list.replaceChildren();
-  for (const row of rows.filter(t => t.archived === archive)) {
+  for (const row of rows.filter(t => !owner || (t.removed ? "removed" : t.archived ? "archived" : "active") === mode)) {
     const li = el("li", "", list);
     button(owner ? row.name || "ਗਾਹਕ" : "The Poster Wala", li, () => selectThread(row));
   }
-  if (!list.children.length) el("li",archive ? "ਕੋਈ archive ਨਹੀਂ।" : "ਕੋਈ ਚੈਟ ਨਹੀਂ।",list);
+  if (!list.children.length) el("li",mode === "removed" ? "ਕੋਈ ਹਟਾਈ ਹੋਈ ਚੈਟ ਨਹੀਂ।" : mode === "archived" ? "ਕੋਈ archive ਨਹੀਂ।" : "ਕੋਈ ਚੈਟ ਨਹੀਂ।",list);
 }
 function paint(snapToBottom = false) {
   const list = $("inboxMessages");
@@ -69,16 +72,11 @@ function paint(snapToBottom = false) {
     el("small",mine ? "ਤੁਸੀਂ" : (owner ? "ਗਾਹਕ" : "The Poster Wala"),li);
     el("p",m.state === "unsent" ? "ਸੁਨੇਹਾ ਵਾਪਸ ਲਿਆ ਗਿਆ।" : m.text,li);
     const wasHidden = hidden.has(item.id);
-    button(wasHidden ? "ਮੇਰੇ ਲਈ ਵਾਪਸ ਵੇਖਾਓ" : "ਮੇਰੇ ਲਈ ਲੁਕਾਓ",li,async () => {
+    if (owner) button(wasHidden ? "ਮੇਰੇ ਲਈ ਵਾਪਸ ਵੇਖਾਓ" : "ਮੇਰੇ ਲਈ ਲੁਕਾਓ",li,async () => {
       if (user?.uid !== me || active !== uid) return;
       await setDoc(doc(viewRef(uid),"hidden",item.id),{hidden:!wasHidden});
     });
-    if (mine && m.state !== "unsent") {
-      button("ਦੋਵਾਂ ਲਈ ਵਾਪਸ ਲਵੋ",li,async () => {
-        if (!confirm("ਇਹ ਸੁਨੇਹਾ ਦੋਵਾਂ ਪਾਸਿਆਂ ਤੋਂ ਵਾਪਸ ਲੈਣਾ ਹੈ?")) return;
-        await updateDoc(item.ref,unsendData);
-      });
-    }
+
   }
   $("inboxOlder").hidden = !tail || exhausted;
   $("inboxNewer").hidden = pageStarts.length <= 1;
@@ -90,15 +88,28 @@ async function selectThread(row) {
   const vg = viewGeneration, same = () => vg === viewGeneration && active === row.id;
   $("inboxConversation").hidden = false;
   $("inboxClient").textContent = owner ? row.name || "ਗਾਹਕ" : "The Poster Wala";
-  const archive = $("inboxArchive");
-  archive.textContent = row.archived ? "Archive ਤੋਂ ਵਾਪਸ ਲਵੋ" : "ਚੈਟ Archive ਕਰੋ";
-  archive.onclick = async () => {
-    archive.disabled = true;
-    try {
-      await setDoc(viewRef(row.id),{archived:!row.archived});
-      if (same()) { stopActive(); await refreshThreads(); }
-    } catch { status(generic); } finally { archive.disabled = false; }
-  };
+  $("inboxOwnerActions").hidden = !owner;
+  $("inboxOwnerHidden").hidden = !owner;
+  $("inboxShowHidden").checked = false;
+  if (owner) {
+    const archive = $("inboxArchive"), remove = $("inboxRemove");
+    archive.hidden = row.removed;
+    archive.textContent = row.archived ? "Archive ਤੋਂ ਵਾਪਸ ਲਵੋ" : "ਚੈਟ Archive ਕਰੋ";
+    remove.textContent = row.removed ? "Inbox ਵਿੱਚ ਵਾਪਸ ਲਿਆਓ" : "ਮੇਰੇ Inbox ਤੋਂ ਚੈਟ ਹਟਾਓ";
+    const change = async (button, data) => {
+      if (!owner || !same()) return;
+      button.disabled = true;
+      try {
+        await setDoc(viewRef(row.id),data);
+        if (same()) { stopActive(); await refreshThreads(); }
+      } catch { status(generic); } finally { button.disabled=false; }
+    };
+    archive.onclick = () => change(archive,{archived:!row.archived,removed:false});
+    remove.onclick = () => {
+      if (!row.removed && !confirm("ਚੈਟ ਸਿਰਫ਼ ਤੁਹਾਡੇ Inbox ਤੋਂ ਹਟੇਗੀ। ਸੁਨੇਹੇ ਸੁਰੱਖਿਅਤ ਰਹਿਣਗੇ। ਚੈਟ ਹਟਾਉਣੀ ਹੈ?")) return;
+      return change(remove,{archived:false,removed:!row.removed});
+    };
+  }
   const msg = collection(threadRef(row.id),"messages"), history = [orderBy("createdAt","desc")];
   pageStarts = [null];
   let pageGeneration = 0;
@@ -126,7 +137,7 @@ async function selectThread(row) {
     pageStarts.pop(); watchPage();
   };
   watchPage();
-  hiddenUnsub = onSnapshot(collection(viewRef(row.id),"hidden"),snap => {
+  if (owner) hiddenUnsub = onSnapshot(collection(viewRef(row.id),"hidden"),snap => {
     if (!same()) return;
     hidden = new Set(snap.docs.filter(d=>d.data().hidden).map(d=>d.id));
     paint();
@@ -134,7 +145,7 @@ async function selectThread(row) {
 
 }
 $("inboxShowHidden").onchange = () => { if (active && user) paint(); };
-$("inboxArchived").onchange = () => { stopActive(); refreshThreads().catch(()=>status(generic)); };
+$("inboxFilter").onchange = () => { if (!owner) return; stopActive(); refreshThreads().catch(()=>status(generic)); };
 $("inboxLogin").onclick = () => auth.signIn();
 $("inboxLogout").onclick = () => auth.signOut();
 $("inboxCompose").onsubmit = async event => {
@@ -159,7 +170,7 @@ $("inboxCompose").onsubmit = async event => {
 };
 onAuthStateChanged(auth.auth, async current => {
   ++generation; threadUnsub?.(); threadUnsub = undefined; stopActive();
-  user = current; owner = false; threads=[]; $("inbox").hidden=true;
+  user = current; owner = false; threads=[]; $("inbox").hidden=true; $("inboxOwnerFilters").hidden=true; $("inboxFilter").value="active";
   $("inboxLogin").hidden=Boolean(current); $("inboxLogout").hidden=!current;
   if (!current) { status("ਆਪਣੀ ਨਿੱਜੀ ਚੈਟ ਲਈ Login ਕਰੋ।"); return; }
   try {
@@ -172,6 +183,7 @@ onAuthStateChanged(auth.auth, async current => {
     const role = current.uid === "1mj2gQD8bCX5oBpRiOE4MflhJQs1" && claims.email === "theposterwala18@gmail.com";
     if (current.uid !== user?.uid) return;
     owner = role;
+    $("inboxOwnerFilters").hidden=!role;
     $("inbox").hidden=false;
     if (role) {
       threadUnsub = onSnapshot(query(threadCol,orderBy("updatedAt","desc"),limit(100)), snap => {
@@ -186,10 +198,10 @@ onAuthStateChanged(auth.auth, async current => {
         catch (err) { if (!(await getDoc(tr)).exists()) throw err; }
       }
       if (current.uid !== user?.uid) return;
-      const row = {id:current.uid, archived:(await getDoc(viewRef(current.uid))).data()?.archived===true};
+      const row = {id:current.uid};
       if (current.uid !== user?.uid) return;
       threads=[row]; await refreshThreads();
-      if (!row.archived && current.uid===user?.uid) await selectThread(row);
+      if (current.uid===user?.uid) await selectThread(row);
     }
     if (current.uid===user?.uid) status("ਚੈਟ ਸਿਰਫ਼ ਤੁਹਾਨੂੰ ਤੇ The Poster Wala ਨੂੰ ਦਿਖਦੀ ਹੈ।");
   } catch { if (current.uid===user?.uid) status("ਚੈਟ ਹਾਲੇ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਸਾਈਟ ਦੇ ਸੰਪਰਕ ਪੇਜ ਦੀ ਵਰਤੋਂ ਕਰੋ।"); }

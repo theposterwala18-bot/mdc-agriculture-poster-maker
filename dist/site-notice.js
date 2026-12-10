@@ -31,6 +31,11 @@
         box.hidden = true;
         return;
       }
+      if (document.body.hasAttribute("data-hide-resolved-payment-notice") &&
+          n.type === "success" && /payment\s+issue\s+resolved/i.test(n.message)) {
+        box.hidden = true;
+        return;
+      }
       const kind = ["warning","info","success"].includes(n.type) ? n.type : "warning";
       box.className = "tpw-site-notice tpw-site-notice-" + kind;
       icon.textContent = icons[kind];

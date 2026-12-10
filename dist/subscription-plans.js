@@ -7,21 +7,14 @@ const homeFreeMessage=document.getElementById("homeFreeMessage");
 const homePlanOffer=document.getElementById("homePlanOffer");
 const homePosterPrice=document.getElementById("homePosterPrice");
 
-const freeMessages=[
-  "Create & download 1 poster PNG FREE every day.",
-  "ਹਰ ਰੋਜ਼ 1 ਪੋਸਟਰ PNG ਮੁਫ਼ਤ ਬਣਾਓ ਅਤੇ ਡਾਊਨਲੋਡ ਕਰੋ।",
-  "हर दिन 1 पोस्टर PNG मुफ़्त बनाएं और डाउनलोड करें।"
-];
 let publicConfigPromise;
-let freeMessageIndex=0;
 
 function checkoutScript(){return new Promise((resolve,reject)=>{if(window.Razorpay)return resolve();const script=document.createElement("script");script.src="https://checkout.razorpay.com/v1/checkout.js";script.onload=resolve;script.onerror=()=>reject(new Error("Payment window load ਨਹੀਂ ਹੋਈ"));document.head.append(script);});}
 function activeAmount(plan){const offer=plan.offer_price_paise!=null&&(!plan.offer_ends_at||new Date(plan.offer_ends_at)>new Date());return Number(offer?plan.offer_price_paise:plan.price_paise);}
 async function api(path,body,auth=false){const headers={"Content-Type":"application/json"};if(auth){const token=await window.ThePosterWalaAuth?.getIdToken();if(!token)throw new Error("ਪਹਿਲਾਂ Google Login ਕਰੋ।");headers.Authorization="Bearer "+token;}const response=await fetch(API+path,{method:"POST",headers,body:JSON.stringify(body||{})});const data=await response.json().catch(()=>null);if(!response.ok||!data?.success)throw new Error(data?.error||"Request complete ਨਹੀਂ ਹੋਈ");return data;}
 function loadPublicConfig(){if(!publicConfigPromise)publicConfigPromise=api("/public/config",{}).catch(error=>{publicConfigPromise=null;throw error;});return publicConfigPromise;}
 function planCards(plans,enabled=true){return plans.map(plan=>`<article class="plan-card"><h3>${plan.display_name}</h3><strong>${money(activeAmount(plan))}</strong>${plan.offer_price_paise!=null?`<del>${money(plan.price_paise)}</del>`:""}<p>${plan.duration_days} days • ${plan.download_limit==null?"Unlimited downloads":plan.download_limit+" downloads"}</p><button type="button" data-plan="${plan.id}"${enabled?"":" disabled"}>${enabled?"Choose Plan":"Service reconnect required"}</button></article>`).join("");}
-async function loadPlans(){try{const data=await loadPublicConfig();list.innerHTML=data.plans?.length?planCards(data.plans.filter(p=>Number(p.is_enabled)!==0)):"<p>ਕੋਈ plan active ਨਹੀਂ ਹੈ।</p>";status.textContent="";status.className="plans-status";}catch(_error){list.textContent="ਮੌਜੂਦਾ ਕੀਮਤ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਕੁਝ ਸਮੇਂ ਬਾਅਦ Retry ਕਰੋ।";status.textContent="Plan service connect ਨਹੀਂ ਹੋਈ। Page refresh ਕਰਕੇ ਦੁਬਾਰਾ try ਕਰੋ।";status.className="plans-status error";}}
-function showFreeMessage(){if(!homeFreeMessage)return;homeFreeMessage.classList.add("is-changing");window.setTimeout(()=>{homeFreeMessage.textContent=freeMessages[freeMessageIndex];homeFreeMessage.lang=["en","pa","hi"][freeMessageIndex];homeFreeMessage.classList.remove("is-changing");freeMessageIndex=(freeMessageIndex+1)%freeMessages.length;},180);}
+async function loadPlans(){try{const data=await loadPublicConfig();list.innerHTML=data.plans?.length?planCards(data.plans.filter(p=>Number(p.is_enabled)!==0)):"<p>No active plans right now.</p>";status.textContent="";status.className="plans-status";}catch(_error){list.textContent="Couldn’t load current prices. Please try again shortly.";status.textContent="Plans are temporarily unavailable. Refresh the page to try again.";status.className="plans-status error";}}
 function posterPriceFromConfig(data){
   const direct=Number(data?.settings?.defaultPricePaise??data?.settings?.default_price_paise??data?.defaultPricePaise??data?.default_price_paise);
   if(Number.isFinite(direct)&&direct>0)return direct;
@@ -35,7 +28,7 @@ function posterPriceFromConfig(data){
 function showPosterPrice(data){
   if(!homePosterPrice)return;
   const value=posterPriceFromConfig(data);
-  homePosterPrice.textContent=value===null?"ਮੌਜੂਦਾ ਕੀਮਤ ਉਪਲਬਧ ਨਹੀਂ":money(value);
+  homePosterPrice.textContent=value===null?"Price unavailable":money(value);
   homePosterPrice.setAttribute("aria-busy","false");
 }
 function showPlanOffers(plans){
@@ -49,12 +42,11 @@ function showPlanOffers(plans){
     const value=document.createElement("b");value.textContent=money(amount);
     row.append(title,value);homePlanOffer.append(row);
   }
-  if(!homePlanOffer.childElementCount)homePlanOffer.textContent="ਮੌਜੂਦਾ Plans ਉਪਲਬਧ ਨਹੀਂ ਹਨ।";
+  if(!homePlanOffer.childElementCount)homePlanOffer.textContent="No plans available right now.";
   homePlanOffer.setAttribute("aria-busy","false");
 }
 async function startHomeOffers(){
   if(!homeFreeMessage||!homePlanOffer)return;
-  showFreeMessage();window.setInterval(showFreeMessage,3600);
   homePlanOffer.setAttribute("aria-busy","true");
   try{
     const data=await loadPublicConfig();
@@ -62,9 +54,9 @@ async function startHomeOffers(){
     const plans=(data.plans||[]).filter(p=>Number(p.is_enabled)!==0);
     showPlanOffers(plans);
   }catch(_error){
-    homePosterPrice.textContent="ਕੀਮਤ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ";
+    homePosterPrice.textContent="Price unavailable";
     homePosterPrice.setAttribute("aria-busy","false");
-    homePlanOffer.textContent="Plans ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ — ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।";
+    homePlanOffer.textContent="Couldn’t load plans. Please try again.";
     homePlanOffer.setAttribute("aria-busy","false");
   }
 }

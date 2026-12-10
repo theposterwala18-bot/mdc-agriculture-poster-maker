@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="pa">
+<html lang="en">
   <head>
     <!-- Google AdSense site verification; automatic ads remain OFF in AdSense settings. -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9466598868897530" crossorigin="anonymous"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#083c2a" />
-    <meta name="description" content="Sale, invitation, missing person, meeting ਅਤੇ public notice ਲਈ Punjabi poster maker" />
-    <title>The Poster Wala</title>
+    <meta name="description" content="Create invitations, sale posters and public notices online, or request a custom film, music or business poster from The Poster Wala." />
+    <title>The Poster Wala | Online Poster Maker &amp; Custom Design</title>
     <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -24,22 +24,24 @@
     <link rel="stylesheet" href="module-thumbnails.css?v=1.0.0" />
     <link rel="stylesheet" href="home-tools-drawer.css?v=1.0.0" />
     <link rel="stylesheet" href="customer-start.css?v=1.0.0" />
+    <link rel="stylesheet" href="professional-home.css?v=1.0.0" />
   </head>
-  <body>
+  <body class="professional-home" data-hide-resolved-payment-notice>
     <header class="topbar">
       <div class="brand-lockup"><button class="module-home-button" id="workspaceBackButton" type="button" hidden>⌂ Back to Home</button>
         <div class="brand-mark brand-mark-logo" aria-hidden="true"><img src="assets/app-icon.svg" alt="" /></div>
         <div>
-          <p class="eyebrow">THE POSTER WALA</p>
-          <h1>The Poster Wala</h1>
-            <span class="app-version">Version 5.8.0</span>
+          <a class="home-brand" href="index.html">The Poster Wala</a>
         </div>
       </div>
       <div class="topbar-actions">
-        <a class="ghost-button" href="./client-inbox.html">Support Chat</a>
-        
-        <button class="ghost-button" id="plansButton" type="button">Plans</button>
-        <button class="ghost-button" id="resetButton" type="button">ਨਵਾਂ ਪੋਸਟਰ</button>
+        <nav class="home-nav" aria-label="Main navigation">
+          <a href="#moduleGroups">Templates</a>
+          <a href="#selectedWork">Custom Design</a>
+          <a href="#pricing">Pricing</a>
+          <a href="./client-inbox.html"><img src="assets/support-chat.svg" width="18" height="18" alt="" aria-hidden="true" />Support Chat</a>
+        </nav>
+        <button class="ghost-button home-workspace-reset" id="resetButton" type="button">New Poster</button>
         <span class="public-counters header-counter" hidden aria-label="Website visitor count">
           <img class="public-counter-badge" data-visitor-counter alt="Website visitor count" />
           <small class="counter-fallback" hidden>Visitor count unavailable</small>
@@ -47,76 +49,79 @@
       </div>
     </header>
 
-    <section class="customer-start" id="customerStart" aria-label="Choose your poster service">
+    <section class="customer-start" id="customerStart" aria-labelledby="homeHeadline">
       <div class="customer-start-inner">
-        <p class="customer-start-kicker">THE POSTER WALA</p>
-        <h2>ਤੁਹਾਡਾ Poster, ਤੁਹਾਡੀ ਪਸੰਦ</h2>
-        <p>ਆਪਣੇ ਆਪ ਬਣਾਓ ਜਾਂ Professional Design ਲਈ ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।</p>
+        <p class="customer-start-kicker">ONLINE POSTER MAKER &amp; DESIGN STUDIO</p>
+        <h1 id="homeHeadline">Create professional posters and invitations</h1>
+        <p>Choose a template and make it yours, or get a quote for a design made for you.</p>
         <div class="customer-start-actions">
-          <a class="customer-start-button customer-start-self" href="#moduleHub">🎨 ਆਪ ਪੋਸਟਰ ਬਣਾਓ <span>Templates ਚੁਣੋ</span></a>
-          <a class="customer-start-button customer-start-pro" href="design-quote.html">✨ ਸਾਡੇ ਤੋਂ ਡਿਜ਼ਾਈਨ ਕਰਵਾਓ <span>ਛੋਟਾ Quote Form ਭਰੋ</span></a>
+          <a class="customer-start-button customer-start-self" href="#moduleGroups">Browse Templates <span>Start with a ready-to-edit design</span></a>
+          <a class="customer-start-button customer-start-pro" href="design-quote.html">Get a Custom Quote <span>Tell us what you need</span></a>
         </div>
       </div>
     </section>
+
     <section class="module-hub" id="moduleHub" aria-labelledby="moduleHubTitle">
-      <div class="module-hub-heading">
-        <div class="module-hub-copy">
-          <section class="hero-promo-zone" aria-label="More tools by The Poster Wala">
-            <div class="hero-promo-top">
-              <span>MORE FROM THE POSTER WALA</span>
-              <small>Apps & tools</small>
-            </div>
-            <div id="heroPromoCards" class="hero-promo-cards">
-              <a class="hero-promo-card hero-custom-poster-card" href="custom-service.html" aria-label="View Professional Custom Posters portfolio">
-                <span class="hero-promo-icon">🎬</span>
-                <span class="hero-promo-copy"><strong>Professional Custom Posters</strong><small>Movie, Web Series, Song Poster &amp; Lyrical Video Design</small><em>Explore Portfolio →</em></span>
-                <span class="hero-promo-mini-video" aria-hidden="true">
-                  <video autoplay muted loop playsinline preload="metadata" poster="assets/custom-promo/custom-promo-vertical.webp"><source src="assets/custom-promo/custom-promo-vertical.mp4" type="video/mp4" /></video>
-                  <i>SHOWREEL</i>
-                </span>
-              </a>
-              <div class="hero-selected-carousel" aria-label="Selected professional poster slideshow">
-                <span class="hero-selected-label">SELECTED POSTERS</span>
-                <div class="hero-selected-stage" aria-hidden="true">
-                  <span class="hero-selected-slide"><img src="assets/main-custom-showcase/kirdaar.webp" alt="" /></span>
-                  <span class="hero-selected-slide"><img src="assets/main-custom-showcase/ptph.webp" alt="" /></span>
-                  <span class="hero-selected-slide"><img src="assets/main-custom-showcase/rasmalai.webp" alt="" /></span>
-                  <span class="hero-selected-slide"><img src="assets/main-custom-showcase/angreji.webp" alt="" /></span>
-                  <span class="hero-selected-slide"><img src="assets/main-custom-showcase/south.webp" alt="" /></span>
-                  <span class="hero-selected-slide"><img src="assets/main-custom-showcase/sharma.webp" alt="" /></span>
-                </div>
-              </div>
-            </div>
-          </section>
-          <p class="eyebrow">THE POSTER WALA</p>
-          <h2 id="moduleHubTitle">ਕਿਸ ਕੰਮ ਲਈ Poster ਬਣਾਉਣਾ ਹੈ?</h2>
-          <p class="module-hub-intro">Group ਚੁਣੋ, ਫਿਰ ਉਸ ਕੰਮ ਦਾ module ਖੋਲ੍ਹੋ। ਨਵੇਂ modules ਇਸੇ software ਵਿੱਚ add ਹੁੰਦੇ ਰਹਿਣਗੇ।</p>
-        </div>
-        <aside class="home-offer-card" aria-label="Special offers">
-          <div class="home-offer-topline">
-            <span class="home-offer-live-dot" aria-hidden="true"></span>
-            <span>LIVE POSTER OFFER</span>
-          </div>
-          <div class="home-poster-price-flash" aria-live="polite">
-            <span>ਹੁਣ ਹਰ Poster ਬਣਾਓ ਸਿਰਫ਼</span>
-            <strong id="homePosterPrice" aria-busy="true">ਕੀਮਤ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…</strong>
-            <small>Hurry! Limited Time Offer</small>
-          </div>
-          <p class="home-free-message" id="homeFreeMessage" aria-live="polite">Create &amp; download 1 poster PNG FREE every day.</p>
-          <div class="home-plan-grid" id="homePlanOffer" aria-label="Unlimited download plan offers">
-            <div class="home-plan-offer home-plan-loading" aria-busy="true">ਮੌਜੂਦਾ Plans ਲੋਡ ਹੋ ਰਹੇ ਹਨ…</div>
-          </div>
-          <button class="home-offer-button" id="homeOfferPlansButton" type="button">View Unlimited Plans <span aria-hidden="true">→</span></button>
-        </aside>
+      <div class="home-section-title">
+        <p class="home-label">MAKE IT YOURSELF</p>
+        <h2 id="moduleHubTitle">Poster Templates</h2>
+        <p>Pick a design to open the editor. Preview before you download.</p>
       </div>
-      <div class="home-steps" aria-label="How The Poster Wala works">
-        <div><span>1</span><p><strong>Google Login</strong><small>ਆਪਣੇ account ਨਾਲ secure login ਕਰੋ</small></p></div>
-        <div><span>2</span><p><strong>Create Poster</strong><small>Module ਚੁਣੋ ਅਤੇ ਆਪਣੀ ਜਾਣਕਾਰੀ ਭਰੋ</small></p></div>
-        <div><span>3</span><p><strong>Download</strong><small>ਹਰ ਰੋਜ਼ 1 PNG Free ਜਾਂ Unlimited Plan</small></p></div>
-      </div>
+      <nav class="home-featured" aria-label="Featured poster templates">
+        <a href="universal-poster.html?module=wedding" data-home-preview="wedding"><strong>Wedding Studio</strong><small lang="pa">ਵਿਆਹ, ਮੰਗਣੀ, ਮਹਿੰਦੀ ਤੇ ਹੋਰ ਸਮਾਗਮ</small></a>
+        <a href="universal-poster.html?module=general-invite" data-home-preview="general-invite"><strong>General Invitation</strong><small lang="pa">ਕਿਸੇ ਵੀ ਖੁਸ਼ੀ ਦਾ Invitation</small></a>
+        <a href="general-sale.html" data-home-preview="general-sale"><strong>General Item Sale</strong><small lang="pa">ਕਿਸੇ ਵੀ ਸਮਾਨ ਦੀ Sale</small></a>
+        <a href="death-bhog.html" data-home-preview="death"><strong>Death / Bhog Notice</strong><small lang="pa">ਮੌਤ, ਅਫਸੋਸ ਅਤੇ ਭੋਗ ਦਾ Poster</small></a>
+      </nav>
       <div id="moduleGroups" class="module-groups"></div>
 
+      <section class="home-block" id="selectedWork" aria-labelledby="selectedWorkTitle">
+        <div class="home-section-title">
+          <p class="home-label">WORK WITH A DESIGNER</p>
+          <h2 id="selectedWorkTitle">Custom Poster Design</h2>
+          <p>Film posters, music artwork and digital release designs. See a few examples below.</p>
+        </div>
+        <div class="home-portfolio" aria-label="Selected work">
+          <a href="custom-service.html"><img src="assets/main-custom-showcase/kirdaar.webp" alt="Kirdaar poster" loading="lazy" decoding="async" /><strong>Kirdaar</strong></a>
+          <a href="custom-service.html"><img src="assets/main-custom-showcase/ptph.webp" alt="Selected film poster design" loading="lazy" decoding="async" /><strong>Film Poster</strong></a>
+          <a href="custom-service.html"><img src="assets/main-custom-showcase/rasmalai.webp" alt="Rasmalai poster" loading="lazy" decoding="async" /><strong>Rasmalai</strong></a>
+        </div>
+        <div class="home-links"><a href="design-quote.html" class="home-primary-link">Get a Custom Quote</a><a href="custom-service.html">View Full Portfolio</a></div>
+      </section>
 
+      <section class="home-block home-pricing" id="pricing" aria-labelledby="homePricingTitle">
+        <div>
+          <div class="home-section-title">
+            <p class="home-label">DOWNLOAD OPTIONS</p>
+            <h2 id="homePricingTitle">Free Download &amp; Plans</h2>
+            <p id="homeFreeMessage" class="home-free-message">Download one poster PNG free each day.</p>
+          </div>
+          <div class="home-steps" aria-label="How The Poster Wala works">
+            <div><span>1</span><p><strong>Google Login</strong><small lang="pa">ਆਪਣੇ account ਨਾਲ secure login ਕਰੋ</small></p></div>
+            <div><span>2</span><p><strong>Create Poster</strong><small lang="pa">Module ਚੁਣੋ ਅਤੇ ਆਪਣੀ ਜਾਣਕਾਰੀ ਭਰੋ</small></p></div>
+            <div><span>3</span><p><strong>Download</strong><small lang="pa">ਹਰ ਰੋਜ਼ 1 PNG Free ਜਾਂ Unlimited Plan</small></p></div>
+          </div>
+        </div>
+        <aside class="home-offer-card" aria-label="Current pricing">
+          <div class="home-poster-price-flash" aria-live="polite">
+            <span>Standard poster price</span>
+            <strong id="homePosterPrice" aria-busy="true">Loading price…</strong>
+            <small>Check your selected template for its download price.</small>
+          </div>
+          <div class="home-plan-grid" id="homePlanOffer" aria-label="Current download plans">
+            <div class="home-plan-offer home-plan-loading" aria-busy="true">Loading plans…</div>
+          </div>
+          <button class="home-offer-button" id="plansButton" type="button">View Download Plans <span aria-hidden="true">→</span></button>
+        </aside>
+      </section>
+
+      <details class="home-block home-more" id="homeMoreTools">
+        <summary>More apps &amp; tools</summary>
+        <section class="hero-promo-zone" aria-label="More tools by The Poster Wala">
+          <div id="heroPromoCards" class="hero-promo-cards"></div>
+        </section>
+        <div class="home-links"><a href="tools.html">All Document Tools</a><a href="smart-image-studio.html">Smart Image Studio</a></div>
+      </details>
     </section>
 
     <main class="workspace is-hidden" id="posterWorkspace">
@@ -270,13 +275,13 @@
     </main>
 
     <footer class="site-footer">
-      <span>THE POSTER WALA</span>
+      <span>THE POSTER WALA</span><small>Version 5.8.0</small>
       <a href="mailto:dhaliwalballi18@gmail.com" aria-label="Email The Poster Wala support">✉ dhaliwalballi18@gmail.com</a>
       <a href="about.html">About Us</a>
       <a href="contact.html">Contact</a>
       <a href="privacy-policy.html">Privacy Policy</a>
       <a href="terms.html">Terms</a>
-      <a class="feedback-link" href="feedback.html">💡 Feedback / Suggestion ਭੇਜੋ</a>
+      <a class="feedback-link" href="feedback.html">Send Feedback</a>
     </footer>
 
     <div class="modal" id="posterModal" aria-hidden="true">
@@ -291,8 +296,8 @@
         <button class="plans-close" id="plansClose" type="button" aria-label="Close">×</button>
         <p class="eyebrow">THE POSTER WALA MEMBERSHIP</p>
         <h2 id="plansTitle">Unlimited Download Plans</h2>
-        <p>Plan price ਅਤੇ duration Owner Dashboard ਤੋਂ change ਹੋ ਸਕਦੇ ਹਨ।</p>
-        <div id="plansList" class="plans-grid"><p>Plans load ਹੋ ਰਹੇ ਹਨ…</p></div>
+        <p>See the current prices, durations and download limits below.</p>
+        <div id="plansList" class="plans-grid"><p>Loading plans…</p></div>
         <p id="plansStatus" class="plans-status" role="status"></p>
       </section>
     </div>
@@ -301,9 +306,10 @@
     <script type="module" src="analytics.js"></script>
     <script type="module" src="public-counter.js?v=owner-only-1"></script>
     <script type="module" src="app.js?v=5.9.2"></script>
+    <script type="module" src="home-preview-cards.js?v=1.0.0"></script>
     <script type="module" src="home-tools-drawer.js?v=1.1.0"></script>
-    <script type="module" src="subscription-plans.js?v=5.9.0"></script>
+    <script type="module" src="subscription-plans.js?v=5.9.1"></script>
     <script src="./promotions-v572.js?v=5.8.3"></script>
-  <script src="./site-notice.js?v=1.0.0" defer></script>
+  <script src="./site-notice.js?v=1.0.1" defer></script>
 </body>
 </html>

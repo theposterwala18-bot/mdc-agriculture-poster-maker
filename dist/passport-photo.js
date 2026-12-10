@@ -1,6 +1,6 @@
 import {bindPrintSettings,printConfig,pageCanvasSize,pdfPts,anchorXY,clamp} from "./smart-print-layout.js";
 const $=id=>document.getElementById(id);
-let image=null,sourceURL=null,sheetUrl=null,pdfUrl=null;
+let image=null,sourceURL=null,sheetUrl=null,pdfUrl=null,loadVersion=0,exportVersion=0,exporting=false;
 const DPI=300,mmToPx=mm=>Math.round(mm/25.4*DPI);
 const status=(text,error=false)=>{$("passportStatus").textContent=text;$("passportStatus").classList.toggle("error",error)};
 const mm=()=>{
@@ -9,7 +9,10 @@ const mm=()=>{
  if(!Number.isFinite(w)||!Number.isFinite(h)||w<15||h<15||w>150||h>150)throw Error("Photo size must be 15–150 mm.");
  return [w,h];
 };
-function dispose(){for(const url of [sourceURL,sheetUrl,pdfUrl])if(url)URL.revokeObjectURL(url);sourceURL=sheetUrl=pdfUrl=null;}
+function dispose(){
+ loadVersion++;image=null;if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;clearPassportExports();
+ $("makePhotos").disabled=true;
+}
 function crop(ctx,w,h){
  if(!image)return;
  const ratio=Math.max(w/image.naturalWidth,h/image.naturalHeight)*Number($("photoZoom").value)/100;
@@ -38,17 +41,26 @@ function preview(){
  for(const [id,out] of [["photoZoom","zoomText"],["panX","panXText"],["panY","panYText"]])$(out).textContent=$(id).value+(id==="photoZoom"?"%":"");
 }
 $("passportInput").addEventListener("change",()=>{
- const file=$("passportInput").files?.[0];if(!file)return;
- if(file.size>35*1024*1024||!["image/png","image/jpeg","image/webp"].includes(file.type)){status("Choose a JPG/PNG/WebP under 35 MB",true);return}
- if(sourceURL)URL.revokeObjectURL(sourceURL);
- sourceURL=URL.createObjectURL(file);
+ const version=++loadVersion;
+ image=null;if(sourceURL)URL.revokeObjectURL(sourceURL);sourceURL=null;
+ clearPassportExports();
+ $("makePhotos").disabled=true;
+ $("passportSource").hidden=true;$("passportSource").removeAttribute("src");
+ for(const id of ["passportPreview","passportSheetCanvas"])$(id).width=$(id).width;
+ $("passportCropStatus").textContent="Choose a photo to see the crop.";
+ $("passportPageInfo").textContent="Choose a photo to see the print sheet.";
+ const file=$("passportInput").files?.[0];if(!file){status("Choose a photo first.");return;}
+ if(!file.size||file.size>35*1024*1024||!["image/png","image/jpeg","image/webp"].includes(file.type)){status("Choose a JPG/PNG/WebP under 35 MB",true);return}
+ const candidate=URL.createObjectURL(file);sourceURL=candidate;
+ const fail=message=>{if(version!==loadVersion)return;URL.revokeObjectURL(candidate);sourceURL=null;status(message,true)};
  const img=new Image();img.onload=()=>{
-  if(img.naturalWidth*img.naturalHeight>32e6){status("Image resolution exceeds 32 MP",true);return}
-  image=img;
-  $("passportSource").src=sourceURL;$("passportSource").hidden=false;
-  $("makePhotos").disabled=false;preview();
-  status("Live crop ready. Drag the picture inside green frame, or use Face / Body presets.");requestSheetPreview();
- };img.onerror=()=>status("Invalid photo",true);img.src=sourceURL;
+  if(version!==loadVersion)return;
+  if(img.naturalWidth*img.naturalHeight>32e6){fail("Image resolution exceeds 32 MP");return}
+  image=img;$("passportSource").src=candidate;$("passportSource").hidden=false;
+  $("makePhotos").disabled=exporting;
+  try{preview();status("Live crop ready. Drag the picture inside green frame, or use Face / Body presets.");requestSheetPreview()}
+  catch(e){status(e.message,true)}
+ };img.onerror=()=>fail("Invalid photo");img.src=candidate;
 });
 for(const id of ["passportSize","photoZoom","panX","panY","photoCustomW","photoCustomH"])$(id).addEventListener("input",()=>{ $("customPhotoFields").hidden=$("passportSize").value!=="custom";try{preview()}catch(e){status(e.message,true)} });
 function resetFraming(zoom=100){
@@ -91,6 +103,10 @@ cropCanvas.addEventListener("lostpointercapture",stopPointer);
 
 const asBlob=(canvas,type="image/png",quality=.92)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("Image export failed")),type,quality));
 function clearPassportExports(){
+ exportVersion++;
+ for(const u of [sheetUrl,pdfUrl])if(u)URL.revokeObjectURL(u);
+ sheetUrl=pdfUrl=null;
+ $("passportSheet").hidden=true;$("passportSheet").removeAttribute("src");
  for(const id of ["downloadPassport","passportPdf"]){$(id).hidden=true;$(id).removeAttribute("href")}
 }
 function layoutPhotoSheet(canvas){
@@ -143,22 +159,23 @@ sheetCanvas.addEventListener("pointermove",e=>{
 });
 for(const type of ["pointerup","pointercancel","lostpointercapture"])sheetCanvas.addEventListener(type,()=>sheetMove=null);
 $("makePhotos").addEventListener("click",async()=>{
- if(!image)return;
- const button=$("makePhotos");button.disabled=true;clearPassportExports();
+ if(!image||exporting)return;
+ const button=$("makePhotos");exporting=true;button.disabled=true;clearPassportExports();
+ const version=exportVersion;
  try{
   const p=printConfig("passport"),d=pageCanvasSize(p.w,p.h),canvas=document.createElement("canvas");
   canvas.width=d.width;canvas.height=d.height;
   const result=layoutPhotoSheet(canvas),imageBlob=await asBlob(canvas),tag=p.paper.toUpperCase();
-  if(sheetUrl)URL.revokeObjectURL(sheetUrl);sheetUrl=URL.createObjectURL(imageBlob);
+  if(version!==exportVersion)return;sheetUrl=URL.createObjectURL(imageBlob);
   $("passportSheet").src=sheetUrl;$("passportSheet").hidden=false;
   $("downloadPassport").href=sheetUrl;$("downloadPassport").download="Passport-Photos-"+tag+".png";$("downloadPassport").hidden=false;
   if(!window.PDFLib)throw Error("PNG created but PDF library is unavailable.");
   const pdf=await window.PDFLib.PDFDocument.create(),bytes=await pdf.embedPng(await imageBlob.arrayBuffer());
   pdf.addPage([pdfPts(p.w),pdfPts(p.h)]).drawImage(bytes,{x:0,y:0,width:pdfPts(p.w),height:pdfPts(p.h)});
-  if(pdfUrl)URL.revokeObjectURL(pdfUrl);
-  pdfUrl=URL.createObjectURL(new Blob([await pdf.save()],{type:"application/pdf"}));
+  const output=await pdf.save();if(version!==exportVersion)return;
+  pdfUrl=URL.createObjectURL(new Blob([output],{type:"application/pdf"}));
   $("passportPdf").href=pdfUrl;$("passportPdf").download="Passport-Photos-"+tag+".pdf";$("passportPdf").hidden=false;
   status(result.count+" photos on "+tag+" at "+d.dpi+" DPI. Print Actual Size / 100%.");
- }catch(e){status(e.message||"Could not make sheet",true)}finally{button.disabled=false}
+ }catch(e){if(version===exportVersion)status(e.message||"Could not make sheet",true)}finally{exporting=false;button.disabled=!image}
 });
 window.addEventListener("pagehide",dispose);

@@ -1,0 +1,31 @@
+name: Verify Transparent Pricing and Customer Entry
+on:
+  pull_request:
+    paths:
+      - "dist/index.html"
+      - "dist/subscription-plans.js"
+      - "dist/universal-poster.html"
+      - "dist/universal-poster.js"
+      - "dist/design-quote.html"
+      - "dist/design-quote.js"
+      - "dist/customer-start.css"
+      - "dist/custom-service.html"
+      - "vite.config.mjs"
+      - "tests/customer-flow-pricing.test.mjs"
+      - ".github/workflows/verify-customer-flow.yml"
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax and regression checks
+        run: |
+          node --input-type=module --check < dist/subscription-plans.js
+          node --input-type=module --check < dist/universal-poster.js
+          node --input-type=module --check < dist/design-quote.js
+          node --check vite.config.mjs
+          node --test tests/customer-flow-pricing.test.mjs

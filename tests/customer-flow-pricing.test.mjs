@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile,access} from "node:fs/promises";
+const root=new URL("../dist/",import.meta.url),read=n=>readFile(new URL(n,root),"utf8");
+test("no fake price flash while remote config loads",async()=>{
+ const [home,js]=await Promise.all([read("index.html"),read("subscription-plans.js")]);
+ assert.match(home,/id="homePosterPrice"[^>]*>ਕੀਮਤ ਲੋਡ/);
+ assert.doesNotMatch(home,/id="homePosterPrice"[^>]*>₹25/);
+ assert.doesNotMatch(home,/<b>₹(?:500|2,000|3,500)<\/b>/);
+ assert.doesNotMatch(js,/showPlanOffers\(fallbackPlans\)/);
+ assert.doesNotMatch(js,/showPosterPrice\(\{defaultPricePaise:2500\}\)/);
+ assert.match(js,/loadPublicConfig\(\)/);
+ assert.match(js,/homePlanOffer\.replaceChildren\(\)/);
+});
+test("visible pricing does not fall back to 25 rupees on missing config",async()=>{
+ const js=await read("subscription-plans.js");
+ assert.match(js,/return prices\.length\?Math\.min\(\.\.\.prices\):null/);
+ assert.match(js,/ਮੌਜੂਦਾ ਕੀਮਤ/);
+ assert.ok(!js.includes("const fallbackPlans="));
+});
+test("customer never receives local template owner action UI",async()=>{
+ const [html,js]=await Promise.all([read("universal-poster.html"),read("universal-poster.js")]);
+ assert.doesNotMatch(html,/Owner Template Control|hideSelectedTemplate|restoreTemplates/);
+ assert.doesNotMatch(js,/getElementById\("hideSelectedTemplate"\)|getElementById\("restoreTemplates"\)/);
+ assert.doesNotMatch(js,/mdc-hidden-templates/);
+ assert.match(js,/function visibleTemplates\(\)/);
+});
+test("two clear homepage choices and actual quote form are present",async()=>{
+ const [home,quote,custom,vite]=await Promise.all([read("index.html"),read("design-quote.html"),read("custom-service.html"),readFile(new URL("../vite.config.mjs",import.meta.url),"utf8")]);
+ assert.match(home,/ਆਪ ਪੋਸਟਰ ਬਣਾਓ/);
+ assert.match(home,/ਸਾਡੇ ਤੋਂ ਡਿਜ਼ਾਈਨ ਕਰਵਾਓ/);
+ assert.match(home,/href="design-quote\.html"/);
+ assert.match(quote,/id="quickQuoteForm"/);
+ for(const id of ["quoteType","quoteName","quoteContact","quoteMessage"])assert.ok(quote.includes('id="'+id+'"'));
+ assert.match(quote,/mailto/);
+ assert.match(custom,/href="design-quote.html"/);
+ assert.match(vite,/design-quote.html/);
+});
+test("enquiry is only drafted in user's email client; no automated sending or billing",async()=>{
+ const code=await read("design-quote.js");
+ assert.match(code,/encodeURIComponent\(subject\)/);
+ assert.match(code,/encodeURIComponent\(body\)/);
+ assert.match(code,/mailto:theposterwala18@gmail.com/);
+ assert.doesNotMatch(code,/fetch\(|payment|razorpay|sendBeacon/);
+});
+test("all newly added styles and scripts exist",async()=>{
+ for(const file of ["customer-start.css","design-quote.html","design-quote.js","index.html","universal-poster.js","subscription-plans.js"])await access(new URL(file,root));
+});

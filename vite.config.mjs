@@ -10,6 +10,7 @@ export default {
     rollupOptions: {
       input: {
         main: resolve(projectRoot, "dist/index.html"),
+        "design-quote": resolve(projectRoot, "dist/design-quote.html"),
         "general-sale": resolve(projectRoot, "dist/general-sale.html"),
         "death-bhog": resolve(projectRoot, "dist/death-bhog.html"),
         "universal-poster": resolve(projectRoot, "dist/universal-poster.html"),

@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./site-notice.css?v=1.0.0" />
     <link rel="stylesheet" href="module-thumbnails.css?v=1.0.0" />
     <link rel="stylesheet" href="home-tools-drawer.css?v=1.0.0" />
+    <link rel="stylesheet" href="customer-start.css?v=1.0.0" />
   </head>
   <body>
     <header class="topbar">
@@ -45,6 +46,17 @@
       </div>
     </header>
 
+    <section class="customer-start" id="customerStart" aria-label="Choose your poster service">
+      <div class="customer-start-inner">
+        <p class="customer-start-kicker">THE POSTER WALA</p>
+        <h2>ਤੁਹਾਡਾ Poster, ਤੁਹਾਡੀ ਪਸੰਦ</h2>
+        <p>ਆਪਣੇ ਆਪ ਬਣਾਓ ਜਾਂ Professional Design ਲਈ ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।</p>
+        <div class="customer-start-actions">
+          <a class="customer-start-button customer-start-self" href="#moduleHub">🎨 ਆਪ ਪੋਸਟਰ ਬਣਾਓ <span>Templates ਚੁਣੋ</span></a>
+          <a class="customer-start-button customer-start-pro" href="design-quote.html">✨ ਸਾਡੇ ਤੋਂ ਡਿਜ਼ਾਈਨ ਕਰਵਾਓ <span>ਛੋਟਾ Quote Form ਭਰੋ</span></a>
+        </div>
+      </div>
+    </section>
     <section class="module-hub" id="moduleHub" aria-labelledby="moduleHubTitle">
       <div class="module-hub-heading">
         <div class="module-hub-copy">
@@ -86,14 +98,12 @@
           </div>
           <div class="home-poster-price-flash" aria-live="polite">
             <span>ਹੁਣ ਹਰ Poster ਬਣਾਓ ਸਿਰਫ਼</span>
-            <strong id="homePosterPrice">₹25</strong>
+            <strong id="homePosterPrice" aria-busy="true">ਕੀਮਤ ਲੋਡ ਹੋ ਰਹੀ ਹੈ…</strong>
             <small>Hurry! Limited Time Offer</small>
           </div>
           <p class="home-free-message" id="homeFreeMessage" aria-live="polite">Create &amp; download 1 poster PNG FREE every day.</p>
           <div class="home-plan-grid" id="homePlanOffer" aria-label="Unlimited download plan offers">
-            <div class="home-plan-offer"><strong>1 Month</strong><b>₹500</b></div>
-            <div class="home-plan-offer"><strong>6 Months</strong><b>₹2,000</b></div>
-            <div class="home-plan-offer"><strong>1 Year</strong><b>₹3,500</b></div>
+            <div class="home-plan-offer home-plan-loading" aria-busy="true">ਮੌਜੂਦਾ Plans ਲੋਡ ਹੋ ਰਹੇ ਹਨ…</div>
           </div>
           <button class="home-offer-button" id="homeOfferPlansButton" type="button">View Unlimited Plans <span aria-hidden="true">→</span></button>
         </aside>
@@ -291,7 +301,7 @@
     <script type="module" src="public-counter.js?v=owner-only-1"></script>
     <script type="module" src="app.js?v=5.9.2"></script>
     <script type="module" src="home-tools-drawer.js?v=1.1.0"></script>
-    <script type="module" src="subscription-plans.js?v=5.8.0"></script>
+    <script type="module" src="subscription-plans.js?v=5.9.0"></script>
     <script src="./promotions-v572.js?v=5.8.3"></script>
   <script src="./site-notice.js?v=1.0.0" defer></script>
 </body>

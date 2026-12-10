@@ -439,6 +439,19 @@ async function mayClaimWelcome(request, env, user, policy) {
     Number.isFinite(created) && created>=policy.since && created<=Date.now()+5000);
 }
 
+async function welcomeStatus(request, env) {
+  const user=await verifyFirebaseIdToken(request,env);
+  const welcome=welcomePolicy(env);
+  if(!welcome || isPermanentOwner(user,env))return json({success:true,eligible:false},200,request,env);
+  const settings=await getAppSettings(env);
+  if(!settings.dailyFreeEnabled)return json({success:true,eligible:false},200,request,env);
+  try{
+    const eligible=await mayClaimWelcome(request,env,user,welcome);
+    return json({success:true,eligible},200,request,env);
+  }catch{
+    return json({success:false,error:"Free account offer could not be checked. Please retry."},503,request,env);
+  }
+}
 async function checkDownloadAccess(request, env) {
   const user = await verifyFirebaseIdToken(request, env);
   await saveUserSession(env, user);
@@ -1492,6 +1505,8 @@ export default {
         if (url.pathname === "/auth/session") {
           return await authSession(request, env);
         }
+
+        if (url.pathname === "/welcome/status") return await welcomeStatus(request,env);
 
         if (url.pathname === "/access/check") {
           return await checkDownloadAccess(request, env);

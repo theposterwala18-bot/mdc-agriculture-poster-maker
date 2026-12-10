@@ -1,0 +1,6 @@
+.tpw-welcome-hero{margin:1rem auto 0;border:1px solid #ebd4a1;border-radius:12px;background:#fff5da;color:#382907;padding:.75rem 1rem;max-width:44rem;line-height:1.45}
+.tpw-welcome-hero[hidden]{display:none}.tpw-welcome-hero strong,.tpw-welcome-hero span,.tpw-welcome-hero small{display:block}.tpw-welcome-hero span{font-size:.86rem}.tpw-welcome-hero small{font-size:.82rem}
+.tpw-welcome-toast{position:fixed;z-index:390;right:max(14px,env(safe-area-inset-right));bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));display:flex;gap:.75rem;align-items:flex-start;box-sizing:border-box;width:min(370px,calc(100vw - 28px));padding:.9rem;background:#fff8e7;color:#312611;border:1px solid #ddb85f;border-radius:14px;box-shadow:0 8px 32px #0f392841;font:500 .88rem/1.43 system-ui,sans-serif;animation:tpw-welcome-in .28s ease-out both}
+.tpw-welcome-toast strong,.tpw-welcome-toast small{display:block}.tpw-welcome-toast strong{font-size:1.02rem;margin-bottom:.2rem}.tpw-welcome-toast small{margin-top:.18rem}.tpw-welcome-toast button{margin-left:auto;background:#fff;color:#312611;border:1px solid #947c4b;border-radius:8px;min-width:40px;min-height:40px;cursor:pointer;font-size:1.05rem}
+@keyframes tpw-welcome-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.tpw-welcome-toast{animation:none}}

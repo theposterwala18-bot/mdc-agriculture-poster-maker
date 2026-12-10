@@ -8,3 +8,10 @@
 .preview-cell img[hidden],.preview-cell canvas[hidden]{display:none!important}
 .preview-cell #liveEnhanceCanvas{max-width:100%;display:block;width:100%;height:230px;object-fit:contain}
 @media(max-width:620px){.preview-cell #liveEnhanceCanvas{height:170px}}
+
+.studio-hint{font-size:.81rem;line-height:1.5;color:#536b64;margin:.4rem 0 .65rem}
+.studio-hint a{color:#135743;font-weight:750}
+.studio-check{display:flex;align-items:center;gap:.5rem;font-size:.85rem;min-height:44px}
+.studio-check input{width:18px;height:18px;accent-color:#0b634c}
+.studio-neutral{margin:.5rem 0 .2rem;min-height:42px}
+#afterImage:not([src]),#beforeImage:not([src]){display:none}

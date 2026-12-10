@@ -1,21 +1,66 @@
 <!doctype html>
-<html lang="pa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Client Inbox | The Poster Wala</title>
-<link rel="stylesheet" href="./auth.css"><link rel="stylesheet" href="./client-inbox.css"></head>
-<body>
-<header><a href="./index.html">← The Poster Wala</a><h1>ਮਦਦ ਲਈ ਚੈਟ</h1><button id="inboxLogin" type="button">Google ਨਾਲ Login ਕਰੋ</button><button id="inboxLogout" type="button" hidden>Logout</button></header>
-<p id="inboxStatus" role="status" aria-live="polite">Login ਕਰੋ।</p>
-<p class="support-note">ਸਾਈਟ ਜਾਂ ਪੋਸਟਰ ਬਣਾਉਣ ਵਿੱਚ ਦਿੱਕਤ ਹੈ? ਸੁਨੇਹਾ ਛੱਡੋ। ਜਵਾਬ ਇੱਥੇ ਹੀ ਮਿਲੇਗਾ। ਪਾਸਵਰਡ, OTP ਜਾਂ ਭੁਗਤਾਨ ਦੀ ਜਾਣਕਾਰੀ ਨਾ ਭੇਜੋ। <a href="./privacy-policy.html">ਨਿੱਜਤਾ ਨੀਤੀ</a> · <a href="./contact.html">ਹੋਰ ਸੰਪਰਕ</a></p>
-<main id="inbox" hidden>
- <aside><h2>ਚੈਟਾਂ</h2><div id="inboxOwnerFilters" hidden><label for="inboxFilter">ਚੈਟਾਂ ਵੇਖੋ</label><select id="inboxFilter"><option value="active">ਚੱਲ ਰਹੀਆਂ</option><option value="archived">Archive</option><option value="removed">ਹਟਾਈਆਂ ਚੈਟਾਂ</option></select></div><ul id="inboxThreads"></ul>
-</aside>
- <section id="inboxConversation" hidden><div class="conversation-title"><h2 id="inboxClient"></h2><div id="inboxOwnerActions" hidden><button id="inboxArchive" type="button"></button> <button id="inboxRemove" type="button"></button></div></div>
- <label id="inboxOwnerHidden" hidden><input type="checkbox" id="inboxShowHidden"> ਮੇਰੇ ਲੁਕਾਏ ਸੁਨੇਹੇ ਵੇਖੋ</label>
- <ol id="inboxMessages" aria-label="ਚੈਟ ਸੁਨੇਹੇ"></ol>
- <button id="inboxNewer" type="button" hidden>ਨਵੇਂ ਸੁਨੇਹੇ ਵੇਖੋ</button>
- <button id="inboxOlder" type="button" hidden>ਪੁਰਾਣੇ ਸੁਨੇਹੇ ਵੇਖੋ</button>
- <form id="inboxCompose"><label for="inboxText">ਸੁਨੇਹਾ</label><textarea id="inboxText" rows="3" maxlength="4000" required></textarea>
- <button id="inboxSend">ਭੇਜੋ</button></form></section>
-</main>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Support Chat | The Poster Wala</title>
+<link rel="stylesheet" href="./auth.css">
+<link rel="stylesheet" href="./client-inbox.css">
+</head>
+<body class="support-page">
+<div class="support-shell">
+ <header class="support-header">
+  <a class="support-brand" href="./index.html">← The Poster Wala</a>
+  <button class="chat-button" id="inboxLogout" type="button" hidden>Sign out</button>
+ </header>
+ <div class="support-intro">
+  <div class="support-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11.5a7.8 7.8 0 0 1-8 7.5H5l1.5-3.2A7.2 7.2 0 0 1 4 11.5 7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 8 7.5Z"/><path d="M8.5 11.5h7M8.5 14h4"/></svg></div>
+  <div><h1>Support Chat</h1><p>Need help with the website or making a poster? Message The Poster Wala.</p></div>
+ </div>
+ <p id="inboxStatus" class="support-status" role="status" aria-live="polite">Checking your sign-in…</p>
+ <section id="inboxGate" class="support-card support-gate" aria-labelledby="inboxGateTitle">
+  <h2 id="inboxGateTitle">Sign in to send a message</h2>
+  <p>Use the same Google account you use for the Poster Maker.</p>
+  <button class="chat-button chat-primary" id="inboxLogin" type="button" disabled>Sign in with Google</button>
+ </section>
+ <main id="inbox" class="support-layout" hidden>
+  <aside id="inboxSidebar" class="support-card support-sidebar" hidden>
+   <h2>Conversations</h2>
+   <div id="inboxOwnerFilters" hidden><label for="inboxFilter">Show</label><select id="inboxFilter"><option value="active">Active</option><option value="archived">Archived</option><option value="removed">Removed</option></select></div>
+   <ul id="inboxThreads"></ul>
+  </aside>
+  <section id="inboxConversation" class="support-card support-conversation" aria-labelledby="inboxClient" hidden>
+   <div class="conversation-title">
+    <div><h2 id="inboxClient"></h2><p>Private conversation</p></div>
+    <div id="inboxOwnerActions" hidden>
+     <details id="inboxActionMenu">
+      <summary>Manage chat</summary>
+      <div class="support-menu">
+       <button class="chat-button" id="inboxArchive" type="button"></button>
+       <button class="chat-button" id="inboxRemove" type="button"></button>
+       <label id="inboxOwnerHidden" hidden><input type="checkbox" id="inboxShowHidden"> Show hidden messages</label>
+      </div>
+     </details>
+    </div>
+   </div>
+   <div class="support-pagination">
+    <button class="chat-button" id="inboxOlder" type="button" hidden>Older messages</button>
+    <button class="chat-button" id="inboxNewer" type="button" hidden>Newer messages</button>
+   </div>
+   <ol id="inboxMessages" aria-label="Chat messages" tabindex="0"></ol>
+   <form id="inboxCompose">
+    <label for="inboxText">Your message</label>
+    <textarea id="inboxText" rows="2" maxlength="4000" required placeholder="Describe what you need help with…"></textarea>
+    <button id="inboxSend" class="chat-button chat-primary">Send message</button>
+   </form>
+  </section>
+ </main>
+ <footer class="support-footer">
+  <p>Don’t share passwords, verification codes or payment details.</p>
+  <a href="./privacy-policy.html">Privacy policy</a><span aria-hidden="true"> · </span><a href="./contact.html">Other ways to contact us</a>
+ </footer>
+</div>
 <script type="module" src="./client-inbox.js"></script>
-</body></html>
+</body>
+</html>

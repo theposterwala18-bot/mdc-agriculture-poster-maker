@@ -412,9 +412,8 @@ function renderPoster() {
   exportController?.refreshPreview();
 }
 
-function hiddenStorageKey() { return `mdc-hidden-templates-${moduleId}`; }
-function getHiddenTemplates() { try { return JSON.parse(localStorage.getItem(hiddenStorageKey()) || "[]"); } catch { return []; } }
-function visibleTemplates() { const hidden = new Set(getHiddenTemplates()); const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && !hidden.has(template.id) && (moduleId!=="wedding" || weddingFilter==="all" || template.category===weddingFilter)); if(moduleId!=="wedding")return matching; return matching.sort((a,b)=>{const rank=x=>x.pinToTop?0:(x.id>=101&&x.id<=120?1:(x.featured?2:(x.id>=201&&x.id<=252?3:4)));return rank(a)-rank(b)}); }
+// Template visibility is controlled by published templates; never by a customer browser flag.
+function visibleTemplates() { const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && (moduleId!=="wedding" || weddingFilter==="all" || template.category===weddingFilter)); if(moduleId!=="wedding")return matching; return matching.sort((a,b)=>{const rank=x=>x.pinToTop?0:(x.id>=101&&x.id<=120?1:(x.featured?2:(x.id>=201&&x.id<=252?3:4)));return rank(a)-rank(b)}); }
 function lookMarkup(template) { const p = template.palette || config.palette; if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
 function renderTemplateMenu() {
   const menu = document.getElementById("universalTemplateMenu");
@@ -428,13 +427,6 @@ function updateTemplateButton() {
   document.getElementById("universalSelectedNote").textContent = template.note;
 }
 function selectTemplate(id) { state.templateId = id; if(moduleId==="wedding"){const choice=weddingTemplates.find(t=>t.id===id);if(choice){const copy=weddingLanguageText(weddingLang,choice.category);state.highlight=copy.highlight;state.subtitle=copy.subtitle;state.body=copy.body;renderFields();}} updateTemplateButton(); renderTemplateMenu(); document.getElementById("universalTemplateSelect").classList.remove("open"); document.getElementById("universalTemplateButton").setAttribute("aria-expanded", "false"); renderPoster(); }
-function hideSelectedTemplate() {
-  const visible = visibleTemplates();
-  if (visible.length <= 1) { showToast("ਘੱਟੋ-ਘੱਟ ਇੱਕ template visible ਰਹਿਣਾ ਲਾਜ਼ਮੀ ਹੈ।"); return; }
-  const hidden = getHiddenTemplates(); if (!hidden.includes(state.templateId)) hidden.push(state.templateId); localStorage.setItem(hiddenStorageKey(), JSON.stringify(hidden)); state.templateId = visibleTemplates()[0].id; updateTemplateButton(); renderTemplateMenu(); renderPoster(); showToast("Template ਇਸ device ’ਤੇ hide ਹੋ ਗਿਆ।");
-}
-function restoreTemplates() { localStorage.removeItem(hiddenStorageKey()); state.templateId = moduleId==="wedding" ? preferredWeddingTemplateId() : 5; weddingFilter="all"; const filter=document.getElementById("weddingCategory");if(filter)filter.value="all"; updateTemplateButton(); renderTemplateMenu(); renderPoster(); showToast("ਸਾਰੇ templates restore ਹੋ ਗਏ।"); }
-
 function initializeWeddingControls(){
   const anchor=document.getElementById("universalTemplateSelect");
   if(!anchor || document.getElementById("weddingControls"))return;
@@ -518,7 +510,7 @@ function initialize() {
     });
   }
   document.documentElement.style.setProperty("--module-accent", config.palette.accent); document.documentElement.style.setProperty("--module-dark", config.palette.dark); document.documentElement.style.setProperty("--module-soft", config.palette.soft);
-  document.title = `${config.name} — MDC`; document.getElementById("moduleIcon").textContent = config.icon; document.getElementById("modulePageTitle").textContent = config.name; document.getElementById("editorModuleTitle").textContent = config.name; document.getElementById("moduleDescription").textContent = config.description; document.getElementById("previewTitle").textContent = config.name.replace(" Poster Maker", "");
+  document.title = `${config.name} — The Poster Wala`; document.getElementById("moduleIcon").textContent = config.icon; document.getElementById("modulePageTitle").textContent = config.name; document.getElementById("editorModuleTitle").textContent = config.name; document.getElementById("moduleDescription").textContent = config.description; document.getElementById("previewTitle").textContent = config.name.replace(" Poster Maker", "");
   document.getElementById("primaryPhotoLabel").textContent = config.photoLabels[0]; document.getElementById("secondaryPhotoLabel").textContent = config.photoLabels[1]; document.getElementById("universalSmartText").placeholder = smartPlaceholder();
   if(moduleId==="wedding"){ initializeWeddingControls(); weddingPngEditor=installWeddingPngLayers(document.getElementById("universalTemplateSelect"),renderPoster); preloadWeddingArtwork(renderPoster); }
   renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); renderPoster(); window.mdcTrack?.("module_view", { selected_module: moduleId });
@@ -526,8 +518,6 @@ function initialize() {
 
 document.getElementById("universalTemplateButton").addEventListener("click", () => { const select = document.getElementById("universalTemplateSelect"); const open = select.classList.toggle("open"); document.getElementById("universalTemplateButton").setAttribute("aria-expanded", String(open)); });
 document.addEventListener("click", (event) => { if (!event.target.closest("#universalTemplateSelect")) { document.getElementById("universalTemplateSelect").classList.remove("open"); document.getElementById("universalTemplateButton").setAttribute("aria-expanded", "false"); } });
-document.getElementById("hideSelectedTemplate").addEventListener("click", hideSelectedTemplate);
-document.getElementById("restoreTemplates").addEventListener("click", restoreTemplates);
 document.getElementById("universalSmartFillButton").addEventListener("click", smartFill);
 document.getElementById("primaryPhotoInput").addEventListener("change", () => handleUpload("primaryPhotoInput", "primaryPhoto"));
 document.getElementById("secondaryPhotoInput").addEventListener("change", () => handleUpload("secondaryPhotoInput", "secondaryPhoto"));

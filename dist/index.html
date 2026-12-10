@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="subscription-plans.css?v=5.7.0" />
     <link rel="stylesheet" href="./site-notice.css?v=1.0.0" />
     <link rel="stylesheet" href="module-thumbnails.css?v=1.0.0" />
-    <link rel="stylesheet" href="home-tools-drawer.css?v=1.0.0" />
+    <link rel="stylesheet" href="home-tools-drawer.css?v=2.0.0" />
     <link rel="stylesheet" href="customer-start.css?v=1.0.0" />
     <link rel="stylesheet" href="professional-home.css?v=1.0.1" />
   </head>
@@ -38,9 +38,11 @@
         <nav class="home-nav" aria-label="Main navigation">
           <a href="#moduleGroups">Templates</a>
           <a href="#selectedWork">Custom Design</a>
+          <a href="tools.html">Tools</a>
           <a href="#pricing">Pricing</a>
           <a href="./client-inbox.html"><img src="assets/support-chat.svg" width="18" height="18" alt="" aria-hidden="true" /><span class="home-support-copy">Support Chat<small lang="pa">ਮਦਦ ਲਈ ਚੈਟ</small></span></a>
         </nav>
+        <button id="siteMenuButton" class="tpw-main-drawer-button" type="button" aria-label="Menu" aria-controls="tpwMainDrawer" aria-haspopup="dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span> Menu</button>
         <button class="ghost-button home-workspace-reset" id="resetButton" type="button">New Poster</button>
         <span class="public-counters header-counter" hidden aria-label="Website visitor count">
           <img class="public-counter-badge" data-visitor-counter alt="Website visitor count" />
@@ -48,6 +50,31 @@
         </span>
       </div>
     </header>
+
+    <dialog class="tpw-main-drawer" id="tpwMainDrawer" aria-labelledby="siteMenuTitle">
+      <div class="tpw-main-drawer-header">
+        <span id="siteMenuTitle">Explore The Poster Wala</span>
+        <button class="tpw-main-drawer-close" type="button" data-menu-close aria-label="Close menu" autofocus>×</button>
+      </div>
+      <nav aria-label="All site sections">
+        <h3>Make a Poster</h3>
+        <a href="#moduleHub">All Poster Templates</a>
+        <a href="#module-group-invitation">Wedding &amp; Invitations</a>
+        <a href="#module-group-grief-help">Death / Bhog Notices</a>
+        <a href="#module-group-sale">Sale Posters</a>
+        <a href="#module-group-public">Public Notices</a>
+        <h3>Hire a Designer</h3>
+        <a class="tpw-menu-quote" href="design-quote.html">Get a Custom Quote</a>
+        <a href="custom-service.html">Custom Studio &amp; Portfolio</a>
+        <h3>Tools &amp; Help</h3>
+        <a href="tools.html">All Photo, PDF &amp; Print Tools</a>
+        <a href="smart-image-studio.html">Smart Image Studio</a>
+        <a href="pdf-tools.html">PDF Converter</a>
+        <a href="passport-photo.html">Passport Photo Maker</a>
+        <a href="client-inbox.html">Support Chat · <small lang="pa">ਮਦਦ ਲਈ ਚੈਟ</small></a>
+        <a href="feedback.html">Share Feedback</a>
+      </nav>
+    </dialog>
 
     <section class="customer-start" id="customerStart" aria-labelledby="homeHeadline">
       <div class="customer-start-inner">
@@ -309,7 +336,7 @@
     <script type="module" src="public-counter.js?v=owner-only-1"></script>
     <script type="module" src="app.js?v=5.9.2"></script>
     <script type="module" src="home-preview-cards.js?v=1.0.0"></script>
-    <script type="module" src="home-tools-drawer.js?v=1.1.0"></script>
+    <script type="module" src="home-tools-drawer.js?v=2.0.0"></script>
     <script type="module" src="subscription-plans.js?v=5.9.1"></script>
     <script src="./promotions-v572.js?v=5.8.3"></script>
   <script src="./site-notice.js?v=1.0.1" defer></script>

@@ -64,7 +64,7 @@ $("play").onclick=()=>{
 };
 function drawBetaMark(){
  c.save();c.setTransform(canvas.width/720,0,0,canvas.height/1280,0,0);
- c.fillStyle="#201c29e6";c.fillRect(254,1226,212,29);
+ c.fillStyle="#201c29e6";c.fillRect(221,1226,278,29);
  c.fillStyle="#fff6e9";c.font="700 15px system-ui";c.textAlign="center";c.textBaseline="middle";
  c.fillText("BETA TEST • THE POSTER WALA",360,1241);c.restore();
 }

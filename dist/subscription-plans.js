@@ -51,6 +51,11 @@ async function startHomeOffers(){
   try{
     const data=await loadPublicConfig();
     showPosterPrice(data);
+    const settings=data.settings||{};
+    if(settings.freeDownloadMode==="first-account"&&settings.firstFreeEnabled)
+      homeFreeMessage.textContent="New Google accounts get one free poster PNG. This is a one-time offer, not daily.";
+    else if(settings.freeDownloadMode!=="first-account"&&settings.dailyFreeEnabled&&Number(settings.dailyFreeLimit)>0)
+      homeFreeMessage.textContent=Number(settings.dailyFreeLimit)===1?"Download one poster PNG free each day.":"Check the current free PNG quota when you download.";
     const plans=(data.plans||[]).filter(p=>Number(p.is_enabled)!==0);
     showPlanOffers(plans);
   }catch(_error){

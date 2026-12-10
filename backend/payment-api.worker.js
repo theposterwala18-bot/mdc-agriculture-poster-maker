@@ -401,6 +401,44 @@ async function createAccessToken(env, user, moduleId, accessType, extra = {}) {
   return `${encoded}.${bytesToBase64Url(signature)}`;
 }
 
+const welcomePngFormats = new Set(["a4", "instagram", "social"]);
+function welcomePolicy(env) {
+  if (!env.WELCOME_FREE_START) return null;
+  const since = Date.parse(env.WELCOME_FREE_START);
+  return { since, key: env.FIREBASE_WEB_API_KEY };
+}
+
+const hasWelcomeHistorySql = `
+  EXISTS(SELECT 1 FROM users u
+           WHERE (u.uid=? OR lower(trim(u.email))=?)
+             AND unixepoch(u.created_at)< ?)
+  OR EXISTS(SELECT 1 FROM daily_downloads d LEFT JOIN users u ON u.uid=d.uid
+           WHERE d.access_type='welcome-free' AND (d.uid=? OR lower(trim(u.email))=?))
+`;
+function welcomeHistoryArgs(user, since) {
+  const email=String(user.email).trim().toLowerCase();
+  return [user.sub,email,Math.floor(since/1000),user.sub,email];
+}
+async function mayClaimWelcome(request, env, user, policy) {
+  if (!Number.isFinite(policy.since) || !policy.key || user.firebase?.sign_in_provider!=="google.com") return false;
+  const existing=await env.DB.prepare("SELECT "+hasWelcomeHistorySql+" AS used")
+    .bind(...welcomeHistoryArgs(user,policy.since)).first();
+  if(Number(existing?.used)!==0)return false;
+  // A database first visit is not the Firebase account's creation date.
+  // Verify Firebase's own account metadata, not a client-supplied date.
+  const resp=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+encodeURIComponent(policy.key),{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({idToken:getBearerToken(request)}),signal:AbortSignal.timeout(3500)
+  });
+  if(!resp.ok)throw Error("Welcome eligibility temporarily unavailable");
+  const data=await resp.json();
+  const profile=data.users?.find(entry=>entry.localId===user.sub);
+  const created=Number(profile?.createdAt);
+  return Boolean(profile && !profile.disabled && profile.emailVerified===true &&
+    String(profile.email).trim().toLowerCase()===String(user.email).trim().toLowerCase() &&
+    Number.isFinite(created) && created>=policy.since && created<=Date.now()+5000);
+}
+
 async function checkDownloadAccess(request, env) {
   const user = await verifyFirebaseIdToken(request, env);
   await saveUserSession(env, user);
@@ -453,8 +491,21 @@ async function checkDownloadAccess(request, env) {
     return json({ success: true, access: "module-free", token }, 200, request, env);
   }
 
+  const welcome = welcomePolicy(env);
+  if (welcome && settings.dailyFreeEnabled && welcomePngFormats.has(format)) {
+    let eligible;
+    try{eligible=await mayClaimWelcome(request,env,user,welcome);}
+    catch{
+      return json({success:false,error:"Free account offer could not be checked. Please retry."},503,request,env);
+    }
+    if(eligible){
+      const email=String(user.email).trim().toLowerCase();
+      const token=await createAccessToken(env,user,moduleId,"welcome-free",{welcomeEmail:email,format,welcomeSince:welcome.since});
+      return json({success:true,access:"welcome-free",token,remainingAfterDownload:0},200,request,env);
+    }
+  }
   const isPng = format !== "a4-pdf" && !format.toLowerCase().includes("pdf");
-  if (settings.dailyFreeEnabled && settings.dailyFreeLimit > 0 && isPng) {
+  if (!welcome && settings.dailyFreeEnabled && settings.dailyFreeLimit > 0 && isPng) {
     const today = indiaDate();
     const used = await env.DB.prepare(
       `SELECT COUNT(*) AS total FROM daily_downloads
@@ -711,8 +762,10 @@ async function publicConfig(request, env) {
      FROM subscription_plans WHERE is_enabled = 1 ORDER BY sort_order, id`
   ).all();
   return json({ success: true, mode: env.PAYMENT_MODE || "test", settings: {
-    dailyFreeEnabled: settings.dailyFreeEnabled,
-    dailyFreeLimit: settings.dailyFreeLimit,
+    dailyFreeEnabled: !welcomePolicy(env) && settings.dailyFreeEnabled,
+    dailyFreeLimit: welcomePolicy(env) ? 0 : settings.dailyFreeLimit,
+    freeDownloadMode: welcomePolicy(env) ? "first-account" : "daily",
+    firstFreeEnabled: Boolean(settings.dailyFreeEnabled && welcomePolicy(env)?.key && Number.isFinite(welcomePolicy(env)?.since)),
     defaultPricePaise: settings.defaultPricePaise,
     premiumPricePaise: settings.premiumPricePaise,
     unlockMinutes: settings.unlockMinutes,
@@ -888,7 +941,7 @@ async function validateAccessToken(env, token, expectedUid) {
     if (
       payload.version !== 3 || payload.uid !== expectedUid ||
       typeof payload.moduleId !== "string" || !payload.moduleId ||
-      !["daily-free", "module-free", "subscription", "owner-free", "guest-free"].includes(payload.accessType) ||
+      !["daily-free", "welcome-free", "module-free", "subscription", "owner-free", "guest-free"].includes(payload.accessType) ||
       !Number.isFinite(payload.expiresAt) || payload.expiresAt <= Math.floor(Date.now() / 1000)
     ) return null;
     if(payload.accessType==="owner-free" || payload.accessType==="guest-free"){
@@ -1270,7 +1323,27 @@ async function recordDownload(request, env) {
     return json({success:true,access:payload.accessType},200,request,env);
   }
 
+  if(payload.accessType==="welcome-free"){
+    const welcome=welcomePolicy(env), email=String(user.email).trim().toLowerCase();
+    if(!settings.dailyFreeEnabled || !welcome?.key || welcome.since!==payload.welcomeSince ||
+       user.firebase?.sign_in_provider!=="google.com" || email!==payload.welcomeEmail ||
+       !welcomePngFormats.has(format) || format!==payload.format){
+      return json({success:false,error:"First free PNG is not available for this download."},403,request,env);
+    }
+    // One statement: the check and insertion cannot be split by a concurrent retry.
+    const result=await env.DB.prepare(`
+      INSERT INTO daily_downloads(uid,payment_id,subscription_id,download_date,module_id,file_type,access_type,created_at)
+      SELECT ?,NULL,NULL,?,?,?,'welcome-free',CURRENT_TIMESTAMP
+       WHERE NOT (${hasWelcomeHistorySql})
+    `).bind(user.sub,indiaDate(),payload.moduleId,format,...welcomeHistoryArgs(user,welcome.since)).run();
+    if(!result.meta?.changes)return json({success:false,error:"Your first free PNG has already been used."},429,request,env);
+    return json({success:true,access:"welcome-free"},200,request,env);
+  }
+
   if (payload.accessType === "daily-free") {
+    if (welcomePolicy(env) || !settings.dailyFreeEnabled) {
+      return json({success:false,error:"The daily free PNG offer has ended."},403,request,env);
+    }
     const today = indiaDate();
     if (payload.dailyDate !== today) {
       return json({ success: false, error: "Daily free access has expired" }, 401, request, env);
@@ -1494,3 +1567,4 @@ export default {
     );
   }
 };
+

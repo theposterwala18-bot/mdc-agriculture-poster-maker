@@ -36,13 +36,15 @@ test("two clear homepage choices and actual quote form are present",async()=>{
  assert.match(custom,/href="design-quote.html"/);
  assert.match(vite,/design-quote.html/);
 });
-test("enquiry is only drafted in user's email client; no automated sending or billing",async()=>{
- const code=await read("design-quote.js");
- assert.match(code,/encodeURIComponent\(subject\)/);
- assert.match(code,/encodeURIComponent\(body\)/);
- assert.match(code,/mailto:theposterwala18@gmail.com/);
- assert.doesNotMatch(code,/fetch\(|payment|razorpay|sendBeacon/);
+test("quote and feedback POST to same-origin without opening an email draft",async()=>{
+ const [code,quote,feedback,home]=await Promise.all([read("direct-enquiry.js"),read("design-quote.html"),read("feedback.html"),read("index.html")]);
+ assert.match(code,/\/api\/enquiries/);
+ assert.match(code,/method:'POST'/);
+ assert.doesNotMatch(code,/mailto:|location.href|razorpay/i);
+ assert.match(quote,/data-enquiry-kind="quote"/);
+ assert.match(feedback,/data-enquiry-kind="feedback"/);
+ assert.match(home,/href="feedback\.html"/);
 });
 test("all newly added styles and scripts exist",async()=>{
- for(const file of ["customer-start.css","design-quote.html","design-quote.js","index.html","universal-poster.js","subscription-plans.js"])await access(new URL(file,root));
+ for(const file of ["customer-start.css","design-quote.html","direct-enquiry.js","feedback.html","index.html","universal-poster.js","subscription-plans.js"])await access(new URL(file,root));
 });

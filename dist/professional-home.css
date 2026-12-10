@@ -44,3 +44,9 @@
 @media(max-width:380px){.professional-home .home-nav{gap:8px}.professional-home .home-nav a{font-size:.76rem}}
 
 .professional-home .module-group-title .home-category-subtitle{display:block;font-size:.72rem;line-height:1.5;color:#526b60;font-weight:500}
+
+.professional-home .home-support-copy{display:grid;gap:2px;line-height:1.15}
+.professional-home .home-support-copy small{color:#c9e5d8;font-family:system-ui,"Noto Sans Gurmukhi",sans-serif;font-size:.67rem;font-weight:500}
+.professional-home .customer-start p.home-punjabi-hint{margin-top:-7px;margin-bottom:14px;font-size:.88rem;line-height:1.45}
+.professional-home .customer-start-button small[lang="pa"]{font-size:.75rem;font-weight:550;line-height:1.4}
+.professional-home .home-section-title p.home-punjabi-hint{margin-top:-.3rem;font-size:.84rem}

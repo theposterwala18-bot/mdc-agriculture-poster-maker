@@ -4,7 +4,7 @@ import {readFile,access} from "node:fs/promises";
 const root=new URL("../dist/",import.meta.url),read=n=>readFile(new URL(n,root),"utf8");
 test("no fake price flash while remote config loads",async()=>{
  const [home,js]=await Promise.all([read("index.html"),read("subscription-plans.js")]);
- assert.match(home,/id="homePosterPrice"[^>]*>ਕੀਮਤ ਲੋਡ/);
+ assert.match(home,/id="homePosterPrice"[^>]*>Loading price/);
  assert.doesNotMatch(home,/id="homePosterPrice"[^>]*>₹25/);
  assert.doesNotMatch(home,/<b>₹(?:500|2,000|3,500)<\/b>/);
  assert.doesNotMatch(js,/showPlanOffers\(fallbackPlans\)/);
@@ -15,7 +15,7 @@ test("no fake price flash while remote config loads",async()=>{
 test("visible pricing does not fall back to 25 rupees on missing config",async()=>{
  const js=await read("subscription-plans.js");
  assert.match(js,/return prices\.length\?Math\.min\(\.\.\.prices\):null/);
- assert.match(js,/ਮੌਜੂਦਾ ਕੀਮਤ/);
+ assert.match(js,/Price unavailable/);
  assert.ok(!js.includes("const fallbackPlans="));
 });
 test("customer never receives local template owner action UI",async()=>{
@@ -27,8 +27,8 @@ test("customer never receives local template owner action UI",async()=>{
 });
 test("two clear homepage choices and actual quote form are present",async()=>{
  const [home,quote,custom,vite]=await Promise.all([read("index.html"),read("design-quote.html"),read("custom-service.html"),readFile(new URL("../vite.config.mjs",import.meta.url),"utf8")]);
- assert.match(home,/ਆਪ ਪੋਸਟਰ ਬਣਾਓ/);
- assert.match(home,/ਸਾਡੇ ਤੋਂ ਡਿਜ਼ਾਈਨ ਕਰਵਾਓ/);
+ assert.match(home,/href="#moduleGroups">Browse Templates/);
+ assert.match(home,/Get a Custom Quote/);
  assert.match(home,/href="design-quote\.html"/);
  assert.match(quote,/id="quickQuoteForm"/);
  for(const id of ["quoteType","quoteName","quoteContact","quoteMessage"])assert.ok(quote.includes('id="'+id+'"'));
@@ -47,4 +47,19 @@ test("quote and feedback POST to same-origin without opening an email draft",asy
 });
 test("all newly added styles and scripts exist",async()=>{
  for(const file of ["customer-start.css","design-quote.html","direct-enquiry.js","feedback.html","index.html","universal-poster.js","subscription-plans.js"])await access(new URL(file,root));
+});
+
+
+test("homepage features templates before portfolio and pricing, and preserves card copy",async()=>{
+ const [home,app,quote,notice]=await Promise.all([read("index.html"),read("app.js"),read("design-quote.html"),read("site-notice.js")]);
+ assert.match(home,/<html lang="en">/);
+ assert.equal((home.match(/data-home-preview=/g)||[]).length,4);
+ assert.ok(home.indexOf('id="moduleGroups"') < home.indexOf('id="selectedWork"'));
+ assert.ok(home.indexOf('id="selectedWork"') < home.indexOf('id="pricing"'));
+ assert.match(app,/name: "Wedding Studio", punjabi: "ਵਿਆਹ, ਮੰਗਣੀ, ਮਹਿੰਦੀ ਤੇ ਹੋਰ ਸਮਾਗਮ"/);
+ assert.match(home,/support-chat\.svg[^>]*aria-hidden="true"/);
+ assert.match(quote,/Send Quote Request/);
+ assert.doesNotMatch(home,/Hurry! Limited Time Offer/);
+ assert.match(notice,/data-hide-resolved-payment-notice/);
+ for(const page of ["assets/support-chat.svg","professional-home.css","home-preview-cards.js"])await access(new URL(page,root));
 });

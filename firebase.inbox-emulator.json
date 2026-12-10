@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "firestore.inbox.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8780
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

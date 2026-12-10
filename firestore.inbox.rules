@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { allow read, write: if false; }
+    function signed() { return request.auth != null && request.auth.token.email_verified == true && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function owner() { return signed() && 'tpwChatOwner' in request.auth.token && request.auth.uid == '1mj2gQD8bCX5oBpRiOE4MflhJQs1' && request.auth.token.email == 'theposterwala18@gmail.com'; }
+    function member(uid) { return signed() && (request.auth.uid == uid || owner()); }
+    function threadExists(uid) { return exists(/databases/$(database)/documents/tpwThreads/$(uid)); }
+    match /tpwThreads/{uid} {
+      allow get: if member(uid);
+      allow list: if owner() && request.query.limit <= 100;
+      allow create: if signed() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['name','createdAt','updatedAt']) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() <= 80 &&
+        request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if member(uid) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt']) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /messages/{mid} {
+        function validNew() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['sender','text','state','createdAt']) &&
+            d.sender == request.auth.uid && d.text is string &&
+            d.text.size() > 0 && d.text.size() <= 4000 &&
+            d.createdAt == request.time && d.state == 'sent';
+        }
+        allow get: if member(uid);
+        allow list: if member(uid) && request.query.limit <= 100;
+        allow create: if member(uid) && threadExists(uid) && validNew();
+        allow update: if member(uid) && resource.data.sender == request.auth.uid &&
+          resource.data.state == 'sent' && request.resource.data.state == 'unsent' &&
+          request.resource.data.text == '' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','text']);
+        allow delete: if false;
+      }
+    }
+    match /tpwChatViews/{uid}/threads/{threadId} {
+      function ownView() { return signed() && request.auth.uid == uid && member(threadId); }
+      allow get, list: if ownView();
+      allow create, update: if ownView() && request.resource.data.keys().hasOnly(['archived']) &&
+        request.resource.data.archived is bool;
+      allow delete: if false;
+      match /hidden/{mid} {
+        allow get, list: if ownView();
+        allow create, update: if ownView() && request.resource.data.keys().hasOnly(['hidden']) &&
+          request.resource.data.hidden is bool;
+        allow delete: if false;
+      }
+    }
+  }
+}

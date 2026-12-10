@@ -12,6 +12,7 @@ export default {
         main: resolve(projectRoot, "dist/index.html"),
         feedback: resolve(projectRoot, "dist/feedback.html"),
         "design-quote": resolve(projectRoot, "dist/design-quote.html"),
+        "client-inbox": resolve(projectRoot, "dist/client-inbox.html"),
         "general-sale": resolve(projectRoot, "dist/general-sale.html"),
         "death-bhog": resolve(projectRoot, "dist/death-bhog.html"),
         "universal-poster": resolve(projectRoot, "dist/universal-poster.html"),

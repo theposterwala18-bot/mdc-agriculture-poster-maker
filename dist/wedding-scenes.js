@@ -1,8 +1,12 @@
-import {styles} from "./wedding-collection.js";
+import {styles} from "./wedding-collection.js?v=2";
 export const W=720,H=1280;
 export const samples={
  pa:{coverTitle:"ਵਿਆਹ ਦਾ ਸੱਦਾ",jaggoTitle:"ਜਾਗੋ",mainTitle:"ਅਨੰਦ ਕਾਰਜ",receptionTitle:"ਰਿਸੈਪਸ਼ਨ",closingLine:"ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੀ ਖ਼ੁਸ਼ੀ",first:"ਅਮਨਦੀਪ ਸਿੰਘ",second:"ਸਿਮਰਨ ਕੌਰ",host:"ਸਮੂਹ ਪਰਿਵਾਰ ਵੱਲੋਂ ਸੱਦਾ",jaggoWhen:"ਸ਼ੁੱਕਰਵਾਰ, 5 ਫ਼ਰਵਰੀ • ਸ਼ਾਮ 7:00 ਵਜੇ",jaggoWhere:"ਪਰਿਵਾਰ ਦਾ ਘਰ\nਮਾਨਸਾ, ਪੰਜਾਬ",mainWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਸਵੇਰੇ 10:00 ਵਜੇ",mainWhere:"ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ\nਮਾਨਸਾ, ਪੰਜਾਬ",receptionWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਦੁਪਹਿਰ 1:30 ਵਜੇ",receptionWhere:"ਫੁਲਕਾਰੀ ਗਾਰਡਨ\nਮਾਨਸਾ, ਪੰਜਾਬ"},
  en:{coverTitle:"Wedding Invitation",jaggoTitle:"Jaggo",mainTitle:"Anand Karaj",receptionTitle:"Reception",closingLine:"We would love to celebrate with you",first:"Amandeep Singh",second:"Simran Kaur",host:"Together with our families",jaggoWhen:"Friday, 5 February • 7:00 PM",jaggoWhere:"Family Residence\nMansa, Punjab",mainWhen:"Saturday, 6 February • 10:00 AM",mainWhere:"Gurdwara Sahib\nMansa, Punjab",receptionWhen:"Saturday, 6 February • 1:30 PM",receptionWhere:"Phulkari Garden\nMansa, Punjab"}
+};
+export const hinduSamples={
+ pa:{...samples.pa,first:"ਆਰਵ ਸ਼ਰਮਾ",second:"ਅਨੰਨਿਆ ਮਹਿਤਾ",jaggoTitle:"ਹਲਦੀ",mainTitle:"ਵਿਆਹ ਦੇ ਫੇਰੇ",jaggoWhen:"ਸ਼ੁੱਕਰਵਾਰ • ਸ਼ਾਮ 5:00 ਵਜੇ",mainWhen:"ਸ਼ਨੀਵਾਰ • ਸ਼ਾਮ 7:00 ਵਜੇ",mainWhere:"ਮੈਰੀਗੋਲਡ ਪੈਲੇਸ\nਪਟਿਆਲਾ, ਪੰਜਾਬ"},
+ en:{...samples.en,first:"Aarav Sharma",second:"Ananya Mehta",jaggoTitle:"Haldi",mainTitle:"Wedding Ceremony",jaggoWhen:"Friday • 5:00 PM",mainWhen:"Saturday • 7:00 PM",mainWhere:"Marigold Palace\nPatiala, Punjab"}
 };
 const copy={pa:{cover:"ਵਿਆਹ ਦਾ ਸੱਦਾ",opening:"ਤੁਹਾਨੂੰ ਸਪਰਿਵਾਰ ਜੀ ਆਇਆਂ ਨੂੰ",jaggo:"ਜਾਗੋ",main:"ਅਨੰਦ ਕਾਰਜ",reception:"ਰਿਸੈਪਸ਼ਨ",blessing:"ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੀ ਖ਼ੁਸ਼ੀ",and:"ਅਤੇ"},en:{cover:"Wedding Invitation",opening:"With love, you are invited",jaggo:"Jaggo",main:"Anand Karaj",reception:"Reception",blessing:"We would love to celebrate with you",and:"and"}};
 const pal={
@@ -20,6 +24,7 @@ function loadPicture(id,url){
 }
 export async function loadArt(style="phulkari"){
  const look=styles[style];
+ if(look?.category==="hindu"){await loadPicture(style,look.art);return;}
  await Promise.all([loadPicture("karaj","karaj-watercolor.webp"),loadPicture("jaggo","jaggo-watercolor.webp"),loadPicture("reception","reception-watercolor.webp"),...(look?.layout!=="original"&&look?[loadPicture(style,look.art)]:[])]);
 }
 function artwork(c,scene,y,h,t,pos){
@@ -51,7 +56,7 @@ const smooth=x=>{const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)};
 export function openingFor(state){
  const choice=state.opening||"auto";
  if(choice==="envelope"||choice==="gatefold"||choice==="none")return choice;
- return state.style==="haveli"?"gatefold":state.style==="baagh"?"envelope":"none";
+ return state.style==="haveli"?"gatefold":(state.style==="baagh"||state.style==="marigold")?"envelope":"none";
 }
 export function schedule(state){return [...(openingFor(state)!=="none"?[{id:"intro",d:2.8}]:[]),{id:"cover",d:5.6},...(state.jaggo?[{id:"jaggo",d:6.2}]:[]),{id:"main",d:8.2},...(state.reception?[{id:"reception",d:6.8}]:[]),{id:"brand",d:3}];}
 export const duration=state=>Math.round(schedule(state).reduce((a,b)=>a+b.d,0)*10)/10;
@@ -237,9 +242,9 @@ function drawPanel(c,img,p,x,y,w,h,t,shape){
  else box(c,x,y,w,h,shape==="night"?20:12,null,p.gold+"a1");
 }
 function renderCollection(c,t,state,p){
- const q=sceneAt(t,state),l=state.language==="en"?"en":"pa",d=copy[l],fam=l==="pa"?'"Invite Punjabi", Georgia, serif':'Georgia, serif';
+ const q=sceneAt(t,state),l=state.language==="en"?"en":"pa", h=p.category==="hindu",d=h?{...copy[l],jaggo:hinduSamples[l].jaggoTitle,main:hinduSamples[l].mainTitle}:copy[l],fam=l==="pa"?'"Invite Punjabi", Georgia, serif':'Georgia, serif';
  const hero=gallery[state.style]?.img,scenePic=gallery[q.id]?.img??hero;
- const main=q.id==="cover"||q.id==="main"?hero:scenePic,night=p.layout==="night",cover=q.id==="cover";
+ const main=h||q.id==="cover"||q.id==="main"?hero:scenePic,night=p.layout==="night",cover=q.id==="cover";
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,p.bg);g.addColorStop(1,p.tone);c.fillStyle=g;c.fillRect(0,0,W,H);
  halo(c,night,t,p);
  const line=night?p.gold:"#a1814b",muted=night?"#e9c790":p.accent;
@@ -300,7 +305,7 @@ function renderCollection(c,t,state,p){
    para(c,state.first,308,54,25,1,p.ink,true,fam);text(c,d.and,362,24,muted,false,fam);para(c,state.second,420,54,25,1,p.ink,true,fam);
    para(c,state.host,ovalLook?1055:1104,32,25,1,p.ink,false,fam);
   }else{
-   if(q.id==="main")text(c,"ੴ",277,24,muted,true,'"Invite Punjabi", serif');
+   if(q.id==="main"){if(h)motif(c,360,278,14,p.gold);else text(c,"ੴ",277,24,muted,true,'"Invite Punjabi", serif');}
    para(c,state[q.id+"Title"]||d[q.id],q.id==="main"?347:326,56,24,1,p.ink,true,fam);
    para(c,state[q.id+"When"],435,34,25,2,p.ink,true,fam);
    para(c,state[q.id+"Where"],1089,31,25,4,p.ink,false,fam);

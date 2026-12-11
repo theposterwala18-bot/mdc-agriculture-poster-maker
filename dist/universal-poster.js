@@ -210,6 +210,17 @@ const referenceGroups={path:{templates:pathInvitations,draw:(c,s,t,w,h)=>drawPat
 const referenceTemplates=[...pathInvitations,...missingExamples,...protestExamples,...announcementExamples];
 templates.unshift(...referenceTemplates);
 templates.push(...weddingTemplates);
+// These catalog artworks show a couple without adding an optional PNG layer.
+const weddingCoupleArtIds = new Set([502, 503, 505, 510, 514, 401, 402, 403, 404]);
+function weddingTemplateRank(template) {
+  if (weddingCoupleArtIds.has(template.id)) return 0;
+  if (template.pinToTop) return 1;
+  if (template.id >= 101 && template.id <= 120) return 2;
+  if (template.featured) return 3;
+  if (template.id >= 201 && template.id <= 252) return 4;
+  return 5;
+}
+const sortWeddingTemplates = list => list.sort((a,b)=>weddingTemplateRank(a)-weddingTemplateRank(b));
 let weddingFilter = "all";
 let weddingLang = "pa";
 let weddingPngEditor=null;
@@ -226,8 +237,10 @@ const ceremonyHeadings={
 let state = makeState();
 let toastTimer;
 
-// When an owner-approved new design is explicitly pinned, use it as default; otherwise classic 101.
-function preferredWeddingTemplateId(){return weddingTemplates.find(t=>t.pinToTop)?.id || 101;}
+// Match the first Wedding Studio choice for the default Sikh tradition.
+function preferredWeddingTemplateId(){
+  return sortWeddingTemplates(weddingTemplates.filter(t=>!t.tradition || t.tradition==="sikh"))[0]?.id || 101;
+}
 function makeState() {
   const values = Object.fromEntries(config.fields.map((item) => [item.key, item.value]));
   if(moduleId==="wedding"&&weddingTemplates.find(t=>t.id===preferredWeddingTemplateId())?.richArt){
@@ -437,14 +450,22 @@ function renderPoster() {
 }
 
 // Template visibility is controlled by published templates; never by a customer browser flag.
-function visibleTemplates() { const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && (moduleId!=="wedding" || ((!template.tradition || template.tradition===state.weddingTradition) && (weddingFilter==="all" || template.category===weddingFilter)))); if(moduleId!=="wedding")return matching; return matching.sort((a,b)=>{const rank=x=>x.pinToTop?0:(x.id>=101&&x.id<=120?1:(x.featured?2:(x.id>=201&&x.id<=252?3:4)));return rank(a)-rank(b)}); }
+function visibleTemplates() { const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && (moduleId!=="wedding" || ((!template.tradition || template.tradition===state.weddingTradition) && (weddingFilter==="all" || template.category===weddingFilter)))); if(moduleId!=="wedding")return matching; return sortWeddingTemplates(matching); }
 function lookMarkup(template) { const p = template.palette || config.palette; if(template.pathThumb){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.pathThumb}" loading="lazy" decoding="async" alt="" /></span>`;} if(template.reference){return `<span class="wedding-template-art wedding-template-rich"><img src="./assets/reference-posters/${template.id}.webp" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.richThumbnail){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.richThumbnail}" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
 function renderTemplateMenu() {
   const menu = document.getElementById("universalTemplateMenu");
   const list=visibleTemplates();
   const modern=Boolean(list[0]?.newCollection||list[0]?.reference);
   const isNew=t=>Boolean(t?.newCollection||t?.reference);
-  menu.innerHTML = list.map((template,index) => `${modern&&index===0?'<div role="presentation" class="wedding-template-section">New designs</div>':modern&&isNew(list[index-1])&&!isNew(template)?'<div role="presentation" class="wedding-template-section">Classic designs</div>':""}<button class="template-option universal-template-option ${template.id === state.templateId ? "selected" : ""}" type="button" role="option" aria-selected="${template.id === state.templateId}" data-template-id="${template.id}">${lookMarkup(template)}<span class="template-option-copy"><strong>${String(template.id).padStart(2, "0")}. ${template.name}</strong><small>${template.note}</small></span><span class="universal-template-badge">${config.icon}</span></button>`).join("");
+  function section(template,index){
+    if(moduleId==="wedding"){
+      const group=t=>weddingCoupleArtIds.has(t.id)?"Couple Designs":t.pinToTop?"Illustrated Designs":"Classic Designs";
+      const heading=group(template);
+      return index===0 || heading!==group(list[index-1]) ? heading : "";
+    }
+    return modern&&index===0?"New designs":modern&&isNew(list[index-1])&&!isNew(template)?"Classic designs":"";
+  }
+  menu.innerHTML = list.map((template,index) => `${section(template,index)?'<div role="presentation" class="wedding-template-section">'+section(template,index)+'</div>':""}<button class="template-option universal-template-option ${template.id === state.templateId ? "selected" : ""}" type="button" role="option" aria-selected="${template.id === state.templateId}" data-template-id="${template.id}">${lookMarkup(template)}<span class="template-option-copy"><strong>${String(template.id).padStart(2, "0")}. ${template.name}</strong><small>${template.note}</small></span><span class="universal-template-badge">${config.icon}</span></button>`).join("");
   menu.querySelectorAll("[data-template-id]").forEach((button) => button.addEventListener("click", () => selectTemplate(Number(button.dataset.templateId))));
 }
 function updateTemplateButton() {
@@ -498,7 +519,7 @@ function initializeWeddingControls(){
   const languageSelect=document.createElement("select");languageSelect.id="weddingLanguage";
   for(const [id,name] of weddingLanguages)languageSelect.add(new Option(name,id));
   language.append(languageSelect);
-  const hint=document.createElement("p");hint.textContent="Choose a tradition. New illustrated designs appear first; classic templates are still available below.";
+  const hint=document.createElement("p");hint.textContent="Choose a tradition. Designs with an illustrated couple appear first when available. Other designs are still available below.";
   const tradition=document.createElement("label");tradition.textContent="Ceremony / Tradition";
   const traditionSelect=document.createElement("select");traditionSelect.id="weddingTradition";
   for(const [id,name] of [["sikh","Sikh / Anand Karaj"],["hindu","Hindu"],["muslim","Muslim / Nikah"],["christian","Christian"],["neutral","Modern / Neutral"]]) traditionSelect.add(new Option(name,id));

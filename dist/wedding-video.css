@@ -15,3 +15,16 @@
 .scene-photo-row input{max-width:100%;overflow:hidden}
 .scene-photo-row small{display:block;color:#655a63;margin-top:.3rem;overflow-wrap:anywhere}
 .scene-photo-row button{margin-bottom:.24rem}
+@media(min-width:651px){.collection{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+@media(min-width:651px){.collection{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+@media(min-width:651px){.collection{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.catalog-back{font-size:.9rem;margin:.4rem 0 .75rem}.catalog-back a{color:#573c59;font-weight:750}
+
+.collection{display:flex;overflow-x:auto;overscroll-behavior-x:contain;gap:.58rem;padding:.15rem .15rem .68rem}
+.collection button{flex:0 0 clamp(132px,18vw,166px)}
+.collection .design-thumb{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px;margin-bottom:5px}
+.collection .style-price{font:800 .76rem system-ui;color:#5b304c}
+.selected-template{color:#573c59;font-weight:800;margin:0 0 .55rem}

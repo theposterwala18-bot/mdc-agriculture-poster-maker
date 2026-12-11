@@ -1,4 +1,4 @@
-import {styles,hdPrice} from "./wedding-collection.js?v=7";
+import {styles,hdPrice} from "./wedding-collection.js?v=10";
 const url=new URL(location.href);
 if(url.searchParams.get("service")==="wedding-video"){
  const type=document.getElementById("quoteType"),message=document.getElementById("quoteMessage");

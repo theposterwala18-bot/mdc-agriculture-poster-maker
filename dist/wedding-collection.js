@@ -1,5 +1,12 @@
+import {sikhPremium} from "./sikh-premium.js?v=1";
+import {hinduPremium} from "./hindu-premium.js?v=1";
 import {libraryStyles} from "./wedding-library.js?v=1";
+const latestEntries=Object.fromEntries([...sikhPremium,...hinduPremium].map((raw,i)=>{
+ const {id,...rest}=raw;
+ return [id,Object.freeze({...rest,layout:"premium",newest:100+18-i})];
+}));
 export const styles=Object.freeze({
+ ...latestEntries,
  phulkari:{title:"Phulkari Viah",pa:"ਫੁਲਕਾਰੀ ਵਿਆਹ",hint:"Soft watercolor and a classic paper reveal",art:"karaj-watercolor.webp",layout:"original",accent:"#824565",gold:"#b18b50"},
  haveli:{title:"Royal Haveli",pa:"ਸ਼ਾਹੀ ਹਵੇਲੀ",hint:"Carved arches and maroon-gold stationery",art:"haveli.webp",layout:"arch",bg:"#fff1d9",tone:"#ecd0a6",ink:"#551f2e",accent:"#772b44",gold:"#a47541"},
  sarson:{title:"Sarson De Khet",pa:"ਸਰ੍ਹੋਂ ਦੇ ਖੇਤ",hint:"Golden morning fields and storybook lettering",art:"sarson.webp",layout:"story",bg:"#fff2c9",tone:"#e8dea5",ink:"#3f4223",accent:"#3f5848",gold:"#987333"},
@@ -11,6 +18,8 @@ export const styles=Object.freeze({
  mehfil:{title:"Mehfil Mandap",pa:"ਮਹਿਫ਼ਲ ਮੰਡਪ",hint:"Hindu wedding · four new artwork styles",art:"mehfil-cover.webp",layout:"arch",category:"hindu",bg:"#fff1e7",tone:"#ecc2a3",ink:"#663248",accent:"#8d4450",gold:"#ad7943"},
  ivory:{title:"Ivory Aisle",pa:"ਆਈਵਰੀ ਆਇਲ",hint:"Christian wedding · heritage church, white lilies and vows",art:"ivory-church-cover.webp",layout:"arch",category:"christian",bg:"#fcf8ed",tone:"#cfded3",ink:"#354d4a",accent:"#4f6e62",gold:"#9a8356"},
  emerald:{title:"Emerald Nikah",pa:"ਐਮਰਲਡ ਨਿਕਾਹ",hint:"Muslim wedding · emerald arches, Nikah and optional Walima",art:"emerald-nikah-cover.webp",layout:"night",category:"muslim",bg:"#183e34",tone:"#0d2923",ink:"#fff3d7",accent:"#315748",gold:"#ebcb87"},
+ raunak:{title:"Raunak Mandap",newest:1,pa:"ਰੌਣਕ ਮੰਡਪ",hint:"Hindu wedding · animated flower strings, petals and flickering diyas",category:"hindu",art:"raunak-cover.webp",layout:"raunak",bg:"#fff0d7",tone:"#e5be9b",ink:"#5b2435",accent:"#833854",gold:"#e3b87a"},
+ light:{title:"Phulkari Light",newest:2,pa:"ਫੁਲਕਾਰੀ ਦੀ ਲੋਅ",hint:"Sikh wedding · stitched textiles, Jaggo lights, and a calm Anand Karaj",category:"sikh",art:"phulkari-light-cover.webp",layout:"virsa",bg:"#e5eeea",tone:"#8cabac",ink:"#173542",accent:"#356675",gold:"#e4bf78"},
  ...libraryStyles,
 });
 export const traditionFor=id=>styles[id]?.category??"sikh";
@@ -32,6 +41,9 @@ export function designThumb(style){
   el.style.backgroundPosition=`${x*100/(grid-1)}% ${y*100/(grid-1)}%`;
   return el;
  }
- const img=document.createElement("img");img.className="design-thumb";img.src="./video-art/"+style.art;img.alt="";img.loading="lazy";img.width=450;img.height=300;
+ const img=document.createElement("img");img.className="design-thumb";
+ const hasReviewThumb=style.layout==="premium"||["virsa","raunak"].includes(style.layout);
+ img.src="./video-art/"+(hasReviewThumb?"thumb-"+style.art:style.art);
+ if(hasReviewThumb)img.addEventListener("error",()=>{img.src="./video-art/"+style.art;},{once:true});img.alt="";img.loading="lazy";img.width=450;img.height=300;
  return img;
 }

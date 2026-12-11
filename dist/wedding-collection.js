@@ -1,3 +1,4 @@
+import {currentWeddingPrice} from "./wedding-live-price.js?v=1";
 import {sikhPremium} from "./sikh-premium.js?v=1";
 import {hinduPremium} from "./hindu-premium.js?v=1";
 import {libraryStyles} from "./wedding-library.js?v=1";
@@ -31,7 +32,7 @@ export const traditionLabels={
 };
 
 
-export const hdPrice=style=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format((style?.pricePaise??14900)/100);
+export const hdPrice=()=>currentWeddingPrice()??"Confirm price";
 export function designThumb(style){
  if(style.artTile){
   const el=document.createElement("div"),{grid,x,y}=style.artTile;

@@ -1,6 +1,7 @@
+import {onWeddingPriceUpdate} from "./wedding-live-price.js?v=1";
 import {openWeddingAudio,startWeddingPreview,stopWeddingPreview,createWeddingRecording,clearWeddingSoundCache,clipRange} from "./wedding-custom-audio.js?v=1";
-import {samples,sampleBanks,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=18";
-import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=10";
+import {samples,sampleBanks,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=19";
+import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=11";
 const $=id=>document.getElementById(id);
 const canvas=$("preview"), c=canvas.getContext("2d");
 const keys=Object.keys(samples.pa);
@@ -73,6 +74,10 @@ function restoreCategory(){
   for(const k of keys)$(k).value=prev.fields[k]===before[k]?after[k]:prev.fields[k];
  }else seed($("language").value);
 }
+onWeddingPriceUpdate(()=>{
+ for(const p of $("collection").querySelectorAll(".style-price"))p.textContent=hdPrice()+" HD";
+ $("selectedTemplate").textContent=styles[style].title+" · "+hdPrice(styles[style])+" HD";
+});
 function setupLabels(){
  const m=displayLabels();
  $("selectedTemplate").textContent=styles[style].title+" · "+hdPrice(styles[style])+" HD";

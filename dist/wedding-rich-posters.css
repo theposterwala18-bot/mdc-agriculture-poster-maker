@@ -1,0 +1,5 @@
+@font-face{font-family:"TPW Invitation Punjabi";src:url("./video-fonts/NotoSerifGurmukhi-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"TPW Invitation Punjabi";src:url("./video-fonts/NotoSerifGurmukhi-Bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap}
+.wedding-template-rich{background:#fcf4e8}.wedding-template-rich img{object-fit:contain!important}
+
+.wedding-template-section{padding:.65rem .75rem .33rem;font-size:.75rem;font-weight:750;letter-spacing:.035em;color:#664c40;background:#fdf7ee;border-bottom:1px solid #ede1d2}

@@ -1,5 +1,9 @@
+import {missingExamples,drawMissingExample} from "./ref-missing.js?v=1";
+import {protestExamples,drawProtestExample} from "./ref-protest.js?v=1";
+import {announcementExamples,drawAnnouncementExample} from "./ref-announcement.js?v=1";
+import {richPosterStatus} from "./wedding-rich-posters.js?v=2";
 import { referenceWeddingSvg } from "./wedding-reference-library.js";
-import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js";
+import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js?v=rich2";
 import { installWeddingPngLayers } from "./wedding-png-layers.js?v=1.1.0";
 import { createPosterExportController } from "./poster-export.js?v=5.9.0";
 import { createModuleBackgroundController } from "./module-background.js?v=5.8.0";
@@ -58,7 +62,7 @@ const moduleConfigs = {
     palette: { dark: "#65283d", accent: "#bd6b79", soft: "#fff0f1", gold: "#d8ad59", ink: "#542437" },
     photoLabels: ["Couple / Bride-Groom Photo", "Family / Venue Photo (Optional)"],
     fields: [
-      field("heading", "Family Name", "DH 尺LIWAL FAMILY", ["family", "ਪਰਿਵਾਰ"]),
+      field("heading", "Family Name", "ਢਿੱਲੋਂ ਪਰਿਵਾਰ ਵੱਲੋਂ", ["family", "ਪਰਿਵਾਰ"]),
       field("title", "Bride & Groom Names", "ਅਮਨਦੀਪ ♡ ਗੁਰਪ੍ਰੀਤ", ["couple", "bride", "groom", "names", "ਨਾਮ"]),
       field("subtitle", "Invitation Line", "ਤੁਹਾਨੂੰ ਵਿਆਹ ਸਮਾਗਮ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਣ ਲਈ ਸੱਦਾ ਦਿੰਦੇ ਹਾਂ", ["invitation", "invite", "ਸੱਦਾ"], "textarea", true),
       field("highlight", "Main Function", "ਸ਼ੁਭ ਵਿਆਹ", ["function", "event", "ਸਮਾਗਮ"]),
@@ -201,6 +205,9 @@ const templates = [
   { id: 1, name: "Heritage Frame", note: "Traditional border ਅਤੇ balanced details", look: "classic" }
 ];
 
+const referenceGroups={missing:{templates:missingExamples,draw:drawMissingExample},protest:{templates:protestExamples,draw:drawProtestExample},announcement:{templates:announcementExamples,draw:drawAnnouncementExample}};
+const referenceTemplates=[...missingExamples,...protestExamples,...announcementExamples];
+templates.unshift(...referenceTemplates);
 templates.push(...weddingTemplates);
 let weddingFilter = "all";
 let weddingLang = "pa";
@@ -208,6 +215,13 @@ let weddingPngEditor=null;
 const requestedModule = new URLSearchParams(location.search).get("module") || "missing";
 const moduleId = moduleConfigs[requestedModule] ? requestedModule : "missing";
 const config = moduleConfigs[moduleId];
+const ceremonyHeadings={
+ sikh:{pa:"ਅਨੰਦ ਕਾਰਜ",hi:"आनंद कारज",en:"ANAND KARAJ","pa-en":"ANAND KARAJ / ਅਨੰਦ ਕਾਰਜ"},
+ hindu:{pa:"ਸ਼ੁਭ ਵਿਆਹ",hi:"शुभ विवाह",en:"HINDU WEDDING","pa-en":"HINDU WEDDING / ਸ਼ੁਭ ਵਿਆਹ"},
+ muslim:{pa:"ਨਿਕਾਹ",hi:"निकाह",en:"NIKAH CEREMONY","pa-en":"NIKAH / ਨਿਕਾਹ"},
+ christian:{pa:"ਵਿਆਹ ਸਮਾਗਮ",hi:"विवाह समारोह",en:"WEDDING CEREMONY","pa-en":"WEDDING CEREMONY / ਵਿਆਹ ਸਮਾਗਮ"},
+ neutral:{pa:"ਵਿਆਹ ਸਮਾਗਮ",hi:"विवाह समारोह",en:"WEDDING CEREMONY","pa-en":"WEDDING CEREMONY / ਵਿਆਹ ਸਮਾਗਮ"}
+};
 let state = makeState();
 let toastTimer;
 
@@ -215,7 +229,13 @@ let toastTimer;
 function preferredWeddingTemplateId(){return weddingTemplates.find(t=>t.pinToTop)?.id || 101;}
 function makeState() {
   const values = Object.fromEntries(config.fields.map((item) => [item.key, item.value]));
-  return { ...values, weddingTradition: "sikh", templateId: moduleId==="wedding" ? preferredWeddingTemplateId() : 5, primaryPhoto: null, secondaryPhoto: null, logo: null, primaryScale: 1, primaryX: 0, primaryY: 0, logoScale: 1 };
+  if(moduleId==="wedding"&&weddingTemplates.find(t=>t.id===preferredWeddingTemplateId())?.richArt){
+    values.highlight="ਅਨੰਦ ਕਾਰਜ";
+    Object.assign(values,richWeddingCopy("pa",weddingTemplates.find(t=>t.id===preferredWeddingTemplateId()),"sikh"));
+  }
+  const initialReference=referenceGroups[moduleId]?.templates[0];
+  if(initialReference)Object.assign(values,initialReference.defaults);
+  return { ...values, weddingTradition: "sikh", templateId: moduleId==="wedding" ? preferredWeddingTemplateId() : (initialReference?.id??5), primaryPhoto: null, secondaryPhoto: null, logo: null, primaryScale: 1, primaryX: 0, primaryY: 0, logoScale: 1 };
 }
 
 function installStableTextAlignment(context) {
@@ -399,7 +419,10 @@ function drawRoyalJagran() {
 }
 function renderPoster() {
   ctx.clearRect(0, 0, W, H);
-  if (moduleId === "wedding" && weddingTemplates.some(t=>t.id===Number(state.templateId))) drawWeddingTemplate(ctx,state,weddingTemplates.find(t=>t.id===Number(state.templateId)),backgroundController?.getCustomImage(),renderPoster,(c,w,h)=>weddingPngEditor?.draw(c,w,h));
+  const group=referenceGroups[moduleId];
+  const reference=group?.templates.find(t=>t.id===Number(state.templateId));
+  if(reference)group.draw(ctx,state,reference,W,H);
+  else if (moduleId === "wedding" && weddingTemplates.some(t=>t.id===Number(state.templateId))) drawWeddingTemplate(ctx,state,weddingTemplates.find(t=>t.id===Number(state.templateId)),backgroundController?.getCustomImage(),renderPoster,(c,w,h)=>weddingPngEditor?.draw(c,w,h));
   else if (state.templateId === 7 && moduleId === "general-invite") drawRoyalJagran();
   else if (state.templateId === 6 && moduleId === "general-invite") drawBoutiqueOpening();
   else if (state.templateId === 1) drawHeritage();
@@ -413,11 +436,14 @@ function renderPoster() {
 }
 
 // Template visibility is controlled by published templates; never by a customer browser flag.
-function visibleTemplates() { const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && (moduleId!=="wedding" || weddingFilter==="all" || template.category===weddingFilter)); if(moduleId!=="wedding")return matching; return matching.sort((a,b)=>{const rank=x=>x.pinToTop?0:(x.id>=101&&x.id<=120?1:(x.featured?2:(x.id>=201&&x.id<=252?3:4)));return rank(a)-rank(b)}); }
-function lookMarkup(template) { const p = template.palette || config.palette; if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
+function visibleTemplates() { const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && (moduleId!=="wedding" || ((!template.tradition || template.tradition===state.weddingTradition) && (weddingFilter==="all" || template.category===weddingFilter)))); if(moduleId!=="wedding")return matching; return matching.sort((a,b)=>{const rank=x=>x.pinToTop?0:(x.id>=101&&x.id<=120?1:(x.featured?2:(x.id>=201&&x.id<=252?3:4)));return rank(a)-rank(b)}); }
+function lookMarkup(template) { const p = template.palette || config.palette; if(template.reference){return `<span class="wedding-template-art wedding-template-rich"><img src="./assets/reference-posters/${template.id}.webp" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.richThumbnail){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.richThumbnail}" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
 function renderTemplateMenu() {
   const menu = document.getElementById("universalTemplateMenu");
-  menu.innerHTML = visibleTemplates().map((template) => `<button class="template-option universal-template-option ${template.id === state.templateId ? "selected" : ""}" type="button" role="option" aria-selected="${template.id === state.templateId}" data-template-id="${template.id}">${lookMarkup(template)}<span class="template-option-copy"><strong>${String(template.id).padStart(2, "0")}. ${template.name}</strong><small>${template.note}</small></span><span class="universal-template-badge">${config.icon}</span></button>`).join("");
+  const list=visibleTemplates();
+  const modern=Boolean(list[0]?.newCollection||list[0]?.reference);
+  const isNew=t=>Boolean(t?.newCollection||t?.reference);
+  menu.innerHTML = list.map((template,index) => `${modern&&index===0?'<div role="presentation" class="wedding-template-section">New designs</div>':modern&&isNew(list[index-1])&&!isNew(template)?'<div role="presentation" class="wedding-template-section">Classic designs</div>':""}<button class="template-option universal-template-option ${template.id === state.templateId ? "selected" : ""}" type="button" role="option" aria-selected="${template.id === state.templateId}" data-template-id="${template.id}">${lookMarkup(template)}<span class="template-option-copy"><strong>${String(template.id).padStart(2, "0")}. ${template.name}</strong><small>${template.note}</small></span><span class="universal-template-badge">${config.icon}</span></button>`).join("");
   menu.querySelectorAll("[data-template-id]").forEach((button) => button.addEventListener("click", () => selectTemplate(Number(button.dataset.templateId))));
 }
 function updateTemplateButton() {
@@ -426,7 +452,39 @@ function updateTemplateButton() {
   document.getElementById("universalSelectedName").textContent = `${String(template.id).padStart(2, "0")}. ${template.name}`;
   document.getElementById("universalSelectedNote").textContent = template.note;
 }
-function selectTemplate(id) { state.templateId = id; if(moduleId==="wedding"){const choice=weddingTemplates.find(t=>t.id===id);if(choice){const copy=weddingLanguageText(weddingLang,choice.category);state.highlight=copy.highlight;state.subtitle=copy.subtitle;state.body=copy.body;renderFields();}} updateTemplateButton(); renderTemplateMenu(); document.getElementById("universalTemplateSelect").classList.remove("open"); document.getElementById("universalTemplateButton").setAttribute("aria-expanded", "false"); renderPoster(); }
+function richWeddingCopy(language,template,tradition=template?.tradition||state?.weddingTradition||"sikh"){
+  const category=template?.category||"wedding-anand-karaj";
+  const copy=weddingLanguageText(language,category);
+  if(category==="wedding-anand-karaj")copy.highlight=ceremonyHeadings[tradition]?.[language]||copy.highlight;
+  return copy;
+}
+function copyBetweenWeddingDesigns(previous,next,fromLanguage=weddingLang,toLanguage=weddingLang,fromTradition=previous?.tradition||state.weddingTradition){
+  const before=richWeddingCopy(fromLanguage,previous,fromTradition),after=richWeddingCopy(toLanguage,next);
+  for(const key of ["highlight","subtitle","body"]){
+    if(!state[key]||state[key]===before[key]||state[key]===config.fields.find(f=>f.key===key)?.value)state[key]=after[key];
+  }
+  renderFields();
+}
+function selectTemplate(id) {
+  const oldId=state.templateId;state.templateId=id;
+  if(moduleId==="wedding"){
+    const next=weddingTemplates.find(t=>t.id===id),previous=weddingTemplates.find(t=>t.id===oldId);
+    if(next)copyBetweenWeddingDesigns(previous,next);
+  }else if(referenceGroups[moduleId]){
+    const next=referenceGroups[moduleId].templates.find(t=>t.id===id),previous=referenceGroups[moduleId].templates.find(t=>t.id===oldId);
+    if(next||previous){
+      for(const field of config.fields){
+        const before=previous?.defaults[field.key]??field.value;
+        if(state[field.key]===before)state[field.key]=next?.defaults[field.key]??field.value;
+      }
+      renderFields();
+    }
+  }
+  updateTemplateButton();renderTemplateMenu();
+  document.getElementById("universalTemplateSelect").classList.remove("open");
+  document.getElementById("universalTemplateButton").setAttribute("aria-expanded","false");
+  renderPoster();
+}
 function initializeWeddingControls(){
   const anchor=document.getElementById("universalTemplateSelect");
   if(!anchor || document.getElementById("weddingControls"))return;
@@ -439,30 +497,39 @@ function initializeWeddingControls(){
   const languageSelect=document.createElement("select");languageSelect.id="weddingLanguage";
   for(const [id,name] of weddingLanguages)languageSelect.add(new Option(name,id));
   language.append(languageSelect);
-  const hint=document.createElement("p");hint.textContent="101–120 classic styles first. Choose a design and edit names, functions, venue or add your own PNG couple below.";
+  const hint=document.createElement("p");hint.textContent="Choose a tradition. New illustrated designs appear first; classic templates are still available below.";
   const tradition=document.createElement("label");tradition.textContent="Ceremony / Tradition";
   const traditionSelect=document.createElement("select");traditionSelect.id="weddingTradition";
-  for(const [id,name] of [["sikh","Sikh / Anand Karaj"],["hindu","Hindu"],["muslim","Muslim"],["neutral","Modern / Neutral"]]) traditionSelect.add(new Option(name,id));
+  for(const [id,name] of [["sikh","Sikh / Anand Karaj"],["hindu","Hindu"],["muslim","Muslim / Nikah"],["christian","Christian"],["neutral","Modern / Neutral"]]) traditionSelect.add(new Option(name,id));
   traditionSelect.value=state.weddingTradition||"sikh";
   tradition.append(traditionSelect);
-  controls.append(category,language,tradition,hint);
-  traditionSelect.addEventListener("change",()=>{state.weddingTradition=traditionSelect.value;renderPoster()});
+  controls.append(tradition,category,language,hint);
+  traditionSelect.addEventListener("change",()=>{
+    const previousTradition=state.weddingTradition;
+    const previous=weddingTemplates.find(t=>t.id===state.templateId);
+    state.weddingTradition=traditionSelect.value;
+    let visible=visibleTemplates();
+    if(!visible.length){weddingFilter="all";categorySelect.value="all";visible=visibleTemplates();}
+    if(!visible.some(t=>t.id===state.templateId)||weddingFilter==="all"||weddingFilter==="wedding-anand-karaj")state.templateId=visible[0]?.id||101;
+    const next=weddingTemplates.find(t=>t.id===state.templateId);
+    copyBetweenWeddingDesigns(previous,next,weddingLang,weddingLang,previousTradition);
+    updateTemplateButton();renderTemplateMenu();renderPoster();
+  });
   anchor.parentElement.insertBefore(controls,anchor);
   categorySelect.addEventListener("change",()=>{
     weddingFilter=categorySelect.value;
     const list=visibleTemplates();
     if(!list.length){weddingFilter="all";categorySelect.value="all";return}
+    const previous=weddingTemplates.find(t=>t.id===state.templateId);
     if(!list.some(x=>x.id===state.templateId))state.templateId=list[0].id;
     const chosen=weddingTemplates.find(x=>x.id===state.templateId);
-    if(chosen){const p=weddingLanguageText(weddingLang,chosen.category);state.highlight=p.highlight;state.subtitle=p.subtitle;state.body=p.body;renderFields()}
+    if(chosen)copyBetweenWeddingDesigns(previous,chosen);
     updateTemplateButton();renderTemplateMenu();renderPoster();
   });
   languageSelect.addEventListener("change",()=>{
-    weddingLang=languageSelect.value;
+    const previousLanguage=weddingLang;weddingLang=languageSelect.value;
     const chosen=weddingTemplates.find(x=>x.id===state.templateId);
-    const p=weddingLanguageText(weddingLang,chosen?.category||"wedding-anand-karaj");
-    state.highlight=p.highlight;state.subtitle=p.subtitle;state.body=p.body;
-    renderFields();renderPoster();
+    copyBetweenWeddingDesigns(chosen,chosen,previousLanguage,weddingLang);renderPoster();
   });
 }
 
@@ -491,7 +558,14 @@ function smartFill() {
 function smartPlaceholder() { return config.fields.map((item) => `${item.label}: ${item.value}`).join("\n"); }
 function showToast(message) { const toast = document.getElementById("universalToast"); toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2500); }
 function safeFilename() { return `${String(state.title || config.name).replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-").slice(0, 48) || "Poster"}.png`; }
-function downloadPoster() { renderPoster(); exportController.downloadPNG(); }
+function downloadPoster() {
+  const chosen=moduleId==="wedding"&&weddingTemplates.find(t=>t.id===Number(state.templateId));
+  if(chosen?.richArt&&!backgroundController?.getCustomImage()){
+    const art=richPosterStatus(chosen,renderPoster);
+    if(art.status!=="ready"){showToast(art.status==="error"?"Background ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਪੇਜ refresh ਕਰੋ।":"ਬੈਕਗ੍ਰਾਊਂਡ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ।");return;}
+  }
+  renderPoster();exportController.downloadPNG();
+}
 function resetPoster() { state = makeState(); weddingPngEditor?.reset(); backgroundController?.reset(); localStorage.removeItem(`mdc-draft-${moduleId}`); renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); renderPoster(); showToast("ਨਵਾਂ poster ready ਹੈ।"); }
 function syncRanges() { [["primaryScale", Math.round(state.primaryScale * 100), "primaryScaleValue", "%"], ["primaryX", state.primaryX, "primaryXValue", ""], ["primaryY", state.primaryY, "primaryYValue", ""], ["universalLogoScale", Math.round(state.logoScale * 100), "universalLogoScaleValue", "%"]].forEach(([id, value, output, suffix]) => { document.getElementById(id).value = value; document.getElementById(output).textContent = `${value}${suffix}`; }); }
 
@@ -512,7 +586,8 @@ function initialize() {
   document.documentElement.style.setProperty("--module-accent", config.palette.accent); document.documentElement.style.setProperty("--module-dark", config.palette.dark); document.documentElement.style.setProperty("--module-soft", config.palette.soft);
   document.title = `${config.name} — The Poster Wala`; document.getElementById("moduleIcon").textContent = config.icon; document.getElementById("modulePageTitle").textContent = config.name; document.getElementById("editorModuleTitle").textContent = config.name; document.getElementById("moduleDescription").textContent = config.description; document.getElementById("previewTitle").textContent = config.name.replace(" Poster Maker", "");
   document.getElementById("primaryPhotoLabel").textContent = config.photoLabels[0]; document.getElementById("secondaryPhotoLabel").textContent = config.photoLabels[1]; document.getElementById("universalSmartText").placeholder = smartPlaceholder();
-  if(moduleId==="wedding"){ initializeWeddingControls(); weddingPngEditor=installWeddingPngLayers(document.getElementById("universalTemplateSelect"),renderPoster); preloadWeddingArtwork(renderPoster); }
+  if(referenceGroups[moduleId])document.fonts?.load('700 40px "TPW Invitation Punjabi"').then(renderPoster,()=>{});
+  if(moduleId==="wedding"){ initializeWeddingControls(); weddingPngEditor=installWeddingPngLayers(document.getElementById("universalTemplateSelect"),renderPoster); preloadWeddingArtwork(renderPoster);document.fonts?.load('700 40px "TPW Invitation Punjabi"').then(renderPoster,()=>{}); }
   renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); renderPoster(); window.mdcTrack?.("module_view", { selected_module: moduleId });
 }
 

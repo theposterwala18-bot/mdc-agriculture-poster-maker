@@ -1,3 +1,4 @@
+import {bindOwnerWeddingPrice} from "./owner-wedding-price.js?v=1";
 const PAYMENT_API="https://the-poster-wala-payment-api.theposterwala18.workers.dev";
 const ANALYTICS_API="https://the-poster-wala-analytics.theposterwala18.workers.dev";
 const statusBox=document.getElementById("dashboardStatus");
@@ -79,8 +80,6 @@ function renderOwnerConfig(data){
   const s=data.settings||{};
   document.getElementById("paymentModeBadge").textContent=`Razorpay ${String(data.mode||"test").toUpperCase()} MODE`;
   document.getElementById("allModulesFree").checked=s.all_modules_free==="1";
-  document.getElementById("dailyFreeEnabled").checked=s.daily_free_enabled!=="0";
-  document.getElementById("dailyFreeLimit").value=s.daily_free_limit??1;
   document.getElementById("defaultPrice").value=paiseToRupees(s.default_price_paise??2900);
   document.getElementById("premiumPrice").value=paiseToRupees(s.premium_price_paise??4900);
   document.getElementById("unlockMinutes").value=s.unlock_minutes??30;
@@ -91,6 +90,20 @@ function renderOwnerConfig(data){
   document.getElementById("planSettings").innerHTML=(data.plans||[]).map(planRow).join("");
 }
 
+const loadWeddingPrice=bindOwnerWeddingPrice(()=>window.ThePosterWalaAuth.getIdToken());
+async function loadWelcomeRule(){
+ const e=document.getElementById("welcomePosterStatus");e.textContent="Checking the live rule…";
+ try{
+  const r=await fetch(PAYMENT_API+"/public/config",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",cache:"no-store",signal:AbortSignal.timeout(6500)});
+  const j=await r.json();
+  if(!r.ok||!j?.success||!j.settings)throw new Error();
+  if(j.settings.freeDownloadMode==="first-account"){
+   e.textContent=j.settings.firstFreeEnabled?"On · one PNG per eligible new Google email. Daily quota off.":"Off · no welcome download. Daily quota off.";
+  }else if(j.settings.freeDownloadMode==="daily"&&typeof j.settings.dailyFreeEnabled==="boolean"){
+   e.textContent=j.settings.dailyFreeEnabled?"Attention · daily free mode is active on the server.":"Welcome offer off; daily quota off.";
+  }else throw new Error();
+ }catch{e.textContent="Could not verify the live free-download rule. Refresh Data to retry.";}
+}
 async function loadOwnerConfig(token){
   const response=await fetch(PAYMENT_API+"/owner/config",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:"{}"});
   const data=await response.json().catch(()=>null);
@@ -205,6 +218,7 @@ async function loadDashboard(){
     renderDownloads();
     statusBox.hidden=true;
     content.hidden=false;
+    void loadWeddingPrice();void loadWelcomeRule();
     await loadOwnerConfig(token);
     loadCustomAnalytics(token).catch(error=>showAnalyticsError(error.message));
   }catch(error){statusBox.textContent=error.message||"Dashboard load ਨਹੀਂ ਹੋਇਆ।";statusBox.classList.add("is-error");}
@@ -214,6 +228,7 @@ async function loadDashboard(){
 function readModules(){return [...document.querySelectorAll(".module-row")].map(row=>({
   module_id:row.querySelector('[data-key="module_id"]').value.trim(),display_name:row.querySelector('[data-key="display_name"]').value.trim(),
   price_paise:rupeesToPaise(row.querySelector('[data-key="price"]').value),offer_price_paise:row.querySelector('[data-key="offer"]').value===""?null:rupeesToPaise(row.querySelector('[data-key="offer"]').value),
+  offer_ends_at:ownerConfig.modules?.find(m=>m.module_id===row.dataset.id)?.offer_ends_at??null,
   is_enabled:row.querySelector('[data-key="is_enabled"]').checked,is_free:row.querySelector('[data-key="is_free"]').checked,is_premium:row.querySelector('[data-key="is_premium"]').checked
 }));}
 function readPromos(){return [...document.querySelectorAll(".promo-row")].map((row,index)=>({
@@ -228,7 +243,10 @@ function readPlans(){return [...document.querySelectorAll(".plan-row")].map((row
   id:Number(row.dataset.id),display_name:row.querySelector('[data-key="display_name"]').value.trim(),price_paise:rupeesToPaise(row.querySelector('[data-key="price"]').value),
   offer_price_paise:row.querySelector('[data-key="offer"]').value===""?null:rupeesToPaise(row.querySelector('[data-key="offer"]').value),duration_days:Number(row.querySelector('[data-key="duration_days"]').value),
   download_limit:row.querySelector('[data-key="download_limit"]').value===""?null:Number(row.querySelector('[data-key="download_limit"]').value),is_enabled:row.querySelector('[data-key="is_enabled"]').checked,
-  includes_premium:row.querySelector('[data-key="includes_premium"]').checked,included_modules:"*",sort_order:(index+1)*10
+  includes_premium:row.querySelector('[data-key="includes_premium"]').checked,
+  included_modules:ownerConfig.plans?.find(p=>Number(p.id)===Number(row.dataset.id))?.included_modules??"*",
+  offer_ends_at:ownerConfig.plans?.find(p=>Number(p.id)===Number(row.dataset.id))?.offer_ends_at??null,
+  sort_order:ownerConfig.plans?.find(p=>Number(p.id)===Number(row.dataset.id))?.sort_order??((index+1)*10)
 }));}
 
 async function saveOwnerSettings(){
@@ -242,8 +260,6 @@ async function saveOwnerSettings(){
     const token=await window.ThePosterWalaAuth.getIdToken();
     const body={settings:{
       all_modules_free:document.getElementById("allModulesFree").checked?1:0,
-      daily_free_enabled:document.getElementById("dailyFreeEnabled").checked?1:0,
-      daily_free_limit:Number(document.getElementById("dailyFreeLimit").value),
       default_price_paise:rupeesToPaise(document.getElementById("defaultPrice").value),
       premium_price_paise:rupeesToPaise(document.getElementById("premiumPrice").value),
       unlock_minutes:Number(document.getElementById("unlockMinutes").value),

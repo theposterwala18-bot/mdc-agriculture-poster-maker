@@ -2,7 +2,7 @@ import {renderSikhPremium} from "./sikh-premium-motion.js?v=1";
 import {renderHinduPremium} from "./hindu-premium-motion.js?v=1";
 import {virsaArt,renderVirsa} from "./virsa-motion.js?v=1";
 import {raunakArt,renderRaunak} from "./raunak-motion.js?v=2";
-import {styles,traditionFor} from "./wedding-collection.js?v=10";
+import {styles,traditionFor} from "./wedding-collection.js?v=11";
 export const W=720,H=1280;
 export const samples={
  pa:{familyOne:"ਸੰਧੂ ਪਰਿਵਾਰ ਵੱਲੋਂ",familyTwo:"ਗਿੱਲ ਪਰਿਵਾਰ ਵੱਲੋਂ",thankLine:"ਤੁਹਾਡੀ ਹਾਜ਼ਰੀ ਨੇ ਸਾਡੀ ਖ਼ੁਸ਼ੀ ਦੁੱਗਣੀ ਕਰ ਦਿੱਤੀ।",coverTitle:"ਵਿਆਹ ਦਾ ਸੱਦਾ",jaggoTitle:"ਜਾਗੋ",mainTitle:"ਅਨੰਦ ਕਾਰਜ",receptionTitle:"ਰਿਸੈਪਸ਼ਨ",closingLine:"ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੀ ਖ਼ੁਸ਼ੀ",first:"ਅਮਨਦੀਪ ਸਿੰਘ",second:"ਸਿਮਰਨ ਕੌਰ",host:"ਸਮੂਹ ਪਰਿਵਾਰ ਵੱਲੋਂ ਸੱਦਾ",jaggoWhen:"ਸ਼ੁੱਕਰਵਾਰ, 5 ਫ਼ਰਵਰੀ • ਸ਼ਾਮ 7:00 ਵਜੇ",jaggoWhere:"ਪਰਿਵਾਰ ਦਾ ਘਰ\nਮਾਨਸਾ, ਪੰਜਾਬ",mainWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਸਵੇਰੇ 10:00 ਵਜੇ",mainWhere:"ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ\nਮਾਨਸਾ, ਪੰਜਾਬ",receptionWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਦੁਪਹਿਰ 1:30 ਵਜੇ",receptionWhere:"ਫੁਲਕਾਰੀ ਗਾਰਡਨ\nਮਾਨਸਾ, ਪੰਜਾਬ"},

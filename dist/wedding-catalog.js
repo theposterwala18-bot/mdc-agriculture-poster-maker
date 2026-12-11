@@ -1,4 +1,5 @@
-import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=10";
+import {onWeddingPriceUpdate} from "./wedding-live-price.js?v=1";
+import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=11";
 const $=id=>document.getElementById(id), count=$("catalog-count"), query=$("query"), list=$("catalog-results");
 let selected="all";
 const labels={all:{title:"All designs"},...traditionLabels};
@@ -23,4 +24,4 @@ function render(){
  }
  count.textContent=cards.length===0?"No designs match. Try another search or tradition.":`${cards.length} ${cards.length===1?"design":"designs"} ready to preview`;
 }
-query.oninput=render;render();
+query.oninput=render;onWeddingPriceUpdate(render);render();

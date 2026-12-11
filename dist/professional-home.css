@@ -24,7 +24,8 @@
 .home-block{margin:24px 0 0;padding:clamp(15px,3vw,25px);border:1px solid #d1e0d7;border-radius:16px;background:#fff}
 .home-portfolio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,16px);margin:12px 0 16px}
 .home-portfolio a{border-radius:10px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #d3e2d9;color:#174634;text-decoration:none}
-.home-portfolio img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#edf4ef}
+.home-portfolio picture{display:block;aspect-ratio:4/5;background:#edf4ef}
+.home-portfolio img{display:block;width:100%;height:100%;object-fit:contain}
 .home-portfolio strong{font-size:clamp(.75rem,2vw,.98rem);padding:.45rem;line-height:1.25}
 .home-links{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .home-links a{font-size:.88rem;font-weight:750;color:#0c6146}

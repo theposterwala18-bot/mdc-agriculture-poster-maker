@@ -1,4 +1,4 @@
-import { modulePreviewMarkup } from "./module-thumbnails.js";
+import { modulePreviewMarkup } from "./module-thumbnails.js?v=2";
 
 for (const link of document.querySelectorAll("[data-home-preview]")) {
   const wrapper = document.createElement("span");

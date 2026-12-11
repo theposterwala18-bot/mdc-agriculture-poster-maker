@@ -10,3 +10,6 @@
 @media (max-width:1200px){.module-card-grid .module-card{grid-template-columns:35px minmax(0,1fr) 48px;min-height:99px;padding:10px 7px;gap:7px}.module-card-grid .module-card-preview{width:48px;height:65px}.module-card-grid .module-status{right:56px;}}
 @media (max-width:680px){.module-card-grid .module-card{grid-template-columns:38px minmax(0,1fr) 50px;min-height:92px;padding:10px;gap:8px}.module-card-grid .module-card-preview{width:50px;height:68px}.module-card-grid .module-status{right:60px;top:5px}}
 @media (max-width:370px){.module-card-grid .module-card{grid-template-columns:30px minmax(0,1fr) 42px;gap:6px}.module-card-grid .module-card-icon{width:30px;height:30px}.module-card-grid .module-card-preview{width:42px;height:57px}.module-card-grid .module-status{right:50px;}}
+
+/* Keep the complete sample in its existing slot, regardless of poster format. */
+.module-card-grid .module-card-preview img[data-poster-demo] { object-fit:contain; }

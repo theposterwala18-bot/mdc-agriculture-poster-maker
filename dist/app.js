@@ -1,4 +1,4 @@
-import { modulePreviewMarkup } from "./module-thumbnails.js";
+import { modulePreviewMarkup } from "./module-thumbnails.js?v=2";
 import { createPosterExportController } from "./poster-export.js?v=5.9.0";
 import { createModuleBackgroundController } from "./module-background.js?v=5.8.0";
 

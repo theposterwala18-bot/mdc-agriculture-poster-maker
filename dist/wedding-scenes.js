@@ -1,13 +1,22 @@
-import {styles} from "./wedding-collection.js?v=2";
+import {styles,traditionFor} from "./wedding-collection.js?v=7";
 export const W=720,H=1280;
 export const samples={
- pa:{coverTitle:"ਵਿਆਹ ਦਾ ਸੱਦਾ",jaggoTitle:"ਜਾਗੋ",mainTitle:"ਅਨੰਦ ਕਾਰਜ",receptionTitle:"ਰਿਸੈਪਸ਼ਨ",closingLine:"ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੀ ਖ਼ੁਸ਼ੀ",first:"ਅਮਨਦੀਪ ਸਿੰਘ",second:"ਸਿਮਰਨ ਕੌਰ",host:"ਸਮੂਹ ਪਰਿਵਾਰ ਵੱਲੋਂ ਸੱਦਾ",jaggoWhen:"ਸ਼ੁੱਕਰਵਾਰ, 5 ਫ਼ਰਵਰੀ • ਸ਼ਾਮ 7:00 ਵਜੇ",jaggoWhere:"ਪਰਿਵਾਰ ਦਾ ਘਰ\nਮਾਨਸਾ, ਪੰਜਾਬ",mainWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਸਵੇਰੇ 10:00 ਵਜੇ",mainWhere:"ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ\nਮਾਨਸਾ, ਪੰਜਾਬ",receptionWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਦੁਪਹਿਰ 1:30 ਵਜੇ",receptionWhere:"ਫੁਲਕਾਰੀ ਗਾਰਡਨ\nਮਾਨਸਾ, ਪੰਜਾਬ"},
- en:{coverTitle:"Wedding Invitation",jaggoTitle:"Jaggo",mainTitle:"Anand Karaj",receptionTitle:"Reception",closingLine:"We would love to celebrate with you",first:"Amandeep Singh",second:"Simran Kaur",host:"Together with our families",jaggoWhen:"Friday, 5 February • 7:00 PM",jaggoWhere:"Family Residence\nMansa, Punjab",mainWhen:"Saturday, 6 February • 10:00 AM",mainWhere:"Gurdwara Sahib\nMansa, Punjab",receptionWhen:"Saturday, 6 February • 1:30 PM",receptionWhere:"Phulkari Garden\nMansa, Punjab"}
+ pa:{familyOne:"ਸੰਧੂ ਪਰਿਵਾਰ ਵੱਲੋਂ",familyTwo:"ਗਿੱਲ ਪਰਿਵਾਰ ਵੱਲੋਂ",thankLine:"ਤੁਹਾਡੀ ਹਾਜ਼ਰੀ ਨੇ ਸਾਡੀ ਖ਼ੁਸ਼ੀ ਦੁੱਗਣੀ ਕਰ ਦਿੱਤੀ।",coverTitle:"ਵਿਆਹ ਦਾ ਸੱਦਾ",jaggoTitle:"ਜਾਗੋ",mainTitle:"ਅਨੰਦ ਕਾਰਜ",receptionTitle:"ਰਿਸੈਪਸ਼ਨ",closingLine:"ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੀ ਖ਼ੁਸ਼ੀ",first:"ਅਮਨਦੀਪ ਸਿੰਘ",second:"ਸਿਮਰਨ ਕੌਰ",host:"ਸਮੂਹ ਪਰਿਵਾਰ ਵੱਲੋਂ ਸੱਦਾ",jaggoWhen:"ਸ਼ੁੱਕਰਵਾਰ, 5 ਫ਼ਰਵਰੀ • ਸ਼ਾਮ 7:00 ਵਜੇ",jaggoWhere:"ਪਰਿਵਾਰ ਦਾ ਘਰ\nਮਾਨਸਾ, ਪੰਜਾਬ",mainWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਸਵੇਰੇ 10:00 ਵਜੇ",mainWhere:"ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ\nਮਾਨਸਾ, ਪੰਜਾਬ",receptionWhen:"ਸ਼ਨੀਵਾਰ, 6 ਫ਼ਰਵਰੀ • ਦੁਪਹਿਰ 1:30 ਵਜੇ",receptionWhere:"ਫੁਲਕਾਰੀ ਗਾਰਡਨ\nਮਾਨਸਾ, ਪੰਜਾਬ"},
+ en:{familyOne:"The Sandhu family",familyTwo:"The Gill family",thankLine:"Thank you for sharing this special day with us.",coverTitle:"Wedding Invitation",jaggoTitle:"Jaggo",mainTitle:"Anand Karaj",receptionTitle:"Reception",closingLine:"We would love to celebrate with you",first:"Amandeep Singh",second:"Simran Kaur",host:"Together with our families",jaggoWhen:"Friday, 5 February • 7:00 PM",jaggoWhere:"Family Residence\nMansa, Punjab",mainWhen:"Saturday, 6 February • 10:00 AM",mainWhere:"Gurdwara Sahib\nMansa, Punjab",receptionWhen:"Saturday, 6 February • 1:30 PM",receptionWhere:"Phulkari Garden\nMansa, Punjab"}
 };
 export const hinduSamples={
  pa:{...samples.pa,first:"ਆਰਵ ਸ਼ਰਮਾ",second:"ਅਨੰਨਿਆ ਮਹਿਤਾ",jaggoTitle:"ਹਲਦੀ",mainTitle:"ਵਿਆਹ ਦੇ ਫੇਰੇ",jaggoWhen:"ਸ਼ੁੱਕਰਵਾਰ • ਸ਼ਾਮ 5:00 ਵਜੇ",mainWhen:"ਸ਼ਨੀਵਾਰ • ਸ਼ਾਮ 7:00 ਵਜੇ",mainWhere:"ਮੈਰੀਗੋਲਡ ਪੈਲੇਸ\nਪਟਿਆਲਾ, ਪੰਜਾਬ"},
  en:{...samples.en,first:"Aarav Sharma",second:"Ananya Mehta",jaggoTitle:"Haldi",mainTitle:"Wedding Ceremony",jaggoWhen:"Friday • 5:00 PM",mainWhen:"Saturday • 7:00 PM",mainWhere:"Marigold Palace\nPatiala, Punjab"}
 };
+export const christianSamples={
+ pa:{...samples.pa,first:"ਡੈਨਿਅਲ ਡਿਸੂਜ਼ਾ",second:"ਮਾਰੀਆ ਫਰਨਾਂਡਿਸ",jaggoTitle:"ਮੰਗਣੀ",mainTitle:"ਵਿਆਹ ਦੀ ਰਸਮ",mainWhere:"ਆਈਵਰੀ ਚੈਪਲ\nਗੋਆ",jaggoWhere:"ਪਰਿਵਾਰ ਦਾ ਘਰ\nਗੋਆ",receptionWhere:"ਗਾਰਡਨ ਹਾਲ\nਗੋਆ"},
+ en:{...samples.en,first:"Daniel D’Souza",second:"Maria Fernandes",jaggoTitle:"Engagement",mainTitle:"Wedding Ceremony",mainWhere:"Ivory Chapel\nGoa",jaggoWhere:"Family Residence\nGoa",receptionWhere:"Garden Hall\nGoa"}
+};
+export const muslimSamples={
+ pa:{...samples.pa,first:"ਜ਼ੈਨ ਖ਼ਾਨ",second:"ਆਇਸ਼ਾ ਅਹਿਮਦ",jaggoTitle:"ਮਹਿੰਦੀ",mainTitle:"ਨਿਕਾਹ",receptionTitle:"ਵਲੀਮਾ",mainWhere:"ਐਮਰਲਡ ਹਾਲ\nਲਖਨਊ",jaggoWhere:"ਪਰਿਵਾਰ ਦਾ ਘਰ\nਲਖਨਊ",receptionWhere:"ਗਾਰਡਨ ਹਾਲ\nਲਖਨਊ"},
+ en:{...samples.en,first:"Zain Khan",second:"Ayesha Ahmad",jaggoTitle:"Mehndi",mainTitle:"Nikah",receptionTitle:"Walima",mainWhere:"Emerald Hall\nLucknow",jaggoWhere:"Family Residence\nLucknow",receptionWhere:"Garden Hall\nLucknow"}
+};
+export const sampleBanks={sikh:samples,hindu:hinduSamples,christian:christianSamples,muslim:muslimSamples};
 const copy={pa:{cover:"ਵਿਆਹ ਦਾ ਸੱਦਾ",opening:"ਤੁਹਾਨੂੰ ਸਪਰਿਵਾਰ ਜੀ ਆਇਆਂ ਨੂੰ",jaggo:"ਜਾਗੋ",main:"ਅਨੰਦ ਕਾਰਜ",reception:"ਰਿਸੈਪਸ਼ਨ",blessing:"ਆਪ ਜੀ ਦੀ ਹਾਜ਼ਰੀ ਸਾਡੀ ਖ਼ੁਸ਼ੀ",and:"ਅਤੇ"},en:{cover:"Wedding Invitation",opening:"With love, you are invited",jaggo:"Jaggo",main:"Anand Karaj",reception:"Reception",blessing:"We would love to celebrate with you",and:"and"}};
 const pal={
  cover:["#fff8e6","#e9d9d7","#6e3650","#bf8b56","#557066","#e59f9f","#d3b0b9"],
@@ -16,6 +25,11 @@ const pal={
  reception:["#fff5e7","#e8dce9","#534061","#ae8858","#65806b","#c994b3","#c8b2da"]
 };
 const gallery={}, pending={};
+const mehfilPictures={cover:"mehfil-cover.webp",jaggo:"mehfil-haldi.webp",main:"mehfil-pheras.webp",reception:"mehfil-reception.webp"};
+const editorialPictures={
+ ivory:{cover:"ivory-church-cover.webp",main:"ivory-church-ceremony.webp",reception:"mehfil-reception.webp"},
+ emerald:{cover:"emerald-nikah-cover.webp",main:"emerald-nikah-ceremony.webp",reception:"mehfil-reception.webp"}
+};
 const hinduPictures={cover:"mandap-cover.svg",jaggo:"mandap-haldi.svg",main:"marigold-mandap.svg",reception:"mandap-reception.svg"};
 function loadPicture(id,url){
  return pending[id]??=(async()=>{
@@ -23,10 +37,31 @@ function loadPicture(id,url){
   catch{ /* Local vector render is kept as a fallback. */ }
  })();
 }
+async function loadLibraryTile(id,url,tile){
+ return pending[id]??=(async()=>{
+  const sheet="sheet:"+url;
+  await loadPicture(sheet,url);
+  const img=gallery[sheet]?.img;
+  if(!img?.width)throw Error("Template art is unavailable. Reload and try again.");
+  const {grid,x,y}=tile,w=img.width/grid,h=img.height/grid;
+  const crop=document.createElement("canvas");
+  const mx=w*.032,my=h*.032;
+  crop.width=Math.floor(w-2*mx);crop.height=Math.floor(h-2*my);
+  crop.getContext("2d").drawImage(img,x*w+mx,y*h+my,w-2*mx,h-2*my,0,0,crop.width,crop.height);
+  gallery[id]={img:crop};
+ })().catch(e=>{delete pending[id];delete pending["sheet:"+url];throw e;});
+}
 export async function loadArt(style="phulkari"){
  const look=styles[style];
+ if(look?.layout==="library"){
+  await Promise.all([loadLibraryTile(style+"-cover",look.art,look.artTile),loadLibraryTile(style+"-main",look.ceremony,look.ceremonyTile)]);
+  return;
+ }
+ if(editorialPictures[style]){await Promise.all(Object.entries(editorialPictures[style]).map(([scene,art])=>loadPicture(style+"-"+scene,art)));return;}
+ if(style==="lotus")await loadPicture("lotus-venue","lotus-venue.webp");
+ if(style==="gulzar")await loadPicture("gulzar-venue","gulzar-venue.svg");
  if(look?.category==="hindu"){
-  await Promise.all(Object.entries(hinduPictures).map(([scene,art])=>loadPicture(style+"-"+scene,art)));
+  await Promise.all(Object.entries(style==="mehfil"?mehfilPictures:hinduPictures).map(([scene,art])=>loadPicture(style+"-"+scene,art)));
   return;
  }
  await Promise.all([loadPicture("karaj","karaj-watercolor.webp"),loadPicture("jaggo","jaggo-watercolor.webp"),loadPicture("reception","reception-watercolor.webp"),...(look?.layout!=="original"&&look?[loadPicture(style,look.art)]:[])]);
@@ -60,9 +95,12 @@ const smooth=x=>{const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)};
 export function openingFor(state){
  const choice=state.opening||"auto";
  if(choice==="envelope"||choice==="gatefold"||choice==="none")return choice;
- return state.style==="haveli"?"gatefold":(state.style==="baagh"||state.style==="marigold")?"envelope":"none";
+ const variant=styles[state.style]?.form;
+ if(variant)return ["gateway","facets","garden"].includes(variant)?"gatefold":
+  ["editorial","cinema","panorama"].includes(variant)?"none":"envelope";
+ return (state.style==="haveli"||state.style==="emerald")?"gatefold":(state.style==="baagh"||state.style==="marigold"||state.style==="mehfil"||state.style==="ivory"||state.style==="gulzar"||state.style==="lotus")?"envelope":"none";
 }
-export function schedule(state){return [...(openingFor(state)!=="none"?[{id:"intro",d:2.8}]:[]),{id:"cover",d:5.6},...(state.jaggo?[{id:"jaggo",d:6.2}]:[]),{id:"main",d:8.2},...(state.reception?[{id:"reception",d:6.8}]:[]),{id:"brand",d:3}];}
+export function schedule(state){return [...(openingFor(state)!=="none"?[{id:"intro",d:2.8}]:[]),{id:"cover",d:5.6},...(state.style==="lotus"?[{id:"family",d:4.6}]:[]),...(state.jaggo?[{id:"jaggo",d:6.2}]:[]),{id:"main",d:8.2},...(state.reception?[{id:"reception",d:6.8}]:[]),...((state.style==="gulzar"||state.style==="lotus")?[{id:"thanks",d:4}]:[]),{id:"brand",d:3}];}
 export const duration=state=>Math.round(schedule(state).reduce((a,b)=>a+b.d,0)*10)/10;
 export function sceneAt(t,state){const arr=schedule(state);let elapsed=0;for(const a of arr){if(t<elapsed+a.d)return {id:a.id,t:t-elapsed,d:a.d};elapsed+=a.d;}const f=arr.at(-1);return {id:f.id,t:f.d,d:f.d};}
 function oval(c,x,y,rx,ry,col,angle=0){c.beginPath();c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);c.fillStyle=col;c.fill();}
@@ -177,12 +215,14 @@ function para(c,value,y,large,minimum,maxLines,p,bold,fam){
  return true;
 }
 export function checkCopy(c,state){
- const fam=state.language==="pa"?'"Invite Punjabi", Georgia, serif':'Georgia, serif';
+ const fam=nativeFont(state.language);
  for(const [key,value] of Object.entries(state)){
-  if(!["first","second","host","mainWhen","mainWhere","jaggoWhen","jaggoWhere","receptionWhen","receptionWhere","coverTitle","mainTitle","jaggoTitle","receptionTitle","closingLine"].includes(key))continue;
+  if(!["first","second","host","mainWhen","mainWhere","jaggoWhen","jaggoWhere","receptionWhen","receptionWhere","coverTitle","mainTitle","jaggoTitle","receptionTitle","closingLine","thankLine","familyOne","familyTwo"].includes(key))continue;
   if(key.startsWith("jaggo")&&!state.jaggo||key.startsWith("reception")&&!state.reception)continue;
-  if(!String(value).trim()){if(key.endsWith("Title")||key==="closingLine")continue;return {key,reason:"missing"};}
-  const max=key.includes("Where")?4:key.includes("When")?2:1;
+  if(key==="thankLine"&&state.style!=="gulzar"&&state.style!=="lotus")continue;
+  if(key.startsWith("family")&&state.style!=="lotus")continue;
+  if(!String(value).trim()){if(key.endsWith("Title")||key==="closingLine"||key==="thankLine"||key.startsWith("family"))continue;return {key,reason:"missing"};}
+  const max=key==="thankLine"?3:key.includes("Where")?4:key.includes("When")?2:1;
   if(lines(c,value,25,key.endsWith("Title"),fam,494).length>max)return {key,reason:"too long"};
  }
  return null;
@@ -191,6 +231,9 @@ export function render(c,t,state){
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);
  c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
  const shot=sceneAt(t,state);if(shot.id==="intro"){renderOpening(c,state,shot);return;}if(shot.id==="brand"){renderBrand(c,shot.t,styles[state.style]||styles.phulkari);return;}
+ if(styles[state.style]?.layout==="library"){renderWeddingLibrary(c,t,state,shot,styles[state.style]);return;}
+ if(state.style==="gulzar"){renderGulzar(c,t,state,shot);return;}
+ if(state.style==="lotus"){renderLotus(c,t,state,shot);return;}
  if(state.style&&styles[state.style]&&styles[state.style].layout!=="original"){renderCollection(c,t,state,styles[state.style]);return;}
  const pos=sceneAt(t,state),p=pal[pos.id],lang=state.language==="en"?"en":"pa",d=copy[lang],f=lang==="pa"?'"Invite Punjabi", Georgia, serif':'Georgia, serif';
  backdrop(c,p,t,pos.id);
@@ -200,14 +243,16 @@ export function render(c,t,state){
   para(c,state.coverTitle||d.cover,340,53,24,1,p[2],true,f);divider(c,395,p);
   para(c,state.first,463,55,25,1,p[2],true,f);text(c,d.and,526,29,p[3],false,f);
   para(c,state.second,590,55,25,1,p[2],true,f);
-  if(!artwork(c,"cover",634,365,t,pos)){c.save();c.translate(0,95);architecture(c,p,"cover",t);c.restore();}
+  if(state.photos?.cover)drawPanel(c,state.photos.cover,{gold:p[3],tone:p[1]},55,634,610,365,t,"arch");
+  else if(!artwork(c,"cover",634,365,t,pos)){c.save();c.translate(0,95);architecture(c,p,"cover",t);c.restore();}
   para(c,state.host,1031,35,25,1,p[2],false,f);
  }else{
   if(pos.id==="main")text(c,"ੴ",315,30,p[2],true,'"Invite Punjabi", serif');
   para(c,state[pos.id+"Title"]||d[pos.id],pos.id==="main"?396:375,55,24,1,p[2],true,f);divider(c,451,p);
   para(c,state[pos.id+"When"],514,34,25,2,p[2],true,f);
   para(c,state[pos.id+"Where"],962,35,25,4,p[2],false,f);
-  if(!artwork(c,pos.id,544,375,t,pos))architecture(c,p,pos.id,t);
+  if(state.photos?.[pos.id])drawPanel(c,state.photos[pos.id],{gold:p[3],tone:p[1]},55,544,610,375,t,"arch");
+  else if(!artwork(c,pos.id,544,375,t,pos))architecture(c,p,pos.id,t);
   if(pos.id==="main")para(c,state.closingLine||d.blessing,1125,26,21,1,p[3],true,f);
  }
  c.restore();
@@ -246,9 +291,9 @@ function drawPanel(c,img,p,x,y,w,h,t,shape){
  else box(c,x,y,w,h,shape==="night"?20:12,null,p.gold+"a1");
 }
 function renderCollection(c,t,state,p){
- const q=sceneAt(t,state),l=state.language==="en"?"en":"pa", h=p.category==="hindu",d=h?{...copy[l],jaggo:hinduSamples[l].jaggoTitle,main:hinduSamples[l].mainTitle}:copy[l],fam=l==="pa"?'"Invite Punjabi", Georgia, serif':'Georgia, serif';
+ const q=sceneAt(t,state),l=state.language==="en"?"en":"pa", culture=traditionFor(state.style),h=culture!=="sikh",preset=sampleBanks[culture][l],d=h?{...copy[l],jaggo:preset.jaggoTitle,main:preset.mainTitle,reception:preset.receptionTitle}:copy[l],fam=l==="pa"?'"Invite Punjabi", Georgia, serif':'Georgia, serif';
  const hero=gallery[state.style]?.img,scenePic=gallery[q.id]?.img??hero;
- const main=h?(state.photos?.[q.id]??gallery[state.style+"-"+q.id]?.img):(q.id==="cover"||q.id==="main"?hero:scenePic);
+ const main=state.photos?.[q.id]??(h?gallery[state.style+"-"+q.id]?.img:(q.id==="cover"||q.id==="main"?hero:scenePic));
  const night=p.layout==="night",cover=q.id==="cover";
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,p.bg);g.addColorStop(1,p.tone);c.fillStyle=g;c.fillRect(0,0,W,H);
  halo(c,night,t,p);
@@ -258,6 +303,9 @@ function renderCollection(c,t,state,p){
   const branch=[p.bg,p.tone,p.ink,p.gold,"#647054","#b97479","#d3ad90"];
   bough(c,55,65,1,.88,t,branch);bough(c,665,65,-1,.88,t,branch);
   drawPanel(c,main,p,96,cover?541:505,528,cover?483:469,t,"arch");
+  if(!main&&h){
+   arch(c,542,123,474,395,p.gold+"aa",p.bg,1.7);halo(c,false,t,p);motif(c,360,689,38,p.gold);divider(c,798,[0,0,0,p.gold]);bough(c,137,565,1,.73,t,branch);bough(c,583,565,-1,.73,t,branch);
+  }
  }else if(p.layout==="story"){
   box(c,41,59,638,1152,21,"#fffaf0",p.gold+"80");
   drawPanel(c,main,p,55,76,610,cover?527:495,t,"story");
@@ -266,6 +314,8 @@ function renderCollection(c,t,state,p){
  }else if(night){
   box(c,43,52,634,1174,35,null,p.gold+"b7");
   drawPanel(c,main,p,72,cover?415:396,576,cover?484:504,t,"night");
+  if(!main&&h){box(c,87,415,546,467,16,p.bg,p.gold+"88");motif(c,360,601,41,p.gold);divider(c,725,[0,0,0,p.gold]);}
+
   for(let i=0;i<18;i++){
    const x=84+i*32,y=375+Math.sin(i*.37)*14;
    const light=.55+.40*Math.sin(t*3+i*.61);c.save();c.globalAlpha=light;
@@ -287,7 +337,7 @@ function renderCollection(c,t,state,p){
    para(c,state.first,746,55,25,1,p.ink,true,fam);text(c,d.and,808,26,muted,false,fam);para(c,state.second,870,55,25,1,p.ink,true,fam);
    para(c,state.host,1031,32,25,1,p.ink,false,fam);
   }else{
-   if(q.id==="main")text(c,"ੴ",718,24,muted,true,'"Invite Punjabi", serif');
+   if(q.id==="main"&&!h)text(c,"ੴ",718,24,muted,true,'"Invite Punjabi", serif');
    para(c,state[q.id+"Title"]||d[q.id],q.id==="main"?775:765,57,24,1,p.ink,true,fam);
    para(c,state[q.id+"When"],877,35,25,2,p.ink,true,fam);
    para(c,state[q.id+"Where"],1062,31,25,4,p.ink,false,fam);
@@ -298,7 +348,7 @@ function renderCollection(c,t,state,p){
    para(c,state.first,250,53,25,1,p.ink,true,fam);text(c,d.and,297,24,muted,false,fam);para(c,state.second,347,53,25,1,p.ink,true,fam);
    para(c,state.host,1027,32,25,1,p.ink,false,fam);
   }else{
-   if(q.id==="main")text(c,"ੴ",229,24,muted,true,'"Invite Punjabi", serif');
+   if(q.id==="main"&&!h)text(c,"ੴ",229,24,muted,true,'"Invite Punjabi", serif');
    para(c,state[q.id+"Title"]||d[q.id],q.id==="main"?300:284,57,24,1,p.ink,true,fam);
    para(c,state[q.id+"When"],959,34,25,2,p.ink,true,fam);
    para(c,state[q.id+"Where"],1098,29,25,4,p.ink,false,fam);
@@ -322,6 +372,247 @@ function renderCollection(c,t,state,p){
  if(fade>0){c.fillStyle=p.bg+Math.round(fade*140).toString(16).padStart(2,"0");c.fillRect(0,0,W,H);}
 }
 
+function renderGulzar(c,t,state,q){
+ const p=styles.gulzar,l=state.language==="en"?"en":"pa",d=copy[l],fam=nativeFont(l),cream="#fffbef";
+ const backdrop=c.createLinearGradient(0,0,0,1280);
+ backdrop.addColorStop(0,"#e2efeb");backdrop.addColorStop(.68,"#f2eee0");backdrop.addColorStop(1,"#a5c8c7");
+ c.fillStyle=backdrop;c.fillRect(0,0,720,1280);
+ arch(c,49,42,636,1168,p.gold,cream,2);
+ arch(c,70,61,598,1124,"#c0995d",null,1);
+ for(let k=0;k<36;k++){
+  c.save();c.translate(360,238);c.rotate(k*Math.PI/18);
+  oval(c,0,-149,2.8,2.8,"#bd955975");c.restore();
+ }
+ const petals=[p.bg,p.tone,p.ink,p.gold,"#718e70","#bd7790","#eab6b0"];
+ for(const [x,flip] of [[61,1],[659,-1]]){
+  bough(c,x,94,flip,.91,t,petals);
+  c.save();c.translate(0,1280);c.scale(1,-1);
+  bough(c,x,59,flip,1.34,-t,petals);c.restore();
+ }
+ divider(c,221,[0,0,0,p.gold]);
+ const first=q.id==="cover",thanks=q.id==="thanks";
+ c.save();c.globalAlpha=smooth(q.t/.42);
+ text(c,first?"GULZAR  ·  VIAH":thanks?"WITH LOVE":"WEDDING  ·  CELEBRATIONS",172,21,p.gold,true,"Georgia, serif");
+ if(first){
+  para(c,state.coverTitle||d.cover,300,46,23,1,p.ink,true,fam);
+  para(c,state.first,376,52,25,1,p.accent,true,fam);text(c,d.and,430,26,p.gold,false,fam);
+  para(c,state.second,488,52,25,1,p.accent,true,fam);
+  drawPanel(c,state.photos?.cover??gallery.gulzar?.img,p,105,540,510,420,t,"arch");
+  para(c,state.host,1039,33,24,1,p.ink,false,fam);
+ }else if(thanks){
+  motif(c,360,348,48,p.gold);
+  para(c,l==="pa"?"ਸ਼ੁਕਰੀਆ":"Thank You",496,62,29,1,p.accent,true,fam);
+  if(!para(c,state.thankLine||samples[l].thankLine,642,33,24,3,p.ink,false,fam))para(c,samples[l].thankLine,642,33,24,3,p.ink,false,fam);
+  divider(c,751,[0,0,0,p.gold]);para(c,state.host,829,27,21,1,p.ink,false,fam);
+  for(let i=0;i<9;i++)flower(c,208+i*38,1010+14*Math.sin(i*.84),14+(i%3)*4,petals[5+i%2],t*.16+i*.22);
+ }else{
+  if(q.id==="main")text(c,"ੴ",269,27,p.gold,true,'"Invite Punjabi", serif');
+  para(c,state[q.id+"Title"]||d[q.id],q.id==="main"?333:325,54,24,1,p.accent,true,fam);
+  para(c,state[q.id+"When"],419,32,24,2,p.ink,true,fam);
+  const eventArt=state.photos?.[q.id]??gallery[q.id==="main"?"gulzar-venue":q.id]?.img;
+  drawPanel(c,eventArt,p,107,494,506,414,t,"arch");
+  para(c,state[q.id+"Where"],1012,32,25,4,p.ink,false,fam);
+  if(q.id==="main")para(c,state.closingLine||d.blessing,1138,23,20,1,p.accent,true,fam);
+ }
+ c.restore();
+ const fade=q.t<.3?1-smooth(q.t/.3):smooth((q.t-q.d+.23)/.23);
+ if(fade>0){c.fillStyle="#fff9ed"+Math.round(fade*154).toString(16).padStart(2,"0");c.fillRect(0,0,720,1280);}
+}
+function renderLotus(c,t,state,q){
+ const p=styles.lotus,l=state.language==="en"?"en":"pa",d=copy[l],f=nativeFont(l),soft="#936e48",rose="#684a5c";
+ const g=c.createLinearGradient(0,0,0,1280);g.addColorStop(0,"#f7e8ce");g.addColorStop(.36,"#fffaf0");g.addColorStop(.78,"#fffaf0");g.addColorStop(1,"#d8e7e3");
+ c.fillStyle=g;c.fillRect(0,0,720,1280);
+ box(c,31,36,658,1204,34,null,p.gold+"9e");
+ box(c,43,48,634,1180,29,null,p.gold+"72");
+ arch(c,63,65,590,1138,p.gold,null,2.2);
+ const menu=[p.bg,p.tone,p.ink,p.gold,"#6b967c","#b95f80","#e5a5af"];
+ for(let i=0;i<=28;i++){
+  const x=71+i*20.6, y=188-112*Math.sin(Math.PI*i/28);
+  c.save();c.translate(x,y);c.rotate((i-14)*.076);
+  motif(c,0,0,7+(i%3)*1.6,i%2?"#c59e6799":"#a2824d91");c.restore();
+ }
+ for(const [x,sign] of [[47,1],[673,-1]]){
+  c.save();c.translate(0,1280);c.scale(1,-1);bough(c,x,62,sign,.95,-t,menu);c.restore();
+ }
+ for(let i=0;i<11;i++){
+  const x=132+i*46,y=1194+18*Math.sin(i*1.2);
+  flower(c,x,y,12+(i%3)*5,menu[5+i%2],i*.45+t*.12);
+ }
+ c.save();c.globalAlpha=smooth(q.t/.42);c.translate(0,8*(1-smooth(q.t/.62)));
+ text(c,"GOLDEN  ·  LOTUS",220,20,soft,true,"Georgia, serif");
+ if(q.id==="cover"){
+  text(c,"ੴ",272,30,soft,true,'"Invite Punjabi", serif');
+  para(c,state.coverTitle||d.cover,330,40,23,1,p.ink,true,f);
+  drawPanel(c,state.photos?.cover??gallery.lotus?.img,p,123,378,474,358,t,"arch");
+  para(c,state.first,819,52,25,1,rose,true,f);text(c,d.and,876,24,soft,false,f);
+  para(c,state.second,938,52,25,1,rose,true,f);
+  divider(c,1003,[0,0,0,soft]);
+  para(c,state.host,1058,28,23,2,p.ink,false,f);
+ }else if(q.id==="family"){
+  motif(c,360,310,32,p.gold);
+  para(c,l==="pa"?"ਸਪਰਿਵਾਰ ਸੱਦਾ":"Together with our families",421,43,24,2,rose,true,f);
+  para(c,state.familyOne||samples[l].familyOne,550,34,24,1,p.ink,false,f);
+  para(c,state.first,617,48,25,1,rose,true,f);
+  text(c,d.and,701,23,soft,false,f);
+  para(c,state.second,778,48,25,1,rose,true,f);
+  para(c,state.familyTwo||samples[l].familyTwo,851,34,24,1,p.ink,false,f);
+  divider(c,970,[0,0,0,soft]);para(c,state.host,1030,26,20,2,p.ink,false,f);
+ }else if(q.id==="thanks"){
+  motif(c,360,345,51,p.gold);
+  para(c,l==="pa"?"ਦਿਲੋਂ ਧੰਨਵਾਦ":"Thank You",521,62,30,1,rose,true,f);
+  if(!para(c,state.thankLine||samples[l].thankLine,654,35,23,3,p.ink,false,f))para(c,samples[l].thankLine,654,35,23,3,p.ink,false,f);
+  divider(c,794,[0,0,0,soft]);para(c,state.host,865,28,23,2,p.ink,false,f);
+ }else{
+  if(q.id==="main")text(c,"ੴ",269,27,soft,true,'"Invite Punjabi", serif');
+  para(c,state[q.id+"Title"]||d[q.id],q.id==="main"?341:321,52,24,1,rose,true,f);
+  divider(c,387,[0,0,0,soft]);
+  para(c,state[q.id+"When"],456,31,23,2,p.ink,true,f);
+  const art=state.photos?.[q.id]??gallery[q.id==="main"?"lotus-venue":q.id]?.img;
+  drawPanel(c,art,p,110,524,500,370,t,"arch");
+  para(c,state[q.id+"Where"],991,29,24,4,p.ink,false,f);
+  if(q.id==="main")para(c,state.closingLine||d.blessing,1100,25,21,1,rose,true,f);
+ }
+ c.restore();
+ const alpha=q.t<.29?1-smooth(q.t/.29):smooth((q.t-q.d+.22)/.22);
+ if(alpha>0){c.fillStyle="#fff8e9"+Math.round(alpha*140).toString(16).padStart(2,"0");c.fillRect(0,0,720,1280);}
+}
+const familyLayouts={
+ scrapbook:[88,545,544,399,"night"],
+ facets:[105,420,510,405,"arch"],
+ editorial:[86,220,548,373,"night"],
+ radial:[102,506,516,419,"oval"],
+ gateway:[101,544,518,407,"arch"],
+ cinema:[49,395,622,438,"night"],
+ garden:[82,531,556,416,"arch"],
+ scroll:[116,496,488,410,"arch"],
+ diorama:[69,541,582,392,"night"],
+ panorama:[48,223,624,356,"night"],
+ portrait:[86,373,548,494,"oval"]
+};
+function libraryFit(c,content,x,y,size,limit,width,color,family,bold=true){
+ c.save();c.translate(x-360,0);
+ for(let n=size;n>=19;n-=2){
+  if(lines(c,content,n,bold,family,width).length<=limit){
+   const ll=lines(c,content,n,bold,family,width);
+   for(let i=0;i<ll.length;i++)text(c,ll[i],y+(i-(ll.length-1)/2)*n*1.3,n,color,bold,family);
+   c.restore();return;
+  }
+ }
+ c.restore();
+}
+function eventIllustration(c,q,p,x,y,w,h,t,code){
+ c.save();box(c,x,y,w,h,14,p.tone,p.gold+"90");c.clip();
+ const at=(t*.43+code*.13), light=p.bg;
+ c.globalAlpha=.75;
+ for(let k=0;k<28;k++){
+  const x0=x+(k*103+code*13)%Math.floor(w),y0=y+22+(k*97+code*25)%Math.floor(h-36);
+  oval(c,x0,y0,1+(k%3),1+(k%3),p.gold+((k%2)?"99":"55"));
+ }
+ c.globalAlpha=1;
+ if(q.id==="jaggo"){
+  const bloom=[p.bg,p.tone,p.ink,p.gold,p.accent,p.gold,light];
+  bough(c,x+22,y+29,1,.88,at,bloom);bough(c,x+w-22,y+29,-1,.88,-at,bloom);
+  divider(c,y+h*.65,[0,0,0,p.gold]);motif(c,360,y+h*.47,43,p.gold);
+ }else{
+  for(let k=0;k<4;k++)arch(c,y+43+k*14,x+w*.13+k*13,w*.74-k*26,h*.66-k*14,p.gold+"a0",null,2);
+  c.fillStyle=p.gold;
+  for(const dx of [-98,-49,0,49,98]){
+   const y0=y+h*.45+Math.abs(dx)*.36;
+   c.fillRect(360+dx-1,y+48,2,y0-y-47);
+   oval(c,360+dx,y0,7,11,p.gold);
+   oval(c,360+dx,y0,2,4,light);
+  }
+  divider(c,y+h*.76,[0,0,0,p.gold]);
+ }
+ c.restore();
+}
+function renderWeddingLibrary(c,t,state,q,p){
+ const l=state.language==="en"?"en":"pa",f=nativeFont(l);
+ const group=traditionFor(state.style),d=sampleBanks[group][l],first=q.id==="cover",code=String(state.style).split("").reduce((a,b)=>a+b.charCodeAt(0),0);
+ const night=/^#(?:1[0-9a-f]|2[0-9a-f])/i.test(p.bg),ink=p.ink,accent=night?p.gold:p.accent;
+ const motion=smooth(q.t/.64);
+ const gradient=c.createLinearGradient(0,0,720,1280);
+ gradient.addColorStop(0,p.bg);gradient.addColorStop(.78,p.bg);gradient.addColorStop(1,p.tone);c.fillStyle=gradient;c.fillRect(0,0,W,H);
+ halo(c,night,t,p);
+ let [x,y,w,h,shape]=familyLayouts[p.form]||familyLayouts.gateway;
+ const title=state[q.id+"Title"]||d[q.id+"Title"];
+ if(!first){x=p.form==="editorial"?85:x;y=p.form==="panorama"?520:504;h=385;}
+ c.save();c.globalAlpha=motion;
+ // Separate graphic families retain structure and leave safe room for long names.
+ switch(p.form){
+  case "facets":
+   for(let j=0;j<6;j++){c.save();c.translate(j%2?720:0,100+j*130);if(j%2)c.scale(-1,1);prism(c,[[0,-78],[125,-32],[89,55],[0,125]],p.gold+((j%2)?"39":"24"),p.gold+"99");c.restore();}
+   arch(c,52,50,620,1158,p.gold+"aa",null,2);
+   break;
+  case "scrapbook":
+   for(const [dx,dy,a] of [[-18,16,-.052],[14,-8,.045]]){
+    c.save();c.translate(360+dx,y+h/2+dy);c.rotate(a);box(c,-w/2-7,-h/2-7,w+14,h+14,7,p.tone,p.gold+"90");c.restore();
+   }
+   break;
+  case "editorial":
+   c.fillStyle=p.gold;c.fillRect(54,95,3,1010);c.fillRect(54,95,97,3);c.fillRect(570,1102,94,2);
+   break;
+  case "garden": {
+   const floral=[p.bg,p.tone,p.ink,p.gold,p.accent,"#cf7b91","#efb0bb"];
+   bough(c,52,71,1,1.09,t,floral);bough(c,665,88,-1,.72,t,floral);
+   c.save();c.translate(0,H);c.scale(1,-1);bough(c,660,56,-1,.78,-t,floral);c.restore();
+   break;
+  }
+  case "gateway":
+   arch(c,50,42,636,1140,p.gold, null,3);arch(c,66,61,598,1105,p.gold+"77",null,1.4);
+   break;
+  case "scroll":
+   box(c,77,95,566,1080,25,p.bg,p.gold+"af");box(c,58,128,604,28,14,p.gold+"80",p.gold);box(c,58,1117,604,28,14,p.gold+"80",p.gold);
+   break;
+  case "radial":
+   c.save();c.translate(360,first?625:680);
+   for(let j=0;j<14;j++){c.rotate(2*Math.PI/14);oval(c,0,-271-Math.sin(j+code)*8,24,67,p.gold+"29",0);}
+   c.restore();
+   break;
+  case "cinema":
+   box(c,35,50,650,1145,22,null,p.gold+"85");for(let j=0;j<9;j++)box(c,48+j*71,1204,34,13,4,p.gold+"80");
+   break;
+  case "diorama":
+   oval(c,360,y+h+17,280,51,p.gold+"38");box(c,47,83,626,1092,59,null,p.gold+"9c");break;
+  case "panorama":
+   for(let j=0;j<6;j++){c.beginPath();c.ellipse(360,1040+j*20,165+j*25,21+j*13,0,0,2*Math.PI);c.strokeStyle=p.gold+"50";c.lineWidth=1.5;c.stroke();}
+   break;
+  default:
+   c.fillStyle=p.tone;c.fillRect(34,90,174,1086);box(c,51,73,618,1129,38,null,p.gold+"a9");
+ }
+ const picture=state.photos?.[q.id]??gallery[state.style+"-"+q.id]?.img;
+ if(picture){
+  const offset=(1-motion)*(p.form==="editorial"||p.form==="panorama"?-19:p.form==="garden"?18:0);
+  drawPanel(c,picture,p,x+offset,y,w,h,t,shape);
+ }else if(first||q.id==="main"){
+  eventIllustration(c,q,p,x,y,w,h,t,code);
+ }else eventIllustration(c,q,p,x,y,w,h,t,code);
+ const textTag=(p.title.length>25)?p.title:p.title.toUpperCase();
+ text(c,textTag,132,Math.min(21,480/p.title.length*1.08),accent,true,"Georgia, serif");
+ if(first){
+  const bottom=["editorial","panorama"].includes(p.form);
+  const mid=p.form==="portrait"||p.form==="cinema"||p.form==="facets";
+  const brandTitle=state.coverTitle||d.coverTitle;
+  const namesY=bottom?772:mid?279:340;
+  const photoTop=bottom?195:mid?188:207;
+  libraryFit(c,brandTitle,360,photoTop,bottom?34:42,1,525,accent,f);
+  libraryFit(c,state.first,360,namesY-53,bottom?53:49,1,554,ink,f);
+  text(c,l==="pa"?"ਅਤੇ":"and",namesY+8,24,accent,false,f);
+  libraryFit(c,state.second,360,namesY+65,bottom?53:49,1,554,ink,f);
+  divider(c,bottom?939:1021,[0,0,0,p.gold]);
+  libraryFit(c,state.host,360,bottom?1009:1090,32,2,535,ink,f,false);
+ }else{
+  if(group==="sikh"&&q.id==="main")text(c,"ੴ",220,29,accent,true,'"Invite Punjabi", serif');
+  libraryFit(c,title,360,group==="sikh"&&q.id==="main"?315:280,53,1,570,ink,f);
+  divider(c,352,[0,0,0,p.gold]);
+  libraryFit(c,state[q.id+"When"],360,422,32,2,560,accent,f);
+  libraryFit(c,state[q.id+"Where"],360,997,31,4,535,ink,f,false);
+  if(q.id==="main")libraryFit(c,state.closingLine||d.closingLine,360,1134,25,2,536,accent,f);
+ }
+ c.restore();
+ const alpha=q.t<.32?1-smooth(q.t/.32):smooth((q.t-q.d+.25)/.25);
+ if(alpha>0){c.fillStyle=p.bg+Math.round(alpha*150).toString(16).padStart(2,"0");c.fillRect(0,0,720,1280);}
+}
 function renderBrand(c,t,p){
  const night=p.layout==="night",cream=p.bg||"#fff4e8",gold=p.gold||"#a88150";
  const x=night?"#fff5db":p.ink||"#4c3b57", muted=night?"#e9c792":p.accent;
@@ -416,4 +707,4 @@ function renderOpening(c,state,pos){
  if(t>2.13){c.fillStyle="#fff5e5"+Math.round(smooth((t-2.13)/.25)*255).toString(16).padStart(2,"0");c.fillRect(0,0,W,H);}
  c.restore();
 }
-function nativeFont(l){return l==="en"?"Georgia, serif":'"Invite Punjabi", Georgia, serif';}
+function nativeFont(l){return l==="en"?'Georgia, "Invite Punjabi", serif':'"Invite Punjabi", Georgia, serif';}

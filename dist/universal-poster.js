@@ -1,3 +1,4 @@
+import { pathInvitations, pathArtStatus, drawPathInvitation } from "./path-invitations.js?v=1";
 import {missingExamples,drawMissingExample} from "./ref-missing.js?v=1";
 import {protestExamples,drawProtestExample} from "./ref-protest.js?v=1";
 import {announcementExamples,drawAnnouncementExample} from "./ref-announcement.js?v=1";
@@ -205,8 +206,8 @@ const templates = [
   { id: 1, name: "Heritage Frame", note: "Traditional border ਅਤੇ balanced details", look: "classic" }
 ];
 
-const referenceGroups={missing:{templates:missingExamples,draw:drawMissingExample},protest:{templates:protestExamples,draw:drawProtestExample},announcement:{templates:announcementExamples,draw:drawAnnouncementExample}};
-const referenceTemplates=[...missingExamples,...protestExamples,...announcementExamples];
+const referenceGroups={path:{templates:pathInvitations,draw:(c,s,t,w,h)=>drawPathInvitation(c,s,t,w,h,backgroundController?.getCustomImage(),renderPoster)},missing:{templates:missingExamples,draw:drawMissingExample},protest:{templates:protestExamples,draw:drawProtestExample},announcement:{templates:announcementExamples,draw:drawAnnouncementExample}};
+const referenceTemplates=[...pathInvitations,...missingExamples,...protestExamples,...announcementExamples];
 templates.unshift(...referenceTemplates);
 templates.push(...weddingTemplates);
 let weddingFilter = "all";
@@ -430,14 +431,14 @@ function renderPoster() {
   else if (state.templateId === 3) drawBoldSpotlight();
   else if (state.templateId === 4) drawElegantPortrait();
   else drawPremiumEditorial();
-  if (!(moduleId === "wedding" && backgroundController?.getCustomImage())) backgroundController?.apply(ctx, W, H);
+  if (!((moduleId === "wedding" || reference?.pathArt) && backgroundController?.getCustomImage())) backgroundController?.apply(ctx, W, H);
   if (document.getElementById("universalModal").classList.contains("open")) exportController?.copyToModal();
   exportController?.refreshPreview();
 }
 
 // Template visibility is controlled by published templates; never by a customer browser flag.
 function visibleTemplates() { const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && (moduleId!=="wedding" || ((!template.tradition || template.tradition===state.weddingTradition) && (weddingFilter==="all" || template.category===weddingFilter)))); if(moduleId!=="wedding")return matching; return matching.sort((a,b)=>{const rank=x=>x.pinToTop?0:(x.id>=101&&x.id<=120?1:(x.featured?2:(x.id>=201&&x.id<=252?3:4)));return rank(a)-rank(b)}); }
-function lookMarkup(template) { const p = template.palette || config.palette; if(template.reference){return `<span class="wedding-template-art wedding-template-rich"><img src="./assets/reference-posters/${template.id}.webp" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.richThumbnail){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.richThumbnail}" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
+function lookMarkup(template) { const p = template.palette || config.palette; if(template.pathThumb){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.pathThumb}" loading="lazy" decoding="async" alt="" /></span>`;} if(template.reference){return `<span class="wedding-template-art wedding-template-rich"><img src="./assets/reference-posters/${template.id}.webp" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.richThumbnail){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.richThumbnail}" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
 function renderTemplateMenu() {
   const menu = document.getElementById("universalTemplateMenu");
   const list=visibleTemplates();
@@ -559,6 +560,11 @@ function smartPlaceholder() { return config.fields.map((item) => `${item.label}:
 function showToast(message) { const toast = document.getElementById("universalToast"); toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2500); }
 function safeFilename() { return `${String(state.title || config.name).replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-").slice(0, 48) || "Poster"}.png`; }
 function downloadPoster() {
+  const pathDesign=moduleId==="path"&&pathInvitations.find(t=>t.id===Number(state.templateId));
+  if(pathDesign&&!backgroundController?.getCustomImage()){
+    const art=pathArtStatus(pathDesign,renderPoster);
+    if(art.status!=="ready"){showToast(art.status==="error"?"Background ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਪੇਜ refresh ਕਰੋ।":"ਬੈਕਗ੍ਰਾਊਂਡ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ।");return;}
+  }
   const chosen=moduleId==="wedding"&&weddingTemplates.find(t=>t.id===Number(state.templateId));
   if(chosen?.richArt&&!backgroundController?.getCustomImage()){
     const art=richPosterStatus(chosen,renderPoster);

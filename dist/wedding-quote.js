@@ -2,9 +2,9 @@ import {styles} from "./wedding-collection.js?v=2";
 const url=new URL(location.href);
 if(url.searchParams.get("service")==="wedding-video"){
  const type=document.getElementById("quoteType"),message=document.getElementById("quoteMessage");
- type.value="Wedding Video Invitation (₹149)";
+ type.value="Wedding / Invitation";
  const key=url.searchParams.get("style"),style=Object.hasOwn(styles,key)?styles[key]:null;
- if(style&&!message.value)message.value="Preferred design: "+style.title+"\n";
+ if(!message.value)message.value="HD Wedding Video Invitation (₹149)"+(style?"\nPreferred design: "+style.title:"")+"\n";
  const intro=document.querySelector(".quote-intro");
  intro.querySelector("h1").textContent="Request an HD Wedding Invitation • ₹149";
  intro.querySelector("p").textContent="Send your request. Our team will confirm your details before payment. No charge is taken here.";

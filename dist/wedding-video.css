@@ -28,3 +28,5 @@
 .collection .design-thumb{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px;margin-bottom:5px}
 .collection .style-price{font:800 .76rem system-ui;color:#5b304c}
 .selected-template{color:#573c59;font-weight:800;margin:0 0 .55rem}
+
+.custom-sound{min-width:0}.custom-sound input[type=file]{max-width:100%;overflow:hidden}.custom-sound input[type=range]{padding:0;border:0;min-height:32px}.custom-sound button{margin:5px 3px 0 0}.custom-sound canvas{display:block;width:100%;height:54px;border-radius:8px;background:#f4edf3;margin:9px 0}.custom-sound output{font-size:.82rem;color:#5d4c66}

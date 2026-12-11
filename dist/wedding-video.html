@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Wedding Video Studio | The Poster Wala</title><link rel="stylesheet" href="wedding-video.css?v=7"></head>
+<meta name="robots" content="noindex,nofollow"><title>Wedding Video Studio | The Poster Wala</title><link rel="stylesheet" href="wedding-video.css?v=8"></head>
 <body><header><strong>The Poster Wala</strong><span>WEDDING VIDEO • BETA PREVIEW</span></header>
 <main><section class="intro"><p>VIDEO INVITATIONS</p><h1>Wedding Video Studio</h1><p>Choose a Punjabi or Hindu wedding design, personalise it, and preview each event.</p><small lang="pa">ਆਪਣੇ ਨਾਮ ਤੇ ਸਮਾਗਮ ਭਰ ਕੇ ਵੀਡੀਓ ਦੀ ਝਲਕ ਵੇਖੋ।</small>
 <div class="beta-callout"><strong>Beta Preview · Work in progress</strong><span>Preview for free. Beta downloads are silent and include a Beta label. Request a finished HD invitation separately; no payment is collected on this page.</span><small lang="pa">ਹਾਲੇ ਪਰਖ ਚੱਲ ਰਹੀ ਹੈ। ਟੈਸਟ ਵੀਡੀਓ ’ਤੇ Beta ਲਿਖਿਆ ਹੋਵੇਗਾ।</small></div><div class="video-order"><strong>₹149 per finished HD invitation</strong><span>Sold separately from poster plans. Send a request to confirm your details. No payment at this step.</span><a href="design-quote.html?service=wedding-video" id="videoOrder">Request HD invitation</a><small lang="pa">HD ਵੀਡੀਓ ਲਈ ਬੇਨਤੀ ਭੇਜੋ। ਪੋਸਟਰ ਪਲਾਨ ਤੋਂ ਵੱਖਰੀ ਕੀਮਤ ਹੈ।</small></div></section>
@@ -27,6 +27,15 @@
     <fieldset><legend><label class="inline"><input id="reception" type="checkbox" checked> Include Reception</label></legend>
       <label>Date and time<input id="receptionWhen" maxlength="50"></label><label>Venue and address<textarea id="receptionWhere" maxlength="125" rows="2"></textarea></label>
     </fieldset>
+    <details id="scenePhotos" class="editable-wording" hidden>
+      <summary>Use your own photos (optional)</summary>
+      <p class="muted">Replace any scene with a couple, ceremony or venue photo. JPG, PNG or WebP, up to 8 MB each. Photos stay on this device and reset when you reload.</p>
+      <small lang="pa">ਹਰ ਸਮਾਗਮ ਲਈ ਆਪਣੇ ਜੋੜੇ ਜਾਂ ਥਾਂ ਦੀ ਫ਼ੋਟੋ ਲਾ ਸਕਦੇ ਹੋ।</small>
+<div class="scene-photo-row"><label>Cover or couple photo<input type="file" data-photo-stage="cover" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label><button type="button" data-photo-reset="cover" hidden>Use default art</button><small id="photo-cover-status" role="status"></small></div>
+<div class="scene-photo-row"><label>Haldi or pre-wedding photo<input type="file" data-photo-stage="jaggo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label><button type="button" data-photo-reset="jaggo" hidden>Use default art</button><small id="photo-jaggo-status" role="status"></small></div>
+<div class="scene-photo-row"><label>Wedding ceremony or venue photo<input type="file" data-photo-stage="main" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label><button type="button" data-photo-reset="main" hidden>Use default art</button><small id="photo-main-status" role="status"></small></div>
+<div class="scene-photo-row"><label>Reception or venue photo<input type="file" data-photo-stage="reception" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label><button type="button" data-photo-reset="reception" hidden>Use default art</button><small id="photo-reception-status" role="status"></small></div>
+    </details>
     <details class="editable-wording">
       <summary>Edit onscreen headings and closing line</summary>
       <label>Opening heading<input id="coverTitle" maxlength="32"></label>
@@ -40,4 +49,4 @@
   </form>
   <p id="status" role="status" class="muted">Choose a template and play your preview. Keep the tab open while making a test video.</p>
 </section>
-</div></main><script type="module" src="wedding-video.js?v=7"></script></body></html>
+</div></main><script type="module" src="wedding-video.js?v=8"></script></body></html>

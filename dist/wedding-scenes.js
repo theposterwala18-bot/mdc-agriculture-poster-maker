@@ -16,6 +16,7 @@ const pal={
  reception:["#fff5e7","#e8dce9","#534061","#ae8858","#65806b","#c994b3","#c8b2da"]
 };
 const gallery={}, pending={};
+const hinduPictures={cover:"mandap-cover.svg",jaggo:"mandap-haldi.svg",main:"marigold-mandap.svg",reception:"mandap-reception.svg"};
 function loadPicture(id,url){
  return pending[id]??=(async()=>{
   try{const img=new Image();img.src=new URL("./video-art/"+url,import.meta.url);await img.decode();gallery[id]={img,layer:document.createElement("canvas")};}
@@ -24,7 +25,10 @@ function loadPicture(id,url){
 }
 export async function loadArt(style="phulkari"){
  const look=styles[style];
- if(look?.category==="hindu"){await loadPicture(style,look.art);return;}
+ if(look?.category==="hindu"){
+  await Promise.all(Object.entries(hinduPictures).map(([scene,art])=>loadPicture(style+"-"+scene,art)));
+  return;
+ }
  await Promise.all([loadPicture("karaj","karaj-watercolor.webp"),loadPicture("jaggo","jaggo-watercolor.webp"),loadPicture("reception","reception-watercolor.webp"),...(look?.layout!=="original"&&look?[loadPicture(style,look.art)]:[])]);
 }
 function artwork(c,scene,y,h,t,pos){
@@ -244,7 +248,8 @@ function drawPanel(c,img,p,x,y,w,h,t,shape){
 function renderCollection(c,t,state,p){
  const q=sceneAt(t,state),l=state.language==="en"?"en":"pa", h=p.category==="hindu",d=h?{...copy[l],jaggo:hinduSamples[l].jaggoTitle,main:hinduSamples[l].mainTitle}:copy[l],fam=l==="pa"?'"Invite Punjabi", Georgia, serif':'Georgia, serif';
  const hero=gallery[state.style]?.img,scenePic=gallery[q.id]?.img??hero;
- const main=h||q.id==="cover"||q.id==="main"?hero:scenePic,night=p.layout==="night",cover=q.id==="cover";
+ const main=h?(state.photos?.[q.id]??gallery[state.style+"-"+q.id]?.img):(q.id==="cover"||q.id==="main"?hero:scenePic);
+ const night=p.layout==="night",cover=q.id==="cover";
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,p.bg);g.addColorStop(1,p.tone);c.fillStyle=g;c.fillRect(0,0,W,H);
  halo(c,night,t,p);
  const line=night?p.gold:"#a1814b",muted=night?"#e9c790":p.accent;

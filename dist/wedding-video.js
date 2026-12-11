@@ -1,4 +1,4 @@
-import {samples,hinduSamples,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=7";
+import {samples,hinduSamples,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=8";
 import {styles} from "./wedding-collection.js?v=2";
 const $=id=>document.getElementById(id);
 const canvas=$("preview"), c=canvas.getContext("2d");
@@ -21,8 +21,9 @@ for(const [id,preset] of Object.entries(styles)){
  };
 }
 
+const photos={},photoEpoch={},photoBusy=new Set();
 let t=0,active=false,frame=0,stamp=null,rendering=false,download=null;
-const read=()=>({style,opening:$("opening").value,language:$("language").value,jaggo:$("jaggo").checked,reception:$("reception").checked,...Object.fromEntries(keys.map(k=>[k,$(k).value]))});
+const read=()=>({style,photos:{...photos},opening:$("opening").value,language:$("language").value,jaggo:$("jaggo").checked,reception:$("reception").checked,...Object.fromEntries(keys.map(k=>[k,$(k).value]))});
 const isHindu=id=>styles[id]?.category==="hindu";
 const bank=()=>isHindu(style)?hinduSamples:samples;
 const snapshots=new Map();
@@ -36,11 +37,46 @@ function restoreCategory(){
 }
 function setupLabels(){
  const h=isHindu(style);
+ $("scenePhotos").hidden=!h;
  $("ceremonyLegend").textContent=h?"Wedding Ceremony":"Anand Karaj";
  $("preWeddingLegend").textContent=h?"Include Haldi":"Include Jaggo";
  $("ceremonyHeading").textContent=h?"Wedding ceremony heading":"Anand Karaj heading";
  $("preWeddingHeading").textContent=h?"Haldi heading":"Jaggo heading";
  $("videoOrder").href="design-quote.html?service=wedding-video&style="+encodeURIComponent(style);
+}
+function showPhotoStage(stage){
+ const state=read(), chapters=schedule(state), index=chapters.findIndex(ch=>ch.id===stage);
+ if(!isHindu(style)||index<0)return;
+ t=chapters.slice(0,index).reduce((a,b)=>a+b.d,0)+.62;update(state);
+}
+for(const field of document.querySelectorAll("[data-photo-stage]")){
+ const stage=field.dataset.photoStage, info=$("photo-"+stage+"-status"), reset=document.querySelector(`[data-photo-reset="${stage}"]`);
+ reset.onclick=()=>{
+  if(rendering)return;
+  photoEpoch[stage]=(photoEpoch[stage]??0)+1;
+  delete photos[stage];photoBusy.delete(stage);field.value="";reset.hidden=true;info.textContent="";
+  stop();clearDownload();showPhotoStage(stage);
+ };
+ field.addEventListener("change",async()=>{
+  if(rendering||!field.files?.[0])return;
+  const file=field.files[0], version=photoEpoch[stage]=(photoEpoch[stage]??0)+1;
+  stop();clearDownload();photoBusy.add(stage);reset.hidden=false;info.textContent="Reading photo…";
+  let url;
+  try{
+   if(file.size>8_000_000||!file.size)throw Error("Choose a photo under 8 MB.");
+   if(!/image\/(jpeg|png|webp)$/i.test(file.type)&&!(!file.type&&/\.(jpe?g|png|webp)$/i.test(file.name)))throw Error("Use a JPG, PNG or WebP photo.");
+   url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+   if(photoEpoch[stage]!==version)return;
+   if(!img.naturalWidth||img.naturalWidth*img.naturalHeight>36_000_000)throw Error("Choose a smaller photo.");
+   photos[stage]=img;info.textContent="Your photo is now used for this scene.";
+  }catch(e){
+   if(photoEpoch[stage]!==version)return;
+   delete photos[stage];reset.hidden=true;field.value="";info.textContent=e.name==="EncodingError"?"Could not read this photo. Default artwork is used.":e.message+" Default artwork is used.";
+  }finally{
+   if(url)URL.revokeObjectURL(url);
+   if(photoEpoch[stage]===version){photoBusy.delete(stage);showPhotoStage(stage);}
+  }
+ });
 }
 const label={intro:"Card opening",cover:"Cover",jaggo:"Jaggo",main:"Anand Karaj",reception:"Reception",brand:"Created by The Poster Wala"};
 const report=msg=>$("status").textContent=msg;
@@ -103,6 +139,7 @@ function lock(value){
 }
 $("prepare").onclick=async()=>{
  if(rendering)return;
+ if(isHindu(style)&&photoBusy.size){report("Wait for your photos to finish loading.");return;}
  stop();clearDownload();lock(true);
  let stream,rec,tid=0,vis;
  try{

@@ -10,3 +10,8 @@
 .video-order{display:grid;gap:.35rem;margin-top:.85rem;padding:.8rem .95rem;border:1px solid #e8bb8266;background:#301f38;border-radius:11px}
 .video-order a{width:fit-content;min-height:44px;padding:.62rem .92rem;border-radius:8px;text-decoration:none;color:#422933;background:#ffdeb2;font-weight:750}
 .video-order span,.video-order small{font-size:.87rem}
+
+.scene-photo-row{border-top:1px solid #e8dfe4;margin-top:.58rem;padding-top:.32rem}
+.scene-photo-row input{max-width:100%;overflow:hidden}
+.scene-photo-row small{display:block;color:#655a63;margin-top:.3rem;overflow-wrap:anywhere}
+.scene-photo-row button{margin-bottom:.24rem}

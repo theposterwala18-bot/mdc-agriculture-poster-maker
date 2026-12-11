@@ -1,3 +1,4 @@
+import {richWeddingPosters,drawRichWeddingPoster} from "./wedding-rich-posters.js?v=2";
 import { allReferenceWeddingTemplates, weddingReferenceImage } from "./wedding-reference-library.js";
 // Original, editable vector wedding invitation designs. No reference images or third-party artwork embedded.
 // Isolated to the "wedding" module; payment, export, and other modules remain unchanged.
@@ -27,9 +28,9 @@ export const weddingTemplates=styles.map(([raw,name,category,theme,layout])=>({
  look:"card",palette:{soft:themes[theme][0],dark:themes[theme][1],gold:themes[theme][2],accent:themes[theme][3]},
  wedding:true
 }));
-weddingTemplates.unshift(...allReferenceWeddingTemplates);
+weddingTemplates.unshift(...richWeddingPosters,...allReferenceWeddingTemplates);
 export const weddingCategories=[
- ["all","All Wedding Designs"],["wedding-anand-karaj","Wedding / Anand Karaj"],
+ ["all","All Wedding Designs"],["wedding-anand-karaj","Wedding Ceremony"],
  ["engagement-ring","Engagement / Ring Ceremony"],["roka-shagan","Roka / Shagan"],
  ["haldi-maiyan","Haldi / Maiyan"],["mehndi","Mehndi"],["jaggo-sangeet","Jaggo / Sangeet"],
  ["reception","Reception"],["save-date","Save The Date"],["combined","Combined Invitation"]
@@ -59,6 +60,7 @@ export function preloadWeddingArtwork(onChange){
   }
 }
 export function drawWeddingTemplate(ctx,state,t,customBackground=null,refresh=null,drawPngLayers=null){
+ if(t.richArt){drawRichWeddingPoster(ctx,state,t,customBackground,refresh,drawPngLayers);return;}
  const W=1080,H=1620;
  const c=t.palette,variant=t.layout;
  const safe=v=>String(v??"").trim();

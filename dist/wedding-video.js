@@ -1,5 +1,5 @@
-import {samples,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=3";
-import {styles} from "./wedding-collection.js";
+import {samples,hinduSamples,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=7";
+import {styles} from "./wedding-collection.js?v=2";
 const $=id=>document.getElementById(id);
 const canvas=$("preview"), c=canvas.getContext("2d");
 const keys=Object.keys(samples.pa);
@@ -13,7 +13,9 @@ for(const [id,preset] of Object.entries(styles)){
  button.append(art,label,pa);$("collection").append(button);
  button.onclick=async()=>{
   if(rendering||style===id)return;
-  stop();clearDownload();style=id;t=0;
+  stop();clearDownload();
+  const previous=isHindu(style);if(previous!==isHindu(id)){snapshots.set(previous,snapshot());}
+  style=id;t=0;if(previous!==isHindu(id))restoreCategory();setupLabels();
   for(const el of $("collection").querySelectorAll("button"))el.setAttribute("aria-pressed",String(el.dataset.style===id));
   canvas.dataset.styleReady="loading";update(read());await loadArt(id);if(style===id&&!rendering){canvas.dataset.styleReady=id;update(read());}
  };
@@ -21,6 +23,25 @@ for(const [id,preset] of Object.entries(styles)){
 
 let t=0,active=false,frame=0,stamp=null,rendering=false,download=null;
 const read=()=>({style,opening:$("opening").value,language:$("language").value,jaggo:$("jaggo").checked,reception:$("reception").checked,...Object.fromEntries(keys.map(k=>[k,$(k).value]))});
+const isHindu=id=>styles[id]?.category==="hindu";
+const bank=()=>isHindu(style)?hinduSamples:samples;
+const snapshots=new Map();
+const snapshot=()=>({fields:Object.fromEntries(keys.map(k=>[k,$(k).value])),language:$("language").value,jaggo:$("jaggo").checked,reception:$("reception").checked,opening:$("opening").value});
+function restoreCategory(){
+ const prev=snapshots.get(isHindu(style));
+ $("language").value=prev?.language??(isHindu(style)?"en":"pa");
+ $("jaggo").checked=prev?.jaggo??true;$("reception").checked=prev?.reception??true;
+ $("opening").value=prev?.opening??"auto";
+ if(prev){for(const k of keys)$(k).value=prev.fields[k];}else seed($("language").value);
+}
+function setupLabels(){
+ const h=isHindu(style);
+ $("ceremonyLegend").textContent=h?"Wedding Ceremony":"Anand Karaj";
+ $("preWeddingLegend").textContent=h?"Include Haldi":"Include Jaggo";
+ $("ceremonyHeading").textContent=h?"Wedding ceremony heading":"Anand Karaj heading";
+ $("preWeddingHeading").textContent=h?"Haldi heading":"Jaggo heading";
+ $("videoOrder").href="design-quote.html?service=wedding-video&style="+encodeURIComponent(style);
+}
 const label={intro:"Card opening",cover:"Cover",jaggo:"Jaggo",main:"Anand Karaj",reception:"Reception",brand:"Created by The Poster Wala"};
 const report=msg=>$("status").textContent=msg;
 const fonts=Promise.all([loadArt(style),document.fonts.load('400 36px "Invite Punjabi"'),document.fonts.load('700 54px "Invite Punjabi"')]);
@@ -28,7 +49,7 @@ function update(state){
  const total=duration(state);t=Math.min(t,total);
  render(c,t,state);$("seek").max=total;$("seek").value=t;
  $("clock").textContent=Math.floor(t/60)+":"+String(Math.floor(t)%60).padStart(2,"0");
- $("sceneLabel").textContent=styles[state.style].title+" • "+label[sceneAt(t,state).id]+" • "+(Math.round(total*10)/10)+"s • 9:16";
+ $("sceneLabel").textContent=styles[state.style].title+" • "+({main:isHindu(style)?"Wedding Ceremony":"Anand Karaj",jaggo:isHindu(style)?"Haldi":"Jaggo"}[sceneAt(t,state).id]||label[sceneAt(t,state).id])+" • "+(Math.round(total*10)/10)+"s • 9:16";
 }
 function clearDownload(){
  if(download)URL.revokeObjectURL(download);download=null;
@@ -44,13 +65,13 @@ function tick(ts){
  update(s);frame=requestAnimationFrame(tick);
 }
 function seed(lang){
- for(const k of keys)$(k).value=samples[lang][k];
+ for(const k of keys)$(k).value=bank()[lang][k];
 }
 $("sample").onclick=()=>{stop();seed($("language").value);t=0;clearDownload();update(read());};
 $("language").addEventListener("change",()=>{
  // Translate only fields that still contain stock sample text; preserve real entries.
  const newLang=$("language").value,oldLang=newLang==="pa"?"en":"pa";
- for(const k of keys)if($(k).value===samples[oldLang][k])$(k).value=samples[newLang][k];
+ for(const k of keys)if($(k).value===bank()[oldLang][k])$(k).value=bank()[newLang][k];
 });
 $("details").addEventListener("input",()=>{if(!rendering){clearDownload();update(read());}});
 $("details").addEventListener("change",event=>{if(!rendering){if(event.target.id==="opening"){stop();t=0;}clearDownload();update(read());}});
@@ -120,5 +141,5 @@ $("prepare").onclick=async()=>{
  }
 };
 window.addEventListener("pagehide",clearDownload);
-seed("pa");function finishLoading(){canvas.dataset.styleReady=style;t=0;update(read());}
+restoreCategory();setupLabels();function finishLoading(){canvas.dataset.styleReady=style;t=0;update(read());}
 fonts.then(finishLoading,()=>{finishLoading();report("Could not load the invitation font. Reload the page before exporting.");});

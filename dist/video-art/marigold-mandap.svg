@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520" viewBox="0 0 720 520">
+<defs>
+<linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#581629"/><stop offset=".62" stop-color="#a24032"/><stop offset="1" stop-color="#e58d50"/></linearGradient>
+<linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b1"/><stop offset=".42" stop-color="#d79236"/><stop offset=".73" stop-color="#ffe4a0"/><stop offset="1" stop-color="#a85923"/></linearGradient>
+<linearGradient id="cloth" x2="0" y2="1"><stop stop-color="#e19062"/><stop offset="1" stop-color="#8d2b39"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#ffdf9c" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf9c" stop-opacity="0"/></radialGradient>
+<pattern id="tiles" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M14 1l13 13-13 13L1 14z M14 8l6 6-6 6-6-6z" fill="none" stroke="#ffd88a" opacity=".55" stroke-width="1"/></pattern>
+<g id="marigold"><path d="M-12 0C-16-8-9-15-4-13C1-19 10-14 11-8C18-5 15 3 11 6C12 14 1 17-4 12C-12 16-17 6-12 0Z" fill="#e88327"/><circle r="9" fill="#fbb745"/><path d="M-8 2Q-3-10 2 0T10 0 M-7 6Q0 10 5 4 M-5-5Q1-10 6-4" fill="none" stroke="#d66b25" stroke-width="1.3"/></g>
+<g id="post"><path d="M-26 169h52v13h-52z M-24 352h48v13h-48z" fill="url(#gold)"/><rect x="-17" y="182" width="34" height="170" fill="#884523"/><rect x="-13" y="182" width="26" height="170" fill="url(#gold)"/><path d="M-8 187v159m8-159v159m8-159v159" stroke="#ffe7ab" opacity=".7" stroke-width="1.5"/></g>
+<g id="diya"><ellipse rx="22" ry="5" fill="#562136" opacity=".7"/><path d="M-22-6q22 13 44 0Q10 12 0 9Q-15 8-22-6Z" fill="url(#gold)"/><path d="M0 2C-15-6 5-11 3-25C18-9 7-2 0 2Z" fill="#ffc557"/><path d="M1-1C-3-7 5-12 5-15Q11-6 1-1Z" fill="#fff4ad"/></g>
+</defs>
+<rect width="720" height="520" fill="url(#sky)"/>
+<ellipse cx="360" cy="287" rx="300" ry="259" fill="url(#sun)"/>
+<path d="M46 429V113Q46 65 92 48H628Q674 65 674 113v316" fill="none" stroke="#f6ca7d" opacity=".52" stroke-width="2"/>
+<path d="M60 420V113q0-39 34-51h532q34 12 34 51v307" fill="none" stroke="#f6ca7d" opacity=".26"/>
+<path d="M0 403H720V520H0Z" fill="#783238"/><path d="M0 450H720v70H0Z" fill="#682333"/><path d="M156 377H564L607 444H113Z" fill="#de955e"/><path d="M140 439H580l17 19H123Z" fill="url(#gold)"/><path d="M245 406H475l93 114H152Z" fill="#a93f4d"/><path d="M267 411H453l74 109H193Z" fill="url(#tiles)" opacity=".55"/>
+<path d="M176 151Q231 86 360 80 489 86 544 151v23H176Z" fill="#6e2730" stroke="url(#gold)" stroke-width="8"/>
+<path d="M183 154q177 71 354 0v19q-177 100-354 0Z" fill="url(#cloth)" stroke="url(#gold)" stroke-width="2"/>
+<use href="#post" x="195"/><use href="#post" x="525"/><use href="#post" x="239" opacity=".55"/><use href="#post" x="481" opacity=".55"/>
+<path d="M199 195q40 23 84 14m238-14q-40 23-84 14" fill="none" stroke="#efae43" stroke-width="5"/>
+<use href="#marigold" x="193" y="146"/><use href="#marigold" x="220" y="161"/><use href="#marigold" x="247" y="172"/><use href="#marigold" x="275" y="182"/><use href="#marigold" x="302" y="188"/><use href="#marigold" x="331" y="192"/><use href="#marigold" x="360" y="193"/><use href="#marigold" x="389" y="192"/><use href="#marigold" x="418" y="188"/><use href="#marigold" x="445" y="182"/><use href="#marigold" x="473" y="172"/><use href="#marigold" x="500" y="161"/><use href="#marigold" x="527" y="146"/>
+<ellipse cx="360" cy="372" rx="68" ry="11" fill="#6e2431" opacity=".54"/>
+<path d="M316 332h88l-12 40h-64z" fill="#8f4329" stroke="#ffcb77" stroke-width="4"/>
+<path d="M360 337c-33-3-38-31-22-49-2 19 10 18 13-1 1-19 9-30 16-42-2 31 19 38 20 58 4 18-6 34-27 34z" fill="#f57e36"/>
+<path d="M361 334c-15-4-21-16-12-27 0 10 7 8 10-4 1-9 7-11 9-22 2 16 13 24 11 37-1 9-9 18-18 16z" fill="#ffda78"/>
+<use href="#diya" x="124" y="420"/><use href="#diya" x="596" y="420"/><use href="#diya" x="238" y="457"/><use href="#diya" x="482" y="457"/>
+<path d="M85 395q28-29 58-9m492 9q-28-29-58-9" fill="none" stroke="#9d9a4b" stroke-width="4"/>
+<use href="#marigold" x="88" y="393"/><use href="#marigold" x="111" y="384"/><use href="#marigold" x="135" y="389"/><use href="#marigold" x="632" y="393"/><use href="#marigold" x="609" y="384"/><use href="#marigold" x="585" y="389"/>
+</svg>

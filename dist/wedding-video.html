@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Edit animated Sikh, Hindu, Christian and Muslim wedding video invitations. Preview free. Finished HD invitations are sold separately."><title>Wedding Video Studio | The Poster Wala</title><link rel="stylesheet" href="wedding-video.css?v=14"></head>
+<meta name="description" content="Edit animated Sikh, Hindu, Christian and Muslim wedding video invitations. Preview free. HD checkout and download are coming soon."><title>Wedding Video Studio | The Poster Wala</title><link rel="stylesheet" href="wedding-video.css?v=14"></head>
 <body><header><strong>The Poster Wala</strong><span>WEDDING VIDEO STUDIO</span></header>
 <main><section class="intro"><p>VIDEO INVITATIONS</p><h1>Wedding Video Studio</h1><p>Choose a Sikh, Hindu, Christian or Muslim wedding design, personalise it, and preview each event.</p><small lang="pa">ਆਪਣੇ ਨਾਮ ਤੇ ਸਮਾਗਮ ਭਰ ਕੇ ਵੀਡੀਓ ਦੀ ਝਲਕ ਵੇਖੋ।</small>
-<div class="beta-callout"><strong>Free preview · No payment here</strong><span>Preview and customise for free. Saved previews carry a sample label. You can add audio from your device or leave the video silent. Request a finished HD invitation separately; no payment is collected on this page.</span><small lang="pa">ਪਹਿਲਾਂ ਮੁਫ਼ਤ ਝਲਕ ਵੇਖੋ। ਟੈਸਟ ਵੀਡੀਓ ’ਤੇ ਨਮੂਨੇ ਦਾ ਨਿਸ਼ਾਨ ਹੋਵੇਗਾ।</small></div><div class="video-order"><strong><span data-wedding-price>Loading price…</span> per finished HD invitation</strong><span>Sold separately from poster plans. Send a request to confirm your details. No payment at this step.</span><a href="design-quote.html?service=wedding-video" id="videoOrder">Request HD invitation</a><small lang="pa">HD ਵੀਡੀਓ ਲਈ ਬੇਨਤੀ ਭੇਜੋ। ਪੋਸਟਰ ਪਲਾਨ ਤੋਂ ਵੱਖਰੀ ਕੀਮਤ ਹੈ।</small></div></section>
+<div class="beta-callout"><strong>Free personalised preview</strong><span>Add your own details, photos and optional audio, then watch your invitation here. Online HD checkout and download are coming soon. No payment is collected here yet.</span><small lang="pa">ਆਪਣੇ ਨਾਮ, ਸਮਾਗਮ ਤੇ ਫੋਟੋਆਂ ਨਾਲ ਮੁਫ਼ਤ ਝਲਕ ਵੇਖੋ। HD ਡਾਊਨਲੋਡ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</small></div></section>
 <p class="catalog-back"><a href="./wedding-catalog.html">Browse all wedding designs</a></p><nav id="collection" class="collection" aria-label="Wedding video styles"></nav>
 <div class="layout">
 <section class="preview" aria-label="Portrait video preview">
@@ -13,7 +13,7 @@
 </section>
 <section class="panel" aria-label="Invitation details">
   <h2>Personalise your invitation</h2>
-  <p class="muted">Try the sample details first. Names and addresses you enter are processed on this device, not submitted to us.</p>
+  <p class="muted">Replace the example names, dates and venues, then add your photos. Your details and photos stay on this device during preview.</p>
   <form id="details">
     <label>Card opening<select id="opening"><option value="auto">Recommended for this design</option><option value="envelope">Wax-seal envelope opens</option><option value="gatefold">Two-panel card opens</option><option value="none">No opening animation</option></select></label>
     <fieldset class="custom-sound"><legend>Invitation sound</legend>
@@ -21,7 +21,7 @@
       <small lang="pa">ਆਪਣੀ ਆਡੀਓ ਚੁਣੋ ਅਤੇ ਜਿਹੜਾ ਹਿੱਸਾ ਲਾਉਣਾ ਹੈ ਉਹ ਸੁਣੋ।</small>
       <div id="customAudio" hidden>
         <label>Audio file<input id="audioFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav"></label>
-        <p class="muted">MP3, M4A or WAV, up to 20 MB and 5 minutes. Only use audio you own or have permission to use. It stays on this device and is not sent with an order request.</p>
+        <p class="muted">MP3, M4A or WAV, up to 20 MB and 5 minutes. Only use audio you own or have permission to use. It stays on this device during preview.</p>
         <div id="trimAudio" hidden>
           <canvas id="audioWave" width="640" height="96" aria-hidden="true"></canvas>
           <label>Trim start<input id="audioIn" type="range" min="0" step="0.01" value="0"></label>
@@ -65,8 +65,8 @@
       <label>Ceremony closing line<input id="closingLine" maxlength="54"></label>
       <label id="thankLineWrap" hidden>Thank-you note<textarea id="thankLine" maxlength="125" rows="2"></textarea></label><p class="muted">Style name and “Created by The Poster Wala · theposterwala.in” are fixed.</p>
     </details>
-    <div class="actions"><button id="sample" type="button">Use sample details</button><button id="prepare" type="button">Prepare sample video</button><a id="save" hidden>Save sample video</a></div>
+    <div class="actions"><button id="previewMine" type="button">Play my preview</button><button id="sample" type="button">Reset example text</button></div>
   </form>
   <p id="status" role="status" class="muted">Choose a template and play your free preview. Keep the tab open while preparing a test video.</p>
 </section>
-</div></main><script type="module" src="wedding-video.js?v=19"></script></body></html>
+</div></main><script type="module" src="wedding-video.js?v=20"></script></body></html>

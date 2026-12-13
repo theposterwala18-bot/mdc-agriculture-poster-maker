@@ -4,7 +4,7 @@ import {preflight,exportMP4} from './wedding-device-media.js';
 export function isVerifiedWeddingOwner(session,user){
  return session?.success===true&&session.isOwner===true&&!!user?.uid&&session.user?.uid===user.uid;
 }
-export async function attachOwnerBrowserTest({read,isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop}){
+export async function attachOwnerBrowserTest({sandbox=false,read,isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop}){
  const q=s=>[...document.querySelectorAll(s)],show=q('[data-wedding-owner-entry]'),gate=q('[data-wedding-owner-gate]'),
  btn=q('[data-wedding-owner-export]'),log=q('[data-wedding-owner-msg]'),bar=q('[data-wedding-owner-progress]'),links=q('[data-wedding-owner-file]');
  const msg=s=>log.forEach(x=>x.textContent=s);
@@ -26,6 +26,15 @@ export async function attachOwnerBrowserTest({read,isReviewed,snapshot,render,sc
  q('[data-wedding-owner-login]').forEach(b=>b.onclick=()=>auth.signIn());
  window.addEventListener('pagehide',clearResult);
  const permitted=()=>isVerifiedWeddingOwner(auth.getServerSession(),auth.getCurrentUser());
+ if(sandbox){
+  btn.forEach(x=>{x.textContent="Download HD Video · Razorpay Test";x.disabled=true;});
+  try{
+   const m=await import('./wedding-owner-checkout-test.js?v=22');
+   m.attachCheckoutSandbox({auth,permitted,read,isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop,btn,bar,links,msg,clearResult});
+   btn.forEach(x=>x.disabled=false);
+  }catch{msg('Razorpay Test Mode did not load. No money was charged.');}
+  return;
+ }
  const action=async()=>{
   if(busy||!permitted())return;
   if(!isReviewed()){msg("Play your updated preview first.");return;}

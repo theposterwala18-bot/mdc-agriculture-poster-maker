@@ -1,0 +1,122 @@
+import {openWeddingAudio} from './wedding-custom-audio.js?v=1';
+import {preflight,exportMP4} from './wedding-device-media.js';
+
+const API='https://tpw-wedding-razorpay-sandbox.theposterwala18.workers.dev/wedding/device/';
+const AMOUNT=500;
+const KEY=/^rzp_test_[A-Za-z0-9]+$/;
+
+function local(uid,data){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('tpw-wedding-razorpay-test',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('orders');
+  req.onerror=()=>reject(Error('This browser could not save the test draft.'));
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('orders',data===undefined?'readonly':'readwrite'),s=tx.objectStore('orders');
+   const item=data===undefined?s.get(uid):s.put(data,uid);
+   tx.oncomplete=()=>{db.close();resolve(item.result);};
+   tx.onabort=tx.onerror=()=>{db.close();reject(Error('This browser could not save the test draft.'));};
+  };
+ });
+}
+async function request(auth,op,body){
+ const token=await auth.getIdToken();
+ if(!token)throw Error('Sign in again as the site owner.');
+ const r=await fetch(API+op,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
+ const x=await r.json().catch(()=>null);
+ if(!r.ok||!x?.success)throw Error(x?.error||'The test server did not answer. Try the same order again.');
+ return x;
+}
+let script;
+async function popup(){
+ if(!window.Razorpay){
+  if(!script)script=new Promise((yes,no)=>{
+   const x=document.createElement('script');x.src='https://checkout.razorpay.com/v1/checkout.js';
+   const stop=setTimeout(()=>{x.remove();no(Error('Razorpay Test popup timed out.'));},12000);
+   x.onload=()=>{clearTimeout(stop);yes();};x.onerror=()=>{clearTimeout(stop);x.remove();no(Error('Razorpay Test popup did not load.'));};
+   document.head.append(x);
+  }).catch(e=>{script=null;throw e;});
+  await script;
+ }
+ if(!window.Razorpay)throw Error('Razorpay Test popup is not available.');
+}
+function payment(order,msg){
+ if(order.mode!=='test'||order.amount!==AMOUNT||order.currency!=='INR'||!KEY.test(order.keyId)||!/^order_[A-Za-z0-9_]+$/.test(order.gateway))throw Error('Unsafe test order was blocked.');
+ return new Promise((yes,no)=>{
+  const box=new window.Razorpay({key:order.keyId,order_id:order.gateway,amount:AMOUNT,currency:'INR',name:'The Poster Wala · TEST ONLY',description:'Wedding HD Video · No real charge',handler:yes,modal:{ondismiss:()=>no(Error('Test checkout closed. No video was created. Tap Download HD Video to check the same order.'))}});
+  box.on('payment.failed',()=>msg('Test payment failed. Close the popup to retry the same order.'));
+  box.open();
+ });
+}
+export function acceptedTestReceipt(receipt,job){
+ return receipt?.paid===true&&receipt.id===job.id&&receipt.amount===AMOUNT&&receipt.currency==='INR'&&receipt.mode==='test'&&KEY.test(receipt.keyId);
+}
+export function attachCheckoutSandbox({auth,permitted,read,isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop,btn,bar,links,msg,clearResult}){
+ let busy=false,url=null,expiryTimer=null;
+ function clear(){
+  clearTimeout(expiryTimer);if(url)URL.revokeObjectURL(url);url=null;clearResult();
+ }
+ function progress(n){bar.forEach(b=>{b.hidden=false;b.value=n;});msg('Preparing your test video… '+n+'%');}
+ function give(file,expires){
+  clear();url=URL.createObjectURL(file);
+  links.forEach(a=>{a.href=url;a.hidden=false;});
+  links[0].click();
+  expiryTimer=setTimeout(()=>{clear();msg('Test download window ended. The saved copy is unchanged.');},Math.max(0,expires-Date.now()));
+ }
+ function paint(c,t,s){
+  render(c,t,s);c.save();c.setTransform(c.canvas.width/720,0,0,c.canvas.height/1280,0,0);
+  c.fillStyle='#23182cdf';c.fillRect(185,1201,350,40);c.fillStyle='#ffe8c9';c.font='700 18px system-ui';
+  c.textAlign='center';c.textBaseline='middle';c.fillText('RAZORPAY TEST · NO REAL CHARGE',360,1221);c.restore();
+ }
+ btn.forEach(b=>b.onclick=async()=>{
+  if(busy||!permitted())return;
+  const uid=auth.getCurrentUser().uid;
+  const stillOwner=()=>permitted()&&auth.getCurrentUser()?.uid===uid;
+  const warm=openWeddingAudio().catch(e=>e);
+  busy=true;btn.forEach(x=>x.disabled=true);bar.forEach(x=>x.hidden=true);
+  try{
+   let job=await local(uid);
+   if(job?.file&&job.expires>Date.now()){
+    if(!stillOwner())return;
+    give(job.file,job.expires);msg('Test MP4 is ready again. No new payment.');return;
+   }
+   if(job?.file)job=null;
+   if(!job){
+    if(!isReviewed())throw Error('Play your updated preview first.');
+    stop();
+    const shot=await snapshot();
+    msg('Checking MP4 support before opening Razorpay Test Mode.');
+    if(shot.state.sound){const audio=await warm;if(audio instanceof Error)throw audio;}
+    await preflight(shot.state.sound,shot.choice);
+    delete shot.choice;
+    const quote=await request(auth,'quote',{});
+    if(quote.mode!=='test'||quote.amount!==AMOUNT||quote.revision!==1||quote.currency!=='INR')throw Error('Unsafe test quote was blocked.');
+    job={id:crypto.randomUUID(),shot};await local(uid,job);
+   }
+   if(!stillOwner())return;
+   const order=await request(auth,'order',{id:job.id,amount:AMOUNT,revision:1});
+   if(order.id!==job.id||order.mode!=='test'||!stillOwner())return;
+   let proof;
+   if(!order.paid){
+    msg('Opening ₹5 Razorpay Test Mode. No real charge.');
+    await popup();
+    if(!stillOwner())return;
+    proof=await payment(order,msg);
+   }
+   const receipt=await request(auth,'confirm',{id:job.id,proof});
+   if(!acceptedTestReceipt(receipt,job)||!stillOwner())throw Error('Test payment was not confirmed. No video was rendered.');
+   stop();progress(0);
+   await fonts;await loadArt(job.shot.state.style);
+   const file=await exportMP4(job.shot,{render:paint,schedule,duration,progress});
+   if(!(file instanceof Blob)||file.type!=='video/mp4'||file.size<1024)throw Error('Test video could not be saved. Retry this order without paying again.');
+   if(!stillOwner())return;
+   const expires=Date.now()+3600000;
+   await local(uid,{id:job.id,file,expires});
+   if(!stillOwner())return;
+   progress(100);give(file,expires);
+   msg('100% · Test video ready. If it did not save, tap Save MP4. No real payment was made.');
+  }catch(e){if(stillOwner())msg(e.message||'Wedding test did not complete.');}
+  finally{busy=false;btn.forEach(x=>x.disabled=false);}
+ });
+ window.addEventListener('tpw-auth-changed',clear);
+ window.addEventListener('pagehide',clear);
+}

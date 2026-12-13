@@ -1,15 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Edit animated Sikh, Hindu, Christian and Muslim wedding video invitations. Preview free. HD checkout and download are coming soon."><title>Wedding Video Studio | The Poster Wala</title><link rel="stylesheet" href="wedding-video.css?v=14"></head>
+<meta name="description" content="Edit animated Sikh, Hindu, Christian and Muslim wedding video invitations. Preview free. HD checkout and download are coming soon."><title>Wedding Video Studio | The Poster Wala</title><link rel="stylesheet" href="wedding-video.css?v=14"><style>.wedding-owner-test{margin:.65rem 0;display:grid;gap:6px;justify-items:start}.wedding-owner-test[hidden],.wedding-owner-test [hidden]{display:none!important}.wedding-owner-test progress{width:100%;accent-color:#5e3b60}.wedding-owner-test output{font-size:.9rem}.wedding-owner-test a{font-weight:700;padding:.4rem 0}</style></head>
 <body><header><strong>The Poster Wala</strong><span>WEDDING VIDEO STUDIO</span></header>
 <main><section class="intro"><p>VIDEO INVITATIONS</p><h1>Wedding Video Studio</h1><p>Choose a Sikh, Hindu, Christian or Muslim wedding design, personalise it, and preview each event.</p><small lang="pa">ਆਪਣੇ ਨਾਮ ਤੇ ਸਮਾਗਮ ਭਰ ਕੇ ਵੀਡੀਓ ਦੀ ਝਲਕ ਵੇਖੋ।</small>
 <div class="beta-callout"><strong>Free personalised preview</strong><span>Add your own details, photos and optional audio, then watch your invitation here. Online HD checkout and download are coming soon. No payment is collected here yet.</span><small lang="pa">ਆਪਣੇ ਨਾਮ, ਸਮਾਗਮ ਤੇ ਫੋਟੋਆਂ ਨਾਲ ਮੁਫ਼ਤ ਝਲਕ ਵੇਖੋ। HD ਡਾਊਨਲੋਡ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</small></div></section>
-<p class="catalog-back"><a href="./wedding-catalog.html">Browse all wedding designs</a></p><nav id="collection" class="collection" aria-label="Wedding video styles"></nav>
+<div class="wedding-owner-test" data-wedding-owner-entry hidden><button type="button" data-wedding-owner-login>Sign in for Owner test</button><output role="status" data-wedding-owner-msg></output></div><p class="catalog-back"><a href="./wedding-catalog.html">Browse all wedding designs</a></p><nav id="collection" class="collection" aria-label="Wedding video styles"></nav>
 <div class="layout">
 <section class="preview" aria-label="Portrait video preview">
   <p class="selected-template" id="selectedTemplate" aria-live="polite"></p>
  <canvas id="preview" width="540" height="960" role="img" aria-label="Wedding invitation video preview"></canvas>
   <div class="transport"><button id="play" type="button">Play preview</button><label class="sr" for="seek">Preview timeline</label><input id="seek" type="range" min="0" max="28" value="0" step="0.05"><output id="clock">0:00</output></div>
-  <p id="sceneLabel" class="muted">Cover • 9:16</p>
+  <div class="wedding-owner-test" data-wedding-owner-gate hidden>
+ <button type="button" data-wedding-owner-export>Download HD Video · Owner test</button>
+ <progress data-wedding-owner-progress max="100" value="0" hidden></progress>
+ <a data-wedding-owner-file hidden download="The-Poster-Wala-Wedding-Owner-Test.mp4">Save MP4</a>
+ <output role="status" data-wedding-owner-msg></output>
+</div><p id="sceneLabel" class="muted">Cover • 9:16</p>
 </section>
 <section class="panel" aria-label="Invitation details">
   <h2>Personalise your invitation</h2>
@@ -66,7 +71,12 @@
       <label id="thankLineWrap" hidden>Thank-you note<textarea id="thankLine" maxlength="125" rows="2"></textarea></label><p class="muted">Style name and “Created by The Poster Wala · theposterwala.in” are fixed.</p>
     </details>
     <div class="actions"><button id="previewMine" type="button">Play my preview</button><button id="sample" type="button">Reset example text</button></div>
-  </form>
+  </form><div class="wedding-owner-test" data-wedding-owner-gate hidden>
+ <button type="button" data-wedding-owner-export>Download HD Video · Owner test</button>
+ <progress data-wedding-owner-progress max="100" value="0" hidden></progress>
+ <a data-wedding-owner-file hidden download="The-Poster-Wala-Wedding-Owner-Test.mp4">Save MP4</a>
+ <output role="status" data-wedding-owner-msg></output>
+</div>
   <p id="status" role="status" class="muted">Choose a template and play your free preview. Keep the tab open while preparing a test video.</p>
 </section>
-</div></main><script type="module" src="wedding-video.js?v=20"></script></body></html>
+</div></main><script type="module" src="wedding-video.js?v=21"></script></body></html>

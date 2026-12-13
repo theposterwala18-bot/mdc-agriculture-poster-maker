@@ -1,6 +1,6 @@
 import {onWeddingPriceUpdate} from "./wedding-live-price.js?v=1";
 import {openWeddingAudio,startWeddingPreview,stopWeddingPreview,clearWeddingSoundCache,clipRange} from "./wedding-custom-audio.js?v=1";
-import {samples,sampleBanks,schedule,duration,sceneAt,render,loadArt} from "./wedding-scenes.js?v=19";
+import {samples,sampleBanks,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=19";
 import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=11";
 const $=id=>document.getElementById(id);
 const canvas=$("preview"), c=canvas.getContext("2d");
@@ -33,6 +33,7 @@ for(const [id,preset] of Object.entries(styles).sort((a,b)=>(b[1].newest??0)-(a[
 const photographs={},photoEpoch={},photoBusy=new Set();
 const photoSet=id=>photographs[id]??=(Object.create(null));
 let t=0,active=false,frame=0,stamp=null,previewEpoch=0;
+let lastOwnerPreview=null;
 let customBuffer=null,waves=[],fileEpoch=0,sampleTimer=0;
 const read=()=>({style,sound:$("soundtrack").value==="custom",photos:{...photoSet(style)},opening:$("opening").value,language:$("language").value,jaggo:$("jaggo").checked,reception:$("reception").checked,...Object.fromEntries(keys.map(k=>[k,$(k).value]))});
 const allowPhotos=()=>true;
@@ -307,7 +308,7 @@ $("play").onclick=async()=>{
    startWeddingPreview(audio,schedule(state),t,getSoundChoice());
   }
   if(attempt!==previewEpoch)return;
-  active=true;stamp=null;$("play").textContent="Pause";frame=requestAnimationFrame(tick);
+  if(ownerSmoke)lastOwnerPreview=ownerFingerprint();active=true;stamp=null;$("play").textContent="Pause";frame=requestAnimationFrame(tick);
  }catch(e){stop();report(e.message||"Sound preview failed. Turn Sound off and try again.");}
 };
 function drawBetaMark(){
@@ -323,6 +324,40 @@ $("previewMine").onclick=()=>{
  canvas.closest(".preview").scrollIntoView({block:"start"});
  $("play").click();
 };
+const ownerSmoke=new URLSearchParams(location.search).get('ownerVideoTest')==='1';
+const ownerFingerprint=()=>{
+ const state=read();delete state.photos;
+ return JSON.stringify([state,
+  [...document.querySelectorAll('[data-photo-stage]')].map(f=>[f.dataset.photoStage,photoEpoch[style+':'+f.dataset.photoStage]]),
+  fileEpoch,$("audioStart")?.value,$("audioEnd")?.value]);
+};
+async function captureApprovedDraft(){
+ const state=read(),expected=lastOwnerPreview;
+ if(!expected||expected!==ownerFingerprint()||canvas.dataset.styleReady!==state.style||[...photoBusy].some(k=>k.startsWith(style+":")))throw Error("Play your updated preview first.");
+ if(checkCopy(c,state))throw Error("Complete the invitation details and shorten any text that does not fit.");
+ const photos={};
+ for(const [key,image] of Object.entries(state.photos)){
+  const tmp=document.createElement('canvas'),scale=Math.min(1,1920/Math.max(image.naturalWidth,image.naturalHeight));
+  tmp.width=Math.max(1,Math.round(image.naturalWidth*scale));tmp.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  tmp.getContext('2d').drawImage(image,0,0,tmp.width,tmp.height);
+  const blob=await new Promise(ok=>tmp.toBlob(ok,'image/jpeg',.88));if(!blob)throw Error("This photo could not be prepared.");
+  photos[key]=blob;
+ }
+ delete state.photos;let choice,clip;
+ if(state.sound){
+  choice=getSoundChoice();const b=choice.clip.buffer,sr=b.sampleRate;
+  const a=Math.floor(choice.clip.start*sr),z=Math.min(b.length,Math.ceil((choice.clip.start+Math.min(choice.clip.end-choice.clip.start,duration(state)))*sr));
+  clip={sampleRate:sr,channels:Array.from({length:Math.min(2,b.numberOfChannels)},(_,i)=>b.getChannelData(i).slice(a,z))};
+ }
+ if(expected!==ownerFingerprint())throw Error("The invitation changed. Play your new preview first.");
+ return {state,photos,clip,choice};
+}
+if(ownerSmoke){
+ $("status").textContent="Owner MP4 test: use your actual preview. No payment.";
+ import("./wedding-owner-browser-test.js").then(m=>m.attachOwnerBrowserTest({
+  read,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
+ })).catch(()=>report("Owner test could not load. Normal preview still works."));
+}
 window.addEventListener("pagehide",stop);
 restoreCategory();setupLabels();refreshPhotoControls(true);syncAudio();canvas.dataset.styleReady="loading";
 function finishLoading(){if(style===initialStyle){canvas.dataset.styleReady=style;t=0;update(read());}}

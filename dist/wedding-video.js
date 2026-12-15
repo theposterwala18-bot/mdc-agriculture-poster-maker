@@ -308,7 +308,7 @@ $("play").onclick=async()=>{
    startWeddingPreview(audio,schedule(state),t,getSoundChoice());
   }
   if(attempt!==previewEpoch)return;
-  if(ownerSmoke)lastOwnerPreview=ownerFingerprint();active=true;stamp=null;$("play").textContent="Pause";frame=requestAnimationFrame(tick);
+  lastOwnerPreview=ownerFingerprint();active=true;stamp=null;$("play").textContent="Pause";frame=requestAnimationFrame(tick);
  }catch(e){stop();report(e.message||"Sound preview failed. Turn Sound off and try again.");}
 };
 function drawBetaMark(){
@@ -365,6 +365,10 @@ if(customerAcceptance){
  import("./wedding-owner-browser-test.js?v=24").then(m=>m.attachOwnerBrowserTest({
   sandbox,livePilot,read,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
  })).catch(()=>report("Owner test could not load. Normal preview still works."));
+}else{
+ import('./wedding-customer-live.js?v=27').then(m=>m.attachWeddingLive({
+  isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
+ })).catch(()=>{ /* Keep free preview available if checkout cannot load. */ });
 }
 window.addEventListener("pagehide",stop);
 restoreCategory();setupLabels();refreshPhotoControls(true);syncAudio();canvas.dataset.styleReady="loading";

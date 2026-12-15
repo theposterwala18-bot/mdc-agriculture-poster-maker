@@ -357,7 +357,7 @@ async function captureApprovedDraft(){
 }
 if(ownerSmoke){
  $("status").textContent=livePilot?"OWNER ONLY: one real ₹5 pilot. A real ₹5 charge applies if you approve it in Razorpay.":sandbox?"Owner Razorpay Test Mode. No real charge.":"Owner MP4 test: use your actual preview. No payment.";
- import("./wedding-owner-browser-test.js?v=23").then(m=>m.attachOwnerBrowserTest({
+ import("./wedding-owner-browser-test.js?v=24").then(m=>m.attachOwnerBrowserTest({
   sandbox,livePilot,read,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
  })).catch(()=>report("Owner test could not load. Normal preview still works."));
 }

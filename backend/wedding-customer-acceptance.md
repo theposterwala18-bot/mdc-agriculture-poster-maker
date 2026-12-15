@@ -1,0 +1,8 @@
+# Wedding customer checkout acceptance draft
+This is an isolated TEST-only server component. Do not merge or deploy into any live payment Worker. No changes to public checkout, the owner pilot, poster checkout, or customer data.
+
+- Dedicated acceptance database, Test Mode key and one allowlisted non-owner Google account. The sandbox quote is ₹149; it does not update the owner-set public quote. A future production Worker must read and atomically lock the current server-side quote for each order.
+- Save the approved draft hash and job ID before creating the order. If returned from Razorpay without callback, retry /resume with that same draft/ID. Open checkout again only on an explicit unpaid response; never for unknown/authorized/captured-but-unverified states. The isolated acceptance ledger deliberately allows only one order for its tester.
+- Next: wire an opt-in non-owner preview and render action to this staged endpoint. On physical iPhone Safari pay in Test Mode, interrupt the return, resume the same order without payment, save the MP4 in Files, and play it through. On desktop repeat with a fresh isolated test ledger. Implement actual expiry cleanup and defined recovery before public launch.
+- Payment verification uses directly authenticated Razorpay responses, including exact order, INR, amount and captured state. No production credentials should be supplied to this candidate.
+- Mock checks passed: rejects Live keys and owner; quotes ₹149; rejects altered quote; repeats the same order; rejects wrong draft and mismatched captured payment; repeated recovery returns one entitlement. A physical device, real D1 integration and Razorpay Test Mode have not run against this candidate.

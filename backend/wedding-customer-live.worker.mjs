@@ -2,7 +2,6 @@
 // No production routing or credentials are part of this change.
 const ORIGIN="https://theposterwala.in";
 const AUTH="https://the-poster-wala-payment-api.theposterwala18.workers.dev/auth/session";
-const PRICES="https://the-poster-wala-wedding-price.theposterwala18.workers.dev/price";
 const GATEWAY="https://api.razorpay.com/v1";
 const ID=/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const HASH=/^[a-f\d]{64}$/;
@@ -28,9 +27,13 @@ export function capturedPayment(items,row){
 
 export function makeWeddingCustomerLive(net=fetch){
  async function call(url,opts={}){
-  const r=await net(url,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000),...opts});
+  const r=await net(url,{redirect:"error",signal:AbortSignal.timeout(8000),...opts});
   if(!r.ok)throw Error("Dependency not available");
   return r.json();
+ }
+ async function currentPrice(env){
+  const p=await env.PRICE_DB.prepare("SELECT amount_paise,revision FROM wedding_video_quote_price WHERE singleton=1").first();
+  return p?{success:true,amountPaise:p.amount_paise,revision:p.revision,currency:"INR"}:null;
  }
  async function gateway(env,endpoint,data){
   const headers={Authorization:"Basic "+btoa(env.LIVE_KEY_ID+":"+env.LIVE_KEY_SECRET)};
@@ -46,19 +49,21 @@ export function makeWeddingCustomerLive(net=fetch){
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:H});
   if(req.method!=="POST")return err(405,"Method not allowed.");
   if(env.WEDDING_LIVE_ENABLED!=="enabled"||!/^rzp_live_[A-Za-z0-9]+$/.test(env.LIVE_KEY_ID??"")||
-      !env.LIVE_KEY_SECRET||!env.ORDERS_DB)return err(503,"Wedding checkout is not available.");
+      !env.LIVE_KEY_SECRET||!env.ORDERS_DB||!env.PRICE_DB||!env.AUTH_API)return err(503,"Wedding checkout is not available.");
   try{
-   if(op==="/quote"){const q=await call(PRICES);if(!exactPrice(q))return err(503,"Price cannot be confirmed.");return ans(200,{success:true,mode:"live",amountPaise:q.amountPaise,revision:q.revision,currency:"INR"});}
+   if(op==="/quote"){const q=await currentPrice(env);if(!exactPrice(q))return err(503,"Price cannot be confirmed.");return ans(200,{success:true,mode:"live",amountPaise:q.amountPaise,revision:q.revision,currency:"INR"});}
    const Authorization=req.headers.get("Authorization")??"";
    if(!/^Bearer [A-Za-z0-9._-]{80,4500}$/.test(Authorization))return err(401,"Google sign-in required.");
-   const user=await call(AUTH,{method:"POST",headers:{Origin:ORIGIN,Authorization,"Content-Type":"application/json"},body:"{}"});
+   const session=await env.AUTH_API.fetch(new Request(AUTH,{method:"POST",headers:{Origin:ORIGIN,Authorization,"Content-Type":"application/json"},body:"{}"}));
+   if(!session.ok)return err(session.status===401||session.status===403?401:503,"Google sign-in could not be verified.");
+   const user=await session.json();
    if(user?.success!==true||!user.user?.uid||user.isOwner!==false)return err(403,"Sign in with your customer account.");
    const input=await boundedBody(req);if(!ID.test(input?.job??"")||!HASH.test(input?.draftHash??""))return err(400,"Invalid draft.");
    const uid=user.user.uid,db=env.ORDERS_DB;
    const find=()=>db.prepare("SELECT * FROM wedding_live_customer_order WHERE uid=? AND job=?").bind(uid,input.job).first();
    let row=await find();
    if(!row&&op==="/order"){
-    const q=await call(PRICES);
+    const q=await currentPrice(env);
     if(!exactPrice(q))return err(503,"Price cannot be confirmed.");
     if(input.expectedAmountPaise!==q.amountPaise||input.expectedRevision!==q.revision)return err(409,"The price changed. Review the current quote before paying.");
     const claim=await db.prepare("INSERT OR IGNORE INTO wedding_live_customer_order(uid,job,draft_hash,amount_paise,price_revision,state) VALUES(?,?,?,?,?,'creating')").bind(uid,input.job,input.draftHash,q.amountPaise,q.revision).run();

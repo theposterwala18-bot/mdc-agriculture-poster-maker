@@ -32,14 +32,14 @@ export function createWeddingAcceptanceWorker(net=fetch){
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:HEADERS});
   if(req.method!=="POST")return fail(405,"Unsupported method.");
   if(env.WEDDING_ACCEPTANCE_ENABLED!=="test" || !/^rzp_test_[a-z\d]+$/i.test(env.TEST_KEY_ID??"") ||
-     !env.TEST_KEY_SECRET || !env.TESTER_UID || !env.ACCEPTANCE_DB)return fail(503,"Acceptance test disabled.");
+     !env.TEST_KEY_SECRET || !env.TESTER_EMAIL || !env.ACCEPTANCE_DB)return fail(503,"Acceptance test disabled.");
   try{
    const token=req.headers.get("Authorization")??"";
    if(!/^Bearer [A-Za-z0-9._-]{80,4500}$/.test(token))return fail(401,"Google sign-in required.");
    const sr=await net(SESSION,{method:"POST",headers:{Origin:ORIGIN,Authorization:token,"Content-Type":"application/json"},body:"{}",redirect:"error",signal:AbortSignal.timeout(7000)});
    if(!sr.ok)return fail(sr.status===401||sr.status===403?403:503,"Could not verify this test account.");
    const session=await sr.json();
-   if(session?.success!==true||session.isOwner!==false||session.user?.uid!==env.TESTER_UID)return fail(403,"Only the allowed non-owner test account can use this test.");
+   if(session?.success!==true||session.isOwner!==false||!session.user?.uid||String(session.user?.email??'').trim().toLowerCase()!==String(env.TESTER_EMAIL).trim().toLowerCase())return fail(403,"Only the allowed non-owner test account can use this test.");
    if(op==="/quote")return answer(200,offer());
    if(!/^application\/json(?:;|$)/i.test(req.headers.get("Content-Type")??"") || !req.body)return fail(400,"Invalid request.");
    const reader=req.body.getReader(),decoder=new TextDecoder();let raw="",size=0;

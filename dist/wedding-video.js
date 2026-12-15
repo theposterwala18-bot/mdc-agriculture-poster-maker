@@ -326,7 +326,8 @@ $("previewMine").onclick=()=>{
 };
 const ownerParams=new URLSearchParams(location.search);
 const sandbox=ownerParams.get('ownerWeddingCheckoutTest')==='1';
-const ownerSmoke=sandbox||ownerParams.get('ownerVideoTest')==='1';
+const livePilot=ownerParams.get('ownerWeddingLivePilot')==='1';
+const ownerSmoke=livePilot||sandbox||ownerParams.get('ownerVideoTest')==='1';
 const ownerFingerprint=()=>{
  const state=read();delete state.photos;
  return JSON.stringify([state,
@@ -355,9 +356,9 @@ async function captureApprovedDraft(){
  return {state,photos,clip,choice};
 }
 if(ownerSmoke){
- $("status").textContent=sandbox?"Owner Razorpay Test Mode. No real charge.":"Owner MP4 test: use your actual preview. No payment.";
- import("./wedding-owner-browser-test.js?v=22").then(m=>m.attachOwnerBrowserTest({
-  sandbox,read,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
+ $("status").textContent=livePilot?"OWNER ONLY: one real ₹5 pilot. A real ₹5 charge applies if you approve it in Razorpay.":sandbox?"Owner Razorpay Test Mode. No real charge.":"Owner MP4 test: use your actual preview. No payment.";
+ import("./wedding-owner-browser-test.js?v=23").then(m=>m.attachOwnerBrowserTest({
+  sandbox,livePilot,read,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
  })).catch(()=>report("Owner test could not load. Normal preview still works."));
 }
 window.addEventListener("pagehide",stop);

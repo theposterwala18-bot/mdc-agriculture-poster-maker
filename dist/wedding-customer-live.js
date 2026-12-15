@@ -69,6 +69,9 @@ function checkout(order){
   modal.open();
  });
 }
+export function verifiedWeddingOwner(session,user){
+ return session?.success===true&&session.isOwner===true&&!!user?.uid&&session.user?.uid===user.uid;
+}
 export async function attachWeddingLive({isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop}){
  const q=s=>[...document.querySelectorAll(s)],wrap=q('[data-wedding-live]'),btn=q('[data-wedding-live-buy]'),
    resume=q('[data-wedding-live-resume]'),save=q('[data-wedding-live-save]'),logs=q('[data-wedding-live-status]'),bars=q('[data-wedding-live-progress]');
@@ -80,25 +83,31 @@ export async function attachWeddingLive({isReviewed,snapshot,render,schedule,dur
  wrap.forEach(e=>e.hidden=false);
  q('[data-wedding-sales-en]').forEach(e=>e.textContent='Personalise your invitation and preview it free. Pay only when you download the HD MP4.');
  q('[data-wedding-sales-pa]').forEach(e=>e.textContent='ਆਪਣੀ ਵੀਡੀਓ ਦੀ ਝਲਕ ਮੁਫ਼ਤ ਵੇਖੋ। HD ਵੀਡੀਓ ਡਾਊਨਲੋਡ ਕਰਨ ਵੇਲੇ ਹੀ ਭੁਗਤਾਨ ਕਰੋ।');
- function label(){btn.forEach(n=>n.textContent='Download HD Video · '+money(price.amountPaise));}
+ function label(){
+  const free=verifiedWeddingOwner(auth?.getServerSession(),auth?.getCurrentUser());
+  btn.forEach(n=>n.textContent=free?'Download HD Video · Free for Owner':'Download HD Video · '+money(price.amountPaise));
+  resume.forEach(n=>n.hidden=free);
+  q('[data-wedding-live-resume-help]').forEach(n=>n.hidden=free);
+ }
  label();
  const reset=()=>{clearTimeout(timer);if(url)URL.revokeObjectURL(url);url=null;save.forEach(a=>{a.hidden=true;a.removeAttribute('href');});bars.forEach(b=>b.hidden=true);};
  function ensureAuth(){
-  if(!authWork)authWork=import('./auth.js?v=5.6.6').then(async()=>{auth=window.ThePosterWalaAuth;if(!auth)throw Error('Google Login could not load.');await deadline(auth.ready,'Wait for Google Login and try again.');return auth;}).catch(e=>{authWork=null;throw e;});
+  if(!authWork)authWork=import('./auth.js?v=5.6.6').then(async()=>{auth=window.ThePosterWalaAuth;if(!auth)throw Error('Google Login could not load.');await deadline(auth.ready,'Wait for Google Login and try again.');label();return auth;}).catch(e=>{authWork=null;throw e;});
   return authWork;
  }
  // Warm auth before a click so Google can open on a normal user gesture in Safari.
  ensureAuth().catch(()=>{});
- window.addEventListener('tpw-auth-changed',()=>{reset();say('');});
+ window.addEventListener('tpw-auth-changed',()=>{reset();say('');label();});
+ window.addEventListener('tpw-server-session',()=>label());
  window.addEventListener('pagehide',reset);
  const state=(n)=>{bars.forEach(b=>{b.hidden=false;b.value=n;});say('Preparing your HD video… '+n+'%');};
- function give(record,uid){
+ function give(record,uid,ownerFree=false){
   reset();url=URL.createObjectURL(record.file);
   save.forEach(a=>{a.href=url;a.hidden=false;a.download='The-Poster-Wala-Wedding.mp4';});
   save[0]?.click();
   timer=setTimeout(()=>{
    reset();
-   saved(uid,o=>{if(!o||o.job!==record.job||o.fileUntil>Date.now())return o??null;const {file,...rest}=o;return rest;}).catch(()=>{});
+   if(!ownerFree)saved(uid,o=>{if(!o||o.job!==record.job||o.fileUntil>Date.now())return o??null;const {file,...rest}=o;return rest;}).catch(()=>{});
    say('The one-hour Save MP4 link ended. A copy already saved to your phone or PC is unchanged.');
   },Math.max(0,record.fileUntil-Date.now()));
   say('100% · Your video is ready. Tap Save MP4 if it did not save automatically.');
@@ -110,6 +119,25 @@ export async function attachWeddingLive({isReviewed,snapshot,render,schedule,dur
   const uid=auth.getCurrentUser().uid,same=()=>auth.getCurrentUser()?.uid===uid;
   busy=true;[...btn,...resume].forEach(x=>x.disabled=true);reset();say('Checking your Wedding order…');
   try{
+   let session=auth.getServerSession();
+   if(!session)session=await deadline(auth.syncServerSession(),'Google verification timed out. No payment was requested.');
+   if(!same())return;
+   if(session?.success!==true||session.user?.uid!==uid)throw Error('Could not verify this Google account. No payment was requested.');
+   if(verifiedWeddingOwner(session,auth.getCurrentUser())){
+    if(!isReviewed())throw Error('Play your personalised preview first.');
+    stop();say('Preparing your free Owner download…');
+    const draft=await deadline(snapshot(),'Could not prepare this preview. No payment was requested.');
+    await deadline(preflight(draft.state.sound,draft.choice),'MP4 is not available in this browser. No payment was requested.');
+    delete draft.choice;
+    if(!same())return;
+    state(0);await fonts;await loadArt(draft.state.style);
+    const file=await exportMP4(draft,{render,schedule,duration,progress:n=>{if(same())state(n);}});
+    if(!same())return;
+    if(!verifiedWeddingOwner(auth.getServerSession(),auth.getCurrentUser()))throw Error('Owner access could not be verified. No payment was requested.');
+    if(!(file instanceof Blob)||file.type!=='video/mp4'||file.size<1024)throw Error('The MP4 could not be saved. No payment was requested.');
+    give({file,fileUntil:Date.now()+ONE_HOUR},uid,true);
+    return;
+   }
    let record=await saved(uid,o=>{
     if(!o)return null;
     if(Date.now()>=o.draftUntil){const {draft,file,...rest}=o;return rest;}

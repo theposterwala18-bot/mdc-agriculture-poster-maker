@@ -327,7 +327,8 @@ $("previewMine").onclick=()=>{
 const ownerParams=new URLSearchParams(location.search);
 const sandbox=ownerParams.get('ownerWeddingCheckoutTest')==='1';
 const livePilot=ownerParams.get('ownerWeddingLivePilot')==='1';
-const customerAcceptance=ownerParams.get('customerWeddingTest')==='1';
+const customerDeviceOnly=ownerParams.get('customerWeddingPreview')==='1';
+const customerAcceptance=customerDeviceOnly||ownerParams.get('customerWeddingTest')==='1';
 const ownerSmoke=customerAcceptance||livePilot||sandbox||ownerParams.get('ownerVideoTest')==='1';
 const ownerFingerprint=()=>{
  const state=read();delete state.photos;
@@ -357,8 +358,8 @@ async function captureApprovedDraft(){
  return {state,photos,clip,choice};
 }
 if(customerAcceptance){
- $("status").textContent="PRIVATE CUSTOMER TEST · ₹149 simulation. No real payment.";
- import('./wedding-customer-acceptance.js?v=25').then(m=>m.attachWeddingCustomerAcceptance({isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop})).catch(()=>report("Private customer test could not load. Normal preview still works."));
+ $("status").textContent=customerDeviceOnly?"PRIVATE DEVICE TEST · MP4 download only. No payment.":"PRIVATE CUSTOMER TEST · ₹149 simulation. No real payment.";
+ import('./wedding-customer-acceptance.js?v=26').then(m=>m.attachWeddingCustomerAcceptance({deviceOnly:customerDeviceOnly,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop})).catch(()=>report("Private customer test could not load. Normal preview still works."));
 }else if(ownerSmoke){
  $("status").textContent=livePilot?"OWNER ONLY: one real ₹5 pilot. A real ₹5 charge applies if you approve it in Razorpay.":sandbox?"Owner Razorpay Test Mode. No real charge.":"Owner MP4 test: use your actual preview. No payment.";
  import("./wedding-owner-browser-test.js?v=24").then(m=>m.attachOwnerBrowserTest({

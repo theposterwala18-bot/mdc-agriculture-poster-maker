@@ -36,9 +36,10 @@ export function makeWeddingCustomerLive(net=fetch){
   return p?{success:true,amountPaise:p.amount_paise,revision:p.revision,currency:"INR"}:null;
  }
  async function gateway(env,endpoint,data){
-  const headers={Authorization:"Basic "+btoa(env.LIVE_KEY_ID+":"+env.LIVE_KEY_SECRET)};
-  if(data)headers["Content-Type"]="application/json";
-  return call(GATEWAY+endpoint,{method:data?"POST":"GET",headers,body:data?JSON.stringify(data):undefined});
+  const headers={Authorization:"Basic "+btoa(env.LIVE_KEY_ID+":"+env.LIVE_KEY_SECRET),"Content-Type":"application/json"};
+  const r=await net(GATEWAY+endpoint,{method:data?"POST":"GET",headers,...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(11000)});
+  if(!r.ok)throw Error("Razorpay order unavailable (HTTP "+r.status+").");
+  return r.json();
  }
  function status(row,env,paid){return ans(200,{success:true,mode:"live",...stripQuote(row),
   keyId:env.LIVE_KEY_ID,job:row.job,orderId:row.gateway_order,paid,...(paid?{entitlement:row.entitlement}:{})});}
@@ -69,8 +70,8 @@ export function makeWeddingCustomerLive(net=fetch){
     const claim=await db.prepare("INSERT OR IGNORE INTO wedding_live_customer_order(uid,job,draft_hash,amount_paise,price_revision,state) VALUES(?,?,?,?,?,'creating')").bind(uid,input.job,input.draftHash,q.amountPaise,q.revision).run();
     if(claim.meta?.changes===1){
      try{
-      const o=await gateway(env,"/orders",{amount:q.amountPaise,currency:"INR",receipt:input.job,partial_payment:false});
-      if(!ORD.test(o?.id??"")||o.amount!==q.amountPaise||o.currency!=="INR"||o.receipt!==input.job)throw Error("Unexpected gateway order");
+      const o=await gateway(env,"/orders",{amount:q.amountPaise,currency:"INR",receipt:input.job,partial_payment:false,notes:{product:"wedding_video",mode:"customer_live"}});
+      if(!ORD.test(o?.id??"")||o.amount!==q.amountPaise||o.currency!=="INR"||(o.receipt!=null&&o.receipt!==input.job))throw Error("Unexpected gateway order");
       const saved=await db.prepare("UPDATE wedding_live_customer_order SET gateway_order=?,state='awaiting' WHERE uid=? AND job=? AND state='creating'").bind(o.id,uid,input.job).run();
       if(saved.meta?.changes!==1)throw Error("Could not attach gateway order");
      }catch{
@@ -81,7 +82,16 @@ export function makeWeddingCustomerLive(net=fetch){
     row=await find();if(!row)return err(409,"Resume your existing unpaid Wedding order instead of starting a new one.");
    }
    if(!row||row.draft_hash!==input.draftHash)return err(404,"That order is not attached to this draft.");
-   if(!ORD.test(row.gateway_order??""))return err(409,"The order is still being checked. Do not pay again.");
+
+   if(row.state==="create_unknown"&&!row.gateway_order){
+    const list=await gateway(env,"/orders?count=10&receipt="+encodeURIComponent(row.job));
+    const matches=(list?.items??[]).filter(o=>o.receipt===row.job&&ORD.test(o.id??"")&&o.amount===row.amount_paise&&o.currency==="INR");
+    if(matches.length===1){
+     await db.prepare("UPDATE wedding_live_customer_order SET gateway_order=?,state='awaiting' WHERE uid=? AND job=? AND state='create_unknown' AND gateway_order IS NULL").bind(matches[0].id,uid,row.job).run();
+     row=await find();
+    }
+   }
+   if(!ORD.test(row?.gateway_order??""))return err(409,"The order is still being checked. Do not pay again.");
    if(row.state==="paid"){
     if(!row.entitlement)return err(503,"The saved download needs review.");
     return status(row,env,true);

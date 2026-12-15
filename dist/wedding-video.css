@@ -30,3 +30,5 @@
 .selected-template{color:#573c59;font-weight:800;margin:0 0 .55rem}
 
 .custom-sound{min-width:0}.custom-sound input[type=file]{max-width:100%;overflow:hidden}.custom-sound input[type=range]{padding:0;border:0;min-height:32px}.custom-sound button{margin:5px 3px 0 0}.custom-sound canvas{display:block;width:100%;height:54px;border-radius:8px;background:#f4edf3;margin:9px 0}.custom-sound output{font-size:.82rem;color:#5d4c66}
+
+.studio-home{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;max-width:100%;color:#fff;font-weight:750;text-decoration:none;line-height:1.15}.studio-home span{font-size:1.05rem;letter-spacing:0}.studio-home small{font-size:.68rem;text-decoration:underline;text-underline-offset:3px}.studio-home:hover,.studio-home:focus-visible{color:#ffdfb8}.studio-home:focus-visible{outline-color:#ffdfb8}

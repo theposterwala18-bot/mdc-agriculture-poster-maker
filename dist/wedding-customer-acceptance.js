@@ -55,12 +55,12 @@ function openTest(order){
   p.open();
  });
 }
-export async function attachWeddingCustomerAcceptance({isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop}){
+export async function attachWeddingCustomerAcceptance({deviceOnly=false,isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop}){
  const q=s=>[...document.querySelectorAll(s)];
  const entry=q('[data-wedding-owner-entry]'),gates=q('[data-wedding-owner-gate]'),buttons=q('[data-wedding-owner-export]'),notices=q('[data-wedding-owner-msg]'),links=q('[data-wedding-owner-file]'),bars=q('[data-wedding-owner-progress]');
  const say=(s)=>notices.forEach(n=>n.textContent=s);
  entry.forEach(e=>e.hidden=false);
- say('Private ₹149 TEST Mode. No real money will be charged.');
+ say(deviceOnly?'Private browser test · No payment collected.':'Private ₹149 TEST Mode. No real money will be charged.');
  q('[data-wedding-owner-login]').forEach(b=>b.disabled=true);
  await import('./auth.js?v=5.6.6');
  const auth=window.ThePosterWalaAuth;
@@ -89,10 +89,12 @@ export async function attachWeddingCustomerAcceptance({isReviewed,snapshot,rende
   if(!uid){say('Use the agreed non-owner Google account. No real charge.');return;}
   say('Checking access to the private ₹149 test…');
   try{
-   if(!valid(await call('quote')))throw Error('Test quote could not be confirmed.');
+   const access=await call(deviceOnly?'device-access':'quote');
+   if(deviceOnly?access.deviceOnly!==true||access.charged!==false:!valid(access))throw Error('Private test access could not be confirmed.');
    if(uid!==current())return;
    approved=uid;entry.forEach(n=>n.hidden=true);gates.forEach(n=>n.hidden=false);
-   say('₹149 test only. Play your preview, then tap Download. No real charge.');
+   say(deviceOnly?'Play your preview, then test the MP4 download. No payment.':'₹149 test only. Play your preview, then tap Download. No real charge.');
+   if(deviceOnly)return;
    await saved(uid,old=>{
     if(!old)return null;
     if(Date.now()>=old.draftUntil){const {draft,file,...rest}=old;return rest;}
@@ -103,7 +105,7 @@ export async function attachWeddingCustomerAcceptance({isReviewed,snapshot,rende
  }
  window.addEventListener('tpw-auth-changed',refresh);
  window.addEventListener('pagehide',safeClear);
- buttons.forEach(b=>{b.textContent='Download HD Video · ₹149 Test Only';b.onclick=async()=>{
+ buttons.forEach(b=>{b.textContent=deviceOnly?'Download test MP4 · No payment':'Download HD Video · ₹149 Test Only';b.onclick=async()=>{
   if(busy)return;const uid=current();if(!uid||uid!==approved){say('Sign in with the agreed Google account again.');return;}
   const active=()=>uid===current()&&uid===approved;
   busy=true;buttons.forEach(x=>x.disabled=true);safeClear();bars.forEach(x=>x.hidden=true);
@@ -111,10 +113,24 @@ export async function attachWeddingCustomerAcceptance({isReviewed,snapshot,rende
    if(!active())return;
    url=URL.createObjectURL(record.file);links.forEach(a=>{a.href=url;a.hidden=false;});
    links[0].download='The-Poster-Wala-Wedding-TEST.mp4';links[1].download=links[0].download;links[0].click();
-   expireTimer=setTimeout(()=>{safeClear();saved(uid,old=>{if(!old||old.job!==record.job||old.fileUntil>Date.now())return old??null;const {file,...rest}=old;return rest;}).catch(()=>{});if(active())say('The one-hour Save MP4 link expired. Your saved copy is unchanged.');},Math.max(0,record.fileUntil-Date.now()));
+   expireTimer=setTimeout(()=>{safeClear();if(!deviceOnly)saved(uid,old=>{if(!old||old.job!==record.job||old.fileUntil>Date.now())return old??null;const {file,...rest}=old;return rest;}).catch(()=>{});if(active())say('The one-hour Save MP4 link expired. Your saved copy is unchanged.');},Math.max(0,record.fileUntil-Date.now()));
    say('100% · Test video ready. Use Save MP4 if it did not download automatically.');
   };
   try{
+   if(deviceOnly){
+    if(!isReviewed())throw Error('Play your updated preview first.');
+    say('Preparing a no-payment test of your preview…');
+    stop();const draft=await deadline(snapshot(),'Preview could not be prepared.');
+    await deadline(preflight(draft.state.sound,draft.choice),'This browser did not finish the MP4 compatibility check.');
+    delete draft.choice;
+    await fonts;await loadArt(draft.state.style);
+    const paint=(c,t,s)=>{render(c,t,s);c.save();c.setTransform(c.canvas.width/720,0,0,c.canvas.height/1280,0,0);c.fillStyle='#251b29';c.fillRect(180,1194,360,40);c.fillStyle='#fff6e7';c.font='700 17px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('DEVICE TEST · NO PAYMENT',360,1214);c.restore();};
+    const file=await exportMP4(draft,{render:paint,schedule,duration,progress:(n)=>{if(active()){bars.forEach(b=>{b.hidden=false;b.value=n;});say('Preparing test video… '+n+'%');}}});
+    if(!active())return;
+    if(!(file instanceof Blob)||file.type!=='video/mp4'||file.size<1024)throw Error('This browser did not create a playable MP4 file.');
+    provide({file,fileUntil:Date.now()+WINDOW});
+    return;
+   }
    say('Checking this saved test draft…');
    let record=await saved(uid);
    if(record?.file&&record.fileUntil>Date.now()){provide(record);return;}

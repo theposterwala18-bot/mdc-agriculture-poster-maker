@@ -9,18 +9,36 @@ const AMOUNT=500;
 function local(cfg,uid,data){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open(cfg.db,1);
+  let db,tx,done=false;
+  const finish=(error,value)=>{
+   if(done)return;done=true;clearTimeout(timer);if(db)db.close();
+   error?reject(error):resolve(value);
+  };
+  const timer=setTimeout(()=>{
+   if(tx)try{tx.abort();}catch{}
+   finish(Error('Browser storage did not respond. Close other Wedding Video tabs, then try on this same browser.'));
+  },8000);
+  req.onblocked=()=>finish(Error('Another Wedding Video tab is blocking storage. Close that tab, then try again here.'));
   req.onupgradeneeded=()=>req.result.createObjectStore('orders');
-  req.onerror=()=>reject(Error('This browser could not save the test draft.'));
+  req.onerror=()=>finish(Error('This browser could not save the test draft.'));
   req.onsuccess=()=>{
-   const db=req.result,tx=db.transaction('orders',data===undefined?'readonly':'readwrite'),s=tx.objectStore('orders');
-   const item=data===undefined?s.get(uid):s.put(data,uid);
-   tx.oncomplete=()=>{db.close();resolve(item.result);};
-   tx.onabort=tx.onerror=()=>{db.close();reject(Error('This browser could not save the test draft.'));};
+   db=req.result;if(done){db.close();return;}
+   try{
+    db.onversionchange=()=>db.close();
+    tx=db.transaction('orders',data===undefined?'readonly':'readwrite');
+    const store=tx.objectStore('orders'),item=data===undefined?store.get(uid):store.put(data,uid);
+    tx.oncomplete=()=>finish(null,item.result);
+    tx.onabort=tx.onerror=()=>finish(Error('This browser could not save the test draft.'));
+   }catch(e){finish(e);}
   };
  });
 }
+function bounded(promise,label,ms=15000){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label)),ms);})]).finally(()=>clearTimeout(timer));
+}
 async function request(cfg,auth,op,body){
- const token=await auth.getIdToken();
+ const token=await bounded(auth.getIdToken(),'Google sign-in did not respond. Sign in again with the Owner account.');
  if(!token)throw Error('Sign in again as the site owner.');
  const r=await fetch(cfg.api+op,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(16000)});
  const x=await r.json().catch(()=>null);
@@ -71,11 +89,13 @@ export function attachCheckoutSandbox({livePilot=false,auth,permitted,read,isRev
   c.textAlign='center';c.textBaseline='middle';c.fillText(livePilot?'OWNER LIVE PILOT · THE POSTER WALA':'RAZORPAY TEST · NO REAL CHARGE',360,1221);c.restore();
  }
  btn.forEach(b=>b.onclick=async()=>{
-  if(busy||!permitted())return;
+  if(busy)return;
+  if(!permitted()){msg('Owner sign-in needs to be verified again. Reload and sign in with the Owner Google account.');return;}
   const uid=auth.getCurrentUser().uid;
   const stillOwner=()=>permitted()&&auth.getCurrentUser()?.uid===uid;
-  const warm=openWeddingAudio().catch(e=>e);
+  const warm=read().sound?openWeddingAudio().catch(e=>e):null;
   busy=true;btn.forEach(x=>x.disabled=true);bar.forEach(x=>x.hidden=true);
+  msg('Checking the test draft… No payment has been made by this click.');
   try{
    let job=await local(cfg,uid);
    if(job?.file&&job.expires>Date.now()){
@@ -86,16 +106,19 @@ export function attachCheckoutSandbox({livePilot=false,auth,permitted,read,isRev
    if(!job){
     if(!isReviewed())throw Error('Play your updated preview first.');
     stop();
-    const shot=await snapshot();
+    msg('Preparing your approved preview…');
+    const shot=await bounded(snapshot(),'Your preview could not be prepared. Try the example preview without extra photos or audio.');
     msg('Checking MP4 support before opening Razorpay.');
-    if(shot.state.sound){const audio=await warm;if(audio instanceof Error)throw audio;}
-    await preflight(shot.state.sound,shot.choice);
+    if(shot.state.sound){const audio=await bounded(warm,'Audio did not respond. Try the example preview with No sound.');if(audio instanceof Error)throw audio;}
+    await bounded(preflight(shot.state.sound,shot.choice),'MP4 support check timed out. Try current Chrome or Edge on this PC.');
+    msg('Checking the ₹5 test with the server…');
     delete shot.choice;
     const quote=await request(cfg,auth,'quote',{});
     if(quote.mode!==cfg.mode||quote.amount!==AMOUNT||quote.revision!==1||quote.currency!=='INR')throw Error('Unsafe test quote was blocked.');
     job={id:crypto.randomUUID(),shot};await local(cfg,uid,job);
    }
    if(!stillOwner())return;
+   msg('Opening the existing test order or preparing the only ₹5 order…');
    const order=await request(cfg,auth,'order',{id:job.id,amount:AMOUNT,revision:1});
    if(order.id!==job.id||order.mode!==cfg.mode||!stillOwner())return;
    let proof;

@@ -28,11 +28,13 @@ export function createWeddingAcceptanceWorker(net=fetch){
  return {async fetch(req,env){
   if(req.headers.get("Origin")!==ORIGIN)return fail(403,"Origin not allowed.");
   const op=new URL(req.url).pathname;
-  if(!["/quote","/order","/resume"].includes(op))return fail(404,"Not found.");
+  if(!["/quote","/order","/resume","/device-access"].includes(op))return fail(404,"Not found.");
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:HEADERS});
   if(req.method!=="POST")return fail(405,"Unsupported method.");
-  if(env.WEDDING_ACCEPTANCE_ENABLED!=="test" || !/^rzp_test_[a-z\d]+$/i.test(env.TEST_KEY_ID??"") ||
-     !env.TEST_KEY_SECRET || !env.TESTER_EMAIL || !env.ACCEPTANCE_DB)return fail(503,"Acceptance test disabled.");
+  const deviceOnly=op==="/device-access";
+  if(deviceOnly&&(env.WEDDING_DEVICE_PREVIEW!=="enabled"||!env.TESTER_EMAIL))return fail(503,"Device preview not available.");
+  if(!deviceOnly&&(env.WEDDING_ACCEPTANCE_ENABLED!=="test" || !/^rzp_test_[a-z\d]+$/i.test(env.TEST_KEY_ID??"") ||
+     !env.TEST_KEY_SECRET || !env.TESTER_EMAIL || !env.ACCEPTANCE_DB))return fail(503,"Acceptance test disabled.");
   try{
    const token=req.headers.get("Authorization")??"";
    if(!/^Bearer [A-Za-z0-9._-]{80,4500}$/.test(token))return fail(401,"Google sign-in required.");
@@ -40,6 +42,7 @@ export function createWeddingAcceptanceWorker(net=fetch){
    if(!sr.ok)return fail(sr.status===401||sr.status===403?403:503,"Could not verify this test account.");
    const session=await sr.json();
    if(session?.success!==true||session.isOwner!==false||!session.user?.uid||String(session.user?.email??'').trim().toLowerCase()!==String(env.TESTER_EMAIL).trim().toLowerCase())return fail(403,"Only the allowed non-owner test account can use this test.");
+   if(deviceOnly)return answer(200,{success:true,deviceOnly:true,charged:false});
    if(op==="/quote")return answer(200,offer());
    if(!/^application\/json(?:;|$)/i.test(req.headers.get("Content-Type")??"") || !req.body)return fail(400,"Invalid request.");
    const reader=req.body.getReader(),decoder=new TextDecoder();let raw="",size=0;

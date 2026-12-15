@@ -366,7 +366,7 @@ if(customerAcceptance){
   sandbox,livePilot,read,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
  })).catch(()=>report("Owner test could not load. Normal preview still works."));
 }else{
- import('./wedding-customer-live.js?v=27').then(m=>m.attachWeddingLive({
+ import('./wedding-customer-live.js?v=28').then(m=>m.attachWeddingLive({
   isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
  })).catch(()=>{ /* Keep free preview available if checkout cannot load. */ });
 }

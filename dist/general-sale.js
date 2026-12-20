@@ -1,4 +1,4 @@
-import { createPosterExportController } from "./poster-export.js?v=5.9.0";
+import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 
 const canvas = document.getElementById("gsPosterCanvas");
 const ctx = canvas.getContext("2d");

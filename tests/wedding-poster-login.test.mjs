@@ -4,15 +4,15 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const read = (name) => readFile(new URL('../dist/' + name, import.meta.url), 'utf8');
-const [auth, exporter, page, studio] = await Promise.all(
-  ['auth.js', 'poster-export.js', 'universal-poster.html', 'universal-poster.js'].map(read)
+const [auth, exporter] = await Promise.all(
+  ['auth.js', 'poster-export.js'].map(read)
 );
-const runCode = exporter.slice(exporter.indexOf('  let weddingExportInProgress'), exporter.indexOf('  select.addEventListener("change"'));
-function fixture({user = null, ready = Promise.resolve(), activate = true, allowed = true, wedding = true, login} = {}) {
+const runCode = exporter.slice(exporter.indexOf('  let exportInProgress'), exporter.indexOf('  select.addEventListener("change"'));
+function fixture({user = null, ready = Promise.resolve(), activate = true, allowed = true, login} = {}) {
   const select = {disabled:false}, calls = [];
   const authApi = {
     ready, getCurrentUser: () => user,
-    signInInWeddingEditor: async () => {
+    signInInPosterEditor: async () => {
       calls.push('Google');
       user = await (login ? login() : {uid:'synthetic'});
       return user;
@@ -20,7 +20,7 @@ function fixture({user = null, ready = Promise.resolve(), activate = true, allow
   };
   const scope = vm.createContext({
     select, window:{ThePosterWalaAuth:authApi}, navigator:{userActivation:{isActive:activate}},
-    opts:{keepWeddingEditorOpen:wedding}, showToast: (text) => calls.push(text),
+    showToast: (text) => calls.push(text),
     ensurePosterPayment:async (_,format) => {calls.push('access:' + format);return allowed;},
     getPricing:() => ({}), selected:'social',
     performDownloadPNG:async () => calls.push('PNG'),
@@ -80,28 +80,42 @@ test('access must allow the output; PDF follows the same sign-in gate',async () 
   assert.deepEqual(f.calls,['Google','access:a4-pdf']);
 });
 
-test('the older non-Wedding path is unchanged and Wedding assets are versioned',async () => {
-  const f=fixture({wedding:false});
-  await f.downloadPNG();
-  assert.deepEqual(f.calls,['access:social','PNG']);
-  assert.match(page,/auth\.js\?v=5\.6\.7/);
-  assert.match(page,/universal-poster\.js\?v=5\.12\.2/);
-  assert.match(studio,/poster-export\.js\?v=5\.9\.1/);
-  assert.match(studio,/keepWeddingEditorOpen: moduleId === "wedding"/);
-  const weddingSignIn=auth.slice(auth.indexOf('function signInInWeddingEditor'),auth.indexOf('async function login'));
-  assert.match(weddingSignIn,/signInWithPopup/);
-  assert.match(weddingSignIn,/requestAccessToken/);
-  assert.doesNotMatch(weddingSignIn,/signInWithRedirect/);
+const posterPages = [
+  ['index.html','app.js','5.9.4'],
+  ['universal-poster.html','universal-poster.js','5.12.3'],
+  ['general-sale.html','general-sale.js','5.9.1'],
+  ['death-bhog.html','death-bhog.js','5.9.1']
+];
+
+for (const [page, script, version] of posterPages) {
+  test(page + ' uses the shared, versioned sign-in and PNG/PDF exporter', async () => {
+    const [html, js] = await Promise.all([read(page), read(script)]);
+    assert.ok(html.includes('auth.js?v=5.6.8'));
+    assert.ok(html.includes(script + '?v=' + version));
+    assert.ok(js.includes('poster-export.js?v=5.9.2'));
+    assert.doesNotMatch(js,/keepWeddingEditorOpen/);
+  });
+}
+
+test('free utilities and the separate Wedding Video flow do not gain the poster login gate', async () => {
+  for (const page of ['pdf-tools.html','image-format-converter.html','passport-photo.html','wedding-video.html']) {
+    const html=await read(page);
+    assert.doesNotMatch(html,/src=["']auth\.js\?v=5\.6\.8/);
+  }
+  const posterSignIn=auth.slice(auth.indexOf('function signInInPosterEditor'),auth.indexOf('async function login'));
+  assert.match(posterSignIn,/signInWithPopup/);
+  assert.match(posterSignIn,/requestAccessToken/);
+  assert.doesNotMatch(posterSignIn,/signInWithRedirect/);
 });
 
-function authFixture(platform) {
+function authFixture(platform, pathname = "/universal-poster.html", search = "?module=wedding") {
   const state={currentUser:null,useDeviceLanguage(){}}, window={}, user={uid:'customer'};
   const calls=[];
   let tokenConfig, callback, popup;
   class Provider {setCustomParameters(){} static credential(){return {};}}
   const script={};
   const scope=vm.createContext({
-    window, location:{pathname:'/universal-poster.html',search:'?module=wedding'}, navigator:{userAgent:platform},
+    window, location:{pathname,search}, navigator:{userAgent:platform},
     document:{
       head:{append(node){node.onload?.();}}, body:{append(){}}, querySelector:()=>null,
       createElement(tag){return tag==='script'?script:{setAttribute(){},classList:{toggle(){},add(){},remove(){}}};}
@@ -122,8 +136,8 @@ function authFixture(platform) {
 test('Android editor login reuses one pending popup and recognizes SDK user before the badge updates', async () => {
   const f=authFixture('Android');
   f.publish();
-  const attempt=f.api.signInInWeddingEditor();
-  assert.equal(attempt,f.api.signInInWeddingEditor());
+  const attempt=f.api.signInInPosterEditor();
+  assert.equal(attempt,f.api.signInInPosterEditor());
   assert.deepEqual(f.calls,['popup']);
   f.finishPopup();
   assert.equal(await attempt,f.user);
@@ -133,11 +147,32 @@ test('Android editor login reuses one pending popup and recognizes SDK user befo
 });
 test('iPhone waits for the Google callback; closing the popup allows a fresh attempt', async () => {
   const f=authFixture('iPhone');
-  const cancelled=f.api.signInInWeddingEditor();
+  const cancelled=f.api.signInInPosterEditor();
   f.token().error_callback({type:'popup_closed'});
   assert.equal(await cancelled,null);
-  const attempt=f.api.signInInWeddingEditor();
+  const attempt=f.api.signInInPosterEditor();
   assert.deepEqual(f.calls,['GIS','GIS']);
   await f.token().callback({access_token:'synthetic'});
   assert.equal(await attempt,f.user);
+});
+
+test('one session works from home across poster routes; new sign-in stays in the editor', async () => {
+  for (const [route, query] of [
+    ['/', ''], ['/index.html', ''], ['/universal-poster.html','?module=wedding'],
+    ['/universal-poster.html','?module=general-invite'], ['/universal-poster.html','?module=vehicle-sale'],
+    ['/universal-poster.html','?module=missing-person'], ['/general-sale.html',''], ['/death-bhog.html','']
+  ]) {
+    const restored=authFixture('Android',route,query);
+    restored.state.currentUser=restored.user;
+    assert.equal(await restored.api.signInInPosterEditor(),restored.user);
+    assert.equal(await restored.api.requireUser(),restored.user);
+    assert.deepEqual(restored.calls,[]);
+    const fresh=authFixture('Android',route,query);
+    fresh.publish();
+    const attempt=fresh.api.signInInPosterEditor();
+    assert.deepEqual(fresh.calls,['popup']);
+    fresh.finishPopup();
+    assert.equal(await attempt,fresh.user);
+  }
+  assert.equal(authFixture('Android','/wedding-video.html','').api.signInInPosterEditor,undefined);
 });

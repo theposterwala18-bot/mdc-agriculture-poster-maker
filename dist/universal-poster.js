@@ -6,7 +6,7 @@ import {richPosterStatus} from "./wedding-rich-posters.js?v=2";
 import { referenceWeddingSvg } from "./wedding-reference-library.js";
 import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js?v=rich2";
 import { installWeddingPngLayers } from "./wedding-png-layers.js?v=1.1.0";
-import { createPosterExportController } from "./poster-export.js?v=5.9.1";
+import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 import { createModuleBackgroundController } from "./module-background.js?v=5.8.0";
 
 const canvas = document.getElementById("universalCanvas");
@@ -639,7 +639,6 @@ exportController = createPosterExportController({
   filename: safeFilename,
   showToast,
   storageKey: `mdc-${moduleId}-poster-size`,
-  keepWeddingEditorOpen: moduleId === "wedding",
   defaultFormat: "social"
 });
 initialize();

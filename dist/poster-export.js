@@ -822,13 +822,43 @@ export function createPosterExportController(opts) {
       showToast?.(error?.message || "PDF download ਨਹੀਂ ਹੋ ਸਕਿਆ।");
     }
   }
-  async function downloadPNG() {
-    if (!(await ensurePosterPayment(showToast, selected, getPricing()))) return;
-    return performDownloadPNG();
+  let weddingExportInProgress = false;
+  async function runExport(format, produce) {
+    if (!opts.keepWeddingEditorOpen) {
+      if (await ensurePosterPayment(showToast, format, getPricing())) return produce();
+      return;
+    }
+    if (weddingExportInProgress) return;
+    weddingExportInProgress = true;
+    select.disabled = true;
+    try {
+      const authApi = window.ThePosterWalaAuth;
+      if (!authApi?.signInInWeddingEditor) {
+        showToast?.("Google Login ਲੋਡ ਹੋ ਰਹੀ ਹੈ। ਕੁਝ ਪਲਾਂ ਬਾਅਦ Download ਦਬਾਓ।");
+        return;
+      }
+      // A restored Firebase session can be valid even if the login badge hasn't updated yet.
+      if (!authApi.getCurrentUser()) {
+        await authApi.ready;
+        if (!authApi.getCurrentUser()) {
+          if (navigator.userActivation?.isActive === false) {
+            showToast?.("Download ਲਈ Google ਨਾਲ Login ਦਬਾਓ।");
+            return;
+          }
+          if (!(await authApi.signInInWeddingEditor())) return;
+        }
+      }
+      if (await ensurePosterPayment(showToast, format, getPricing())) return await produce();
+    } finally {
+      weddingExportInProgress = false;
+      select.disabled = false;
+    }
   }
-  async function downloadPDF() {
-    if (!(await ensurePosterPayment(showToast, "a4-pdf", getPricing()))) return;
-    return performDownloadPDF();
+  function downloadPNG() {
+    return runExport(selected, performDownloadPNG);
+  }
+  function downloadPDF() {
+    return runExport("a4-pdf", performDownloadPDF);
   }
   select.addEventListener("change", () => {
     selected = select.value;

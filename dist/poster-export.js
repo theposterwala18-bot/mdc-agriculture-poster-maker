@@ -822,18 +822,14 @@ export function createPosterExportController(opts) {
       showToast?.(error?.message || "PDF download ਨਹੀਂ ਹੋ ਸਕਿਆ।");
     }
   }
-  let weddingExportInProgress = false;
+  let exportInProgress = false;
   async function runExport(format, produce) {
-    if (!opts.keepWeddingEditorOpen) {
-      if (await ensurePosterPayment(showToast, format, getPricing())) return produce();
-      return;
-    }
-    if (weddingExportInProgress) return;
-    weddingExportInProgress = true;
+    if (exportInProgress) return;
+    exportInProgress = true;
     select.disabled = true;
     try {
       const authApi = window.ThePosterWalaAuth;
-      if (!authApi?.signInInWeddingEditor) {
+      if (!authApi?.signInInPosterEditor) {
         showToast?.("Google Login ਲੋਡ ਹੋ ਰਹੀ ਹੈ। ਕੁਝ ਪਲਾਂ ਬਾਅਦ Download ਦਬਾਓ।");
         return;
       }
@@ -845,12 +841,12 @@ export function createPosterExportController(opts) {
             showToast?.("Download ਲਈ Google ਨਾਲ Login ਦਬਾਓ।");
             return;
           }
-          if (!(await authApi.signInInWeddingEditor())) return;
+          if (!(await authApi.signInInPosterEditor())) return;
         }
       }
       if (await ensurePosterPayment(showToast, format, getPricing())) return await produce();
     } finally {
-      weddingExportInProgress = false;
+      exportInProgress = false;
       select.disabled = false;
     }
   }

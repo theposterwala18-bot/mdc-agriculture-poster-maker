@@ -31,6 +31,9 @@ provider.setCustomParameters({ prompt: "select_account" });
 auth.useDeviceLanguage();
 const useMobileRedirect = /Android/i.test(navigator.userAgent);
 const useGoogleTokenLogin = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+// Keep the Wedding PNG/PDF editor (including uploaded photos) open during sign-in.
+const keepWeddingEditorOpen = location.pathname.endsWith("/universal-poster.html") &&
+  new URLSearchParams(location.search).get("module") === "wedding";
 const redirectPendingKey = "tpw-login-redirect-pending";
 const popupFallbackKey = "tpw-login-popup-fallback";
 const persistenceReady = setPersistence(auth, browserLocalPersistence).catch((error) => {
@@ -43,6 +46,8 @@ if (!useMobileRedirect) {
 
 let googleTokenClient = null;
 let googleIdentityReady = false;
+let finishWeddingTokenLogin = null;
+let weddingLoginAttempt = null;
 if (useGoogleTokenLogin) {
   const script = document.createElement("script");
   script.src = "https://accounts.google.com/gsi/client";
@@ -53,19 +58,26 @@ if (useGoogleTokenLogin) {
       scope: "openid email profile",
       callback: async (response) => {
         if (response?.error || !response?.access_token) {
+          finishWeddingTokenLogin?.(null);
           notify(`Google Login error: ${response?.error || "token_missing"}`, true);
           return;
         }
         try {
           await persistenceReady;
           const credential = GoogleAuthProvider.credential(null, response.access_token);
-          await signInWithCredential(auth, credential);
+          const result = await signInWithCredential(auth, credential);
+          finishWeddingTokenLogin?.(result.user);
           notify("Google Login ਹੋ ਗਿਆ।");
         } catch (error) {
+          finishWeddingTokenLogin?.(null);
           console.error("Google token sign-in failed", error);
           notify(`Google Login error: ${error?.code || "unknown"}`, true);
         }
-      }
+      },
+      ...(keepWeddingEditorOpen ? { error_callback: (error) => {
+        finishWeddingTokenLogin?.(null);
+        if (error?.type !== "popup_closed") notify("Google Login ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ pop-ups ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।", true);
+      } } : {}),
     });
     googleIdentityReady = true;
   };
@@ -125,6 +137,38 @@ function notify(message, isError = false) {
   toast.classList.add("show");
   clearTimeout(notify.timer);
   notify.timer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+// Invoked from a user tap so browser popup permission is retained.
+function signInInWeddingEditor() {
+  if (auth.currentUser) return Promise.resolve(auth.currentUser);
+  if (weddingLoginAttempt) return weddingLoginAttempt;
+  if (useGoogleTokenLogin && (!googleIdentityReady || !googleTokenClient)) {
+    notify("Google Login ਲੋਡ ਹੋ ਰਹੀ ਹੈ। ਕੁਝ ਪਲਾਂ ਬਾਅਦ Download ਦਬਾਓ।", true);
+    return Promise.resolve(null);
+  }
+  const attempt = useGoogleTokenLogin
+    ? new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          finishWeddingTokenLogin?.(null);
+          notify("Google Login ਦਾ ਸਮਾਂ ਖ਼ਤਮ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।", true);
+        }, 120000);
+        finishWeddingTokenLogin = (user) => {
+          clearTimeout(timer);
+          finishWeddingTokenLogin = null;
+          resolve(user);
+        };
+        try { googleTokenClient.requestAccessToken({ prompt: "select_account" }); }
+        catch (error) { clearTimeout(timer); finishWeddingTokenLogin = null; reject(error); }
+      })
+    : signInWithPopup(auth, provider).then(({ user }) => user);
+  weddingLoginAttempt = attempt.catch((error) => {
+    if (!["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(error?.code)) {
+      notify("Google Login ਨਹੀਂ ਹੋ ਸਕਿਆ। Pop-ups ਦੀ ਇਜਾਜ਼ਤ ਦੇ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।", true);
+    }
+    return null;
+  }).finally(() => { weddingLoginAttempt = null; });
+  return weddingLoginAttempt;
 }
 
 async function login() {
@@ -190,7 +234,7 @@ function loginButton() {
     ? "Google Login ਦੁਬਾਰਾ ਕਰੋ"
     : "Google ਨਾਲ Login";
   button.append(mark, label);
-  button.addEventListener("click", login);
+  button.addEventListener("click", keepWeddingEditorOpen ? signInInWeddingEditor : login);
   return button;
 }
 
@@ -299,18 +343,21 @@ getRedirectResult(auth)
 window.ThePosterWalaAuth = Object.freeze({
   auth,
   ready,
-  getCurrentUser: () => currentUser,
+  getCurrentUser: () => auth.currentUser,
+  ...(keepWeddingEditorOpen ? { signInInWeddingEditor } : {}),
   getServerSession: () => currentServerSession,
   syncServerSession: async () => {
     const user = currentUser || await ready;
     return user ? syncServerSession(user, authChangeSequence) : null;
   },
   getIdToken: async (forceRefresh = false) => {
-    const user = currentUser || await ready;
-    return user ? user.getIdToken(forceRefresh) : null;
+    if (!auth.currentUser) await ready;
+    return auth.currentUser ? auth.currentUser.getIdToken(forceRefresh) : null;
   },
   requireUser: async () => {
-    if (currentUser) return currentUser;
+    if (auth.currentUser) return auth.currentUser;
+    // Wedding export prompts explicitly, from the original Download tap only.
+    if (keepWeddingEditorOpen) return null;
     await login();
     return auth.currentUser;
   },

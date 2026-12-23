@@ -1,10 +1,21 @@
-.tools-directory-intro{padding:clamp(18px,4vw,34px);border-radius:17px;background:#104d3b;color:white}
-.tools-directory-intro>a{display:inline-flex;min-height:34px;align-items:center;color:#e0f3e9;text-decoration:none;margin-bottom:9px}
-.tools-directory-intro .tool-tag{color:#174b39;background:#d9ecdf;margin:0 0 .65rem}
-.tools-directory-intro p{color:#e3f4eb}.tools-directory-intro .tools-directory-punjabi{margin-top:.45rem}
-.tools-category{margin:24px 0;scroll-margin-top:58px}.tools-category h2{font-size:1.2rem;margin:0 0 .65rem}
-.tools-directory .tool-card-link small{line-height:1.42}
+/* V9 tool-directory cards echo the public poster catalogue. */
+.tools-directory-intro{padding:clamp(20px,4vw,35px);border-radius:19px;background:linear-gradient(135deg,#fff9fc,#f2dce8);border:1px solid #e7c2d1;color:#482337}
+.tools-directory-intro>a{display:inline-flex;min-height:44px;align-items:center;gap:7px;padding:6px 12px;border:1px solid #d7a2bc;border-radius:10px;background:#fff;color:#6e1941;font-weight:750;text-decoration:none;margin-bottom:14px}
+.tools-directory-intro>a:hover{border-color:#8b1249}
+.tools-directory-intro .tool-tag{color:#6e1941;background:#f2d5e4;margin:0 0 .65rem}
+.tools-directory-intro h1{color:#64143b}.tools-directory-intro p{color:#71465d;line-height:1.5}.tools-directory-intro .tools-directory-punjabi{margin-top:.45rem}
+.tools-directory>.tool-actions{gap:8px;margin:0 0 20px}
+.tools-directory>.tool-actions .tool-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.tools-category{margin:25px 0;scroll-margin-top:75px}.tools-category h2{font-size:1.25rem;margin:0 0 12px;color:#64143b}
+.tools-directory .tool-cards{gap:13px}
+.tools-directory .tool-card-link{position:relative;padding:18px 17px 20px;min-height:142px;gap:8px;border-color:#e7c2d1;border-radius:15px;background:white;color:#482337}
+.tools-directory .tool-card-link>span{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#f9e4ee;color:#8b1249;font-size:22px;line-height:1}
+.tools-directory .tool-card-link strong{font-size:1rem;padding-right:12px;line-height:1.25;color:#64143b}
+.tools-directory .tool-card-link small{line-height:1.45;color:#71465d}
+.tools-directory .tool-card-link::after{content:"→";position:absolute;top:24px;right:19px;color:#8b1249;font-weight:800}
+.tools-directory .tool-card-link:hover{border-color:#a94976;box-shadow:0 5px 16px #48112b1c}
 .tools-directory-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:28px}
-.tools-directory-footer h2{margin:0 0 5px}.tools-directory-footer p{margin:0;font-size:.9rem}
-.tools-directory-links{display:flex;gap:.5rem;flex-wrap:wrap;margin:18px 0;color:#406555;font-size:.85rem}
-.tools-directory-links a{color:#255e47}
+.tools-directory-footer h2{margin:0 0 5px;color:#64143b}.tools-directory-footer p{margin:0;font-size:.9rem}
+.tools-directory-links{display:flex;gap:.5rem;flex-wrap:wrap;margin:18px 0;color:#71465d;font-size:.85rem}
+.tools-directory-links a{color:#6e1941}
+@media(max-width:580px){.tools-directory .tool-cards{grid-template-columns:minmax(0,1fr)}.tools-directory .tool-card-link{min-height:112px}}

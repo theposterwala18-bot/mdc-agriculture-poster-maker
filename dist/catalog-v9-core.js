@@ -4,6 +4,20 @@ export const categories=[
  ["wedding","Wedding","ਵਿਆਹ"],["birthday","Birthday","ਜਨਮ ਦਿਨ"],["bhog","Death / Bhog","ਭੋਗ / ਅੰਤਿਮ ਅਰਦਾਸ"],["path","Akhand Path / Sukhmani Sahib","ਖੁਸ਼ੀ / ਅਖੰਡ ਪਾਠ"],["sale","General Item Sale","ਜਨਰਲ ਆਈਟਮ ਸੇਲ"],["agri","Agri Implement Sale","ਖੇਤੀਬਾੜੀ ਸੰਦ"],["notice","Public Notice","ਜਨਤਕ ਸੂਚਨਾ"],["video","Wedding Video","ਵੀਡੀਓ ਸੱਦਾ"]
 ];
 export const byId=new Map(galleryTemplates.map(t=>[t.id,t]));
+// The old wedding families are near-identical plain frames. Keep their stable
+// IDs, editor routes, and existing owner curation intact, but retire them from
+// the public catalogue. Rich w401–404 and w501–575 remain visible.
+export function isPublicTemplate(t){
+ if(t?.cat!=="wedding")return Boolean(t);
+ const match=/^w(\d+)$/.exec(t.id);
+ const n=match?Number(match[1]):NaN;
+ return !((n>=101&&n<=120)||(n>=201&&n<=252)||(n>=301&&n<=303));
+}
+export const publicGalleryTemplates=galleryTemplates.filter(isPublicTemplate);
+export function publicCategoryCover(c,cat){
+ const choice=byId.get(c.cover[cat]);
+ return choice?.cat===cat&&isPublicTemplate(choice)?choice:(c.featured[cat]||[]).map(id=>byId.get(id)).find(isPublicTemplate)||publicGalleryTemplates.find(t=>t.cat===cat);
+}
 export const clone=v=>JSON.parse(JSON.stringify(v));
 export function normalizeCuration(value){
  const out=clone(initialGalleryCuration);out.revision=Number.isInteger(value?.revision)&&value.revision>=0?value.revision:0;
@@ -15,7 +29,7 @@ export function normalizeCuration(value){
 }
 export function orderedTemplates(state,curation,all=galleryTemplates){
  const q=String(state.query||"").trim().toLowerCase();
- const rows=all.filter(t=>(state.cat==="all"?state.sort==="latest"||t.cat!=="video":state.cat===t.cat)&&(!state.faith||state.faith==="all"||t.faith===state.faith)&&(!q||[t.name,t.terms,t.cat,t.faith,categories.find(c=>c[0]===t.cat)?.[1],categories.find(c=>c[0]===t.cat)?.[2]].join(" ").toLowerCase().includes(q)));
+ const rows=all.filter(t=>isPublicTemplate(t)&&(state.cat==="all"?state.sort==="latest"||t.cat!=="video":state.cat===t.cat)&&(!state.faith||state.faith==="all"||t.faith===state.faith)&&(!q||[t.name,t.terms,t.cat,t.faith,categories.find(c=>c[0]===t.cat)?.[1],categories.find(c=>c[0]===t.cat)?.[2]].join(" ").toLowerCase().includes(q)));
  const rank=t=>{const i=curation.featured[t.cat]?.indexOf(t.id)??-1;return i<0?10000:i};
  if(state.sort==="latest")return rows.filter(t=>!!t.batch).sort((a,b)=>String(b.batch).localeCompare(String(a.batch)));
  if(state.sort==="featured"&&!q)return rows.filter(t=>rank(t)<10000).sort((a,b)=>rank(a)-rank(b));
@@ -26,13 +40,13 @@ export function changeFeatured(c,cat,id,action){
  const list=c.featured[cat],i=list.indexOf(id);
  if(action==="toggle"){
   if(i>=0){if(list.length===1)return false;list.splice(i,1);if(c.cover[cat]===id)c.cover[cat]=list[0];return true}
-  if(list.length>=20)return false;list.push(id);return true;
+  if(list.length>=20||!isPublicTemplate(byId.get(id)))return false;list.push(id);return true;
  }
- if(action==="cover"){if(i<0)return false;c.cover[cat]=id;return true}
+ if(action==="cover"){if(i<0||!isPublicTemplate(byId.get(id)))return false;c.cover[cat]=id;return true}
  const delta=action==="up"?-1:action==="down"?1:0,to=i+delta;
  if(!delta||i<0||to<0||to>=list.length)return false;[list[i],list[to]]=[list[to],list[i]];return true
 }
 export function homeFeatured(c){
  const budget={wedding:4,birthday:3,bhog:3,path:2,sale:3,agri:2,notice:1};
- return Object.entries(budget).flatMap(([cat,n])=>c.featured[cat].slice(0,n).map(id=>byId.get(id))).filter(Boolean);
+ return Object.entries(budget).flatMap(([cat,n])=>c.featured[cat].map(id=>byId.get(id)).filter(isPublicTemplate).slice(0,n));
 }

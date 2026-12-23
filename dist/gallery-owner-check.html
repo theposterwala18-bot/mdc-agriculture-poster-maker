@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>The Poster Wala · Owner gallery check</title>
+<style>body{font:16px system-ui,sans-serif;background:#fff5f7;color:#391b28;margin:0;padding:24px;display:grid;place-items:center;min-height:85vh}main{padding:24px;border:1px solid #eed4dd;border-radius:20px;background:#fff;max-width:500px;width:100%;box-sizing:border-box}button,a{font:inherit}button{padding:14px;color:white;background:#831d47;border:0;border-radius:12px;width:100%;font-weight:600;min-height:48px}button:disabled{opacity:.5}p{line-height:1.5}a{color:#831d47}#result{font-weight:600;overflow-wrap:anywhere}</style></head>
+<body><main><h1>Owner gallery check</h1><p>ਇਹ ਸਿਰਫ਼ owner ਦੀ gallery save permission check ਹੈ। ਮੌਜੂਦਾ covers ਜਾਂ design order ਨਹੀਂ ਬਦਲੇਗਾ। ਕੋਈ payment ਨਹੀਂ ਹੋਵੇਗੀ।</p>
+<p id="result" role="status">Checking your site login…</p><button id="verify" disabled>Verify owner save</button><p><a href="/">← Back to existing homepage</a></p></main>
+<script type="module" src="/auth.js?v=5.6.8"></script>
+<script type="module">
+const endpoint="https://the-poster-wala-gallery-v9.theposterwala18.workers.dev/gallery";
+const status=document.getElementById("result"),button=document.getElementById("verify");
+let busy=false;
+async function ready(){
+ const auth=window.ThePosterWalaAuth;
+ if(!auth)return false;
+ const user=auth.getCurrentUser()||await auth.ready;
+ if(!user){status.textContent="Sign in on the original homepage first, then return here.";return false}
+ const session=auth.getServerSession()||await auth.syncServerSession();
+ if(!session?.isOwner){status.textContent="Only the signed-in site owner can run this check.";return false}
+ status.textContent="Owner login recognized. Press Verify owner save.";button.disabled=false;return true
+}
+const timer=setInterval(async()=>{if(window.ThePosterWalaAuth){clearInterval(timer);try{await ready()}catch{status.textContent="Login verification could not load. Refresh and try again."}}},250);
+setTimeout(()=>{clearInterval(timer);if(!window.ThePosterWalaAuth)status.textContent="Site login could not load.";},20000);
+button.addEventListener("click",async()=>{
+ if(busy)return;busy=true;button.disabled=true;status.textContent="Checking secure save…";
+ try{
+  const auth=window.ThePosterWalaAuth;if(!auth?.getServerSession()?.isOwner)throw Error("Owner login is required.");
+  const before=await fetch(endpoint,{cache:"no-store"}),a=await before.json();if(!before.ok||a.success!==true)throw Error("Gallery is not available.");
+  const token=await auth.getIdToken(true);if(!token)throw Error("Please sign in again.");
+  const res=await fetch(endpoint,{method:"PUT",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(a.config)}),b=await res.json();
+  if(!res.ok||b.success!==true)throw Error(b.error||"Save failed.");
+  const verify=await fetch(endpoint,{cache:"no-store"}),c=await verify.json();
+  const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  if(!verify.ok||c.success!==true||b.config.revision!==a.config.revision+1||c.config.revision!==b.config.revision||!same(a.config.featured,c.config.featured)||!same(a.config.cover,c.config.cover))throw Error("Read-back check failed.");
+  status.textContent="PASS: Owner save verified. Existing covers and order unchanged. Revision "+c.config.revision+".";
+ }catch(e){status.textContent=e.message||"Check failed.";button.disabled=false}finally{busy=false}
+});
+</script></body></html>

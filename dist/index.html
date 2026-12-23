@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="wedding-video-feature.css?v=1">
 <link rel="stylesheet" href="catalog-v9.css?v=2">
 <link rel="stylesheet" href="public-poster-theme.css?v=9.1">
+<link rel="stylesheet" href="compact-home.css?v=9.2">
 </head>
   <body class="professional-home" data-hide-resolved-payment-notice>
     <header class="topbar">
@@ -43,9 +44,9 @@
           <a href="#catalogV9">Templates</a>
           <a href="#selectedWork">Custom Design</a>
           <a href="tools.html">Tools</a>
-          <a href="#pricing">Pricing</a>
           <a href="./client-inbox.html"><img src="assets/support-chat.svg" width="18" height="18" alt="" aria-hidden="true" /><span class="home-support-copy">Support Chat<small lang="pa">ਮਦਦ ਲਈ ਚੈਟ</small></span></a>
         </nav>
+        <button class="compact-price-button" id="plansButton" type="button" aria-haspopup="dialog" aria-controls="plansModal">Pricing</button>
         <button id="siteMenuButton" class="tpw-main-drawer-button" type="button" aria-label="Menu" aria-controls="tpwMainDrawer" aria-haspopup="dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span> Menu</button>
         <button class="ghost-button home-workspace-reset" id="resetButton" type="button">New Poster</button>
         <span class="public-counters header-counter" hidden aria-label="Website visitor count">
@@ -83,16 +84,15 @@
     <section class="customer-start" id="customerStart" aria-labelledby="homeHeadline">
       <div class="customer-start-inner">
         <p class="customer-start-kicker">ONLINE POSTER MAKER &amp; DESIGN STUDIO</p>
-        <h1 id="homeHeadline">Create Posters &amp; Invitations</h1>
+        <h1 id="homeHeadline">Find your perfect poster</h1>
         <p>Choose a template and make it yours, or get a quote for a design made for you.</p>
         <p class="home-punjabi-hint" lang="pa">ਡਿਜ਼ਾਈਨ ਚੁਣੋ ਅਤੇ ਆਪਣਾ ਬਣਾਓ।</p>
         <div class="customer-start-actions">
           <a class="customer-start-button customer-start-self" href="#catalogV9">Browse Templates <span>Start with a ready-to-edit design</span><small lang="pa">ਤਿਆਰ ਡਿਜ਼ਾਈਨ ਚੁਣੋ</small></a>
           <a class="customer-start-button customer-start-pro" href="design-quote.html">Get a Custom Quote <span>Tell us what you need</span><small lang="pa">ਆਪਣੇ ਡਿਜ਼ਾਈਨ ਦੀ ਕੀਮਤ ਪੁੱਛੋ</small></a>
         </div>
-        <aside id="homeWelcomeOffer" class="tpw-welcome-hero" hidden>
-          <strong>🎁 Your First Poster PNG Is Free</strong>
-          <span>One welcome download for new Google accounts. Not a daily offer.</span>
+        <aside id="homeWelcomeOffer" class="tpw-welcome-hero" aria-label="One welcome download for new Google accounts. Not a daily offer." hidden>
+          <strong>🎁 First poster PNG free · New Google accounts · Once only</strong>
           <small lang="pa">ਨਵੇਂ ਖਾਤੇ ਲਈ ਪਹਿਲਾ ਪੋਸਟਰ PNG ਇੱਕ ਵਾਰ ਮੁਫ਼ਤ।</small>
         </aside>
       </div>
@@ -108,17 +108,19 @@
         <p class="home-punjabi-hint" lang="pa">ਡਿਜ਼ਾਈਨ ਚੁਣੋ ਤੇ ਡਾਊਨਲੋਡ ਤੋਂ ਪਹਿਲਾਂ ਝਲਕ ਵੇਖੋ।</p>
       </div>
       <section id="catalogV9" class="v9-catalog" aria-label="Find poster templates">
-        <div class="v9-finder"><label for="v9Search">Search designs <small lang="pa">ਡਿਜ਼ਾਈਨ ਲੱਭੋ</small></label><div class="v9-search-row"><input id="v9Search" type="search" autocomplete="off" placeholder="Wedding, birthday, sale..."><button type="button" id="v9Clear" hidden>Clear</button></div></div>
+        <div class="v9-finder"><label for="v9Search">Search designs <small lang="pa">ਡਿਜ਼ਾਈਨ ਲੱਭੋ</small></label><div class="v9-search-row"><input id="v9Search" type="search" autocomplete="off" placeholder="Search designs… Wedding, Birthday, Sale / ਡਿਜ਼ਾਈਨ ਲੱਭੋ"><button type="button" id="v9Clear" hidden>Clear</button></div></div>
         <nav id="v9Categories" class="v9-chips" aria-label="Poster categories">
           <a href="#v9-category-wedding">Wedding</a><a href="#v9-category-birthday">Birthday</a><a href="#v9-category-bhog">Death / Bhog</a><a href="#v9-category-path">Akhand Path</a><a href="#v9-category-sale">Item Sale</a><a href="#v9-category-agri">Agri Sale</a><a href="#v9-category-notice">Public Notice</a>
         </nav>
-        <div class="v9-sort" aria-label="Design order">
+        <div class="compact-gallery-toolbar"><div class="v9-sort" aria-label="Design order">
           <button type="button" data-v9-sort="featured" aria-pressed="true">★ Featured</button>
           <button type="button" data-v9-sort="latest" aria-pressed="false">✦ Latest</button>
           <button type="button" data-v9-sort="all" aria-pressed="false">All Designs</button>
         </div>
+        <div class="v9-gallery-heading"><button type="button" id="v9Back" hidden>← All Categories</button><p id="v9Count" role="status">Choose a category</p></div></div>
         <div id="v9Faith" class="v9-chips v9-faith" hidden></div>
-        <div class="v9-gallery-heading"><button type="button" id="v9Back" hidden>← All Categories</button><p id="v9Count" role="status">Choose a category</p></div>
+        <section id="v9HomeFeatured" hidden aria-label="Featured designs"><div id="v9FeaturedGrid" class="v9-grid"></div></section>
+        <h3 id="v9CategoryHeading" hidden>Browse by category · ਸ਼੍ਰੇਣੀ ਚੁਣੋ</h3>
         <div id="v9Grid" class="v9-grid v9-categories">
           <a id="v9-category-wedding" class="v9-card" href="universal-poster.html?module=wedding"><img src="assets/catalog-v9/w502.webp" alt="Wedding design" loading="eager"><strong>Wedding</strong><small lang="pa">ਵਿਆਹ</small></a>
           <a id="v9-category-birthday" class="v9-card" href="universal-poster.html?module=general-invite"><img src="assets/catalog-v9/v8-royal-gold.webp" alt="Birthday design" loading="eager"><strong>Birthday</strong><small lang="pa">ਜਨਮ ਦਿਨ</small></a>
@@ -128,7 +130,6 @@
           <a id="v9-category-agri" class="v9-card" href="index.html?module=agri-sale"><img src="assets/catalog-v9/v8-field-pro.webp" alt="Agriculture sale design" loading="lazy"><strong>Agri Implement Sale</strong><small lang="pa">ਖੇਤੀਬਾੜੀ ਸੰਦ</small></a>
           <a id="v9-category-notice" class="v9-card" href="universal-poster.html?module=announcement"><img src="assets/catalog-v9/v8-grand-opening.webp" alt="Public notice design" loading="lazy"><strong>Public Notice</strong><small lang="pa">ਜਨਤਕ ਸੂਚਨਾ</small></a>
         </div>
-        <section id="v9HomeFeatured" hidden><div class="v9-gallery-heading"><div><h3>Featured Designs</h3><small lang="pa">ਖ਼ਾਸ ਚੁਣੇ ਹੋਏ ਡਿਜ਼ਾਈਨ</small></div></div><div id="v9FeaturedGrid" class="v9-grid"></div></section>
         <div id="v9OwnerEntry" hidden><button type="button" id="v9OwnerOpen">Manage Featured Templates</button></div>
         <section id="v9OwnerPanel" class="v9-owner-panel" hidden>
           <div class="v9-gallery-heading"><div><h3>Featured Template Manager</h3><small>Owner only · Save applies to all customers</small></div><button type="button" id="v9OwnerClose">Close</button></div>
@@ -197,7 +198,7 @@
             <div class="home-plan-offer home-plan-loading" aria-busy="true">Loading plans…</div>
           </div>
           <p class="home-free-message" id="posterPlanScope"><strong>Posters only.</strong> Wedding video invitations are separate at <span data-wedding-price>Loading price…</span> per HD video.<br><small lang="pa">ਪੋਸਟਰ ਪਲਾਨ ਵਿੱਚ ਵੀਡੀਓ ਸ਼ਾਮਲ ਨਹੀਂ। ਵਿਆਹ ਦੀ HD ਵੀਡੀਓ ਦੀ ਕੀਮਤ ਵੱਖਰੀ ਹੈ।</small></p>
-          <button class="home-offer-button" id="plansButton" type="button">View Download Plans <span aria-hidden="true">→</span></button>
+          <button class="home-offer-button" id="homeOfferPlansButton" type="button">View Download Plans <span aria-hidden="true">→</span></button>
         </aside>
       </section>
 
@@ -400,6 +401,6 @@
   <script src="./site-notice.js?v=1.0.1" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
 <script type="module" src="wedding-live-price.js?v=1"></script>
-<script type="module" src="catalog-v9.js?v=3"></script>
+<script type="module" src="catalog-v9.js?v=4"></script>
 </body>
 </html>

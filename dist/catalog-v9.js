@@ -24,17 +24,18 @@ if(root){
   if(curation.featured[t.cat]?.includes(t.id))n.append(el("span","v9-tag","★ Featured"));else if(t.batch)n.append(el("span","v9-tag","✦ New"));
   return n;
  }
- function choose(cat,scroll=true){state.cat=cat;state.sort="featured";state.query="";state.faith="all";$("v9Search").value="";render();if(scroll)$("catalogV9").scrollIntoView({block:"start"});}
+ function choose(cat,scroll=true){state.cat=cat;state.sort=cat==="all"?"featured":"all";state.query="";state.faith="all";$("v9Search").value="";render();if(scroll)$("catalogV9").scrollIntoView({block:"start"});}
  function categoryCard(cat,label,pa){
   const t=publicCategoryCover(curation,cat),node=el("button","v9-card");
   node.type="button";node.dataset.cover=t.id;node.id="v9-category-"+cat;node.setAttribute("aria-label",label+" category");node.onclick=()=>choose(cat);
   node.append(img(t),el("strong","",label),el("small","",pa),el("small","",publicGalleryTemplates.filter(x=>x.cat===cat).length+" Designs · Browse →"));return node
  }
  function renderCats(){
-  const b=$("v9Categories");b.replaceChildren();
+  const b=$("v9Categories"),oldScroll=b.scrollLeft;b.replaceChildren();
   for(const [cat,label,pa] of [["all","All","ਸਾਰੇ"],...categories]){
-   const short={path:"Akhand Path",sale:"Item Sale",agri:"Agri Sale",notice:"Public Notice",video:"Wedding Video"};const n=el("button","",short[cat]||label);n.type="button";n.dataset.cat=cat;n.setAttribute("aria-label",label);n.setAttribute("aria-pressed",String(state.cat===cat));n.append(el("small","",({bhog:"ਅੰਤਿਮ ਅਰਦਾਸ",path:"ਅਖੰਡ ਪਾਠ",sale:"ਆਈਟਮ ਸੇਲ",agri:"ਖੇਤੀ ਸੰਦ",notice:"ਸੂਚਨਾ"})[cat]||pa));n.onclick=()=>choose(cat);b.append(n);
+   const short={path:"Akhand Path",sale:"Item Sale",agri:"Agri Sale",notice:"Public Notice",video:"Wedding Video"};const n=el("button","",short[cat]||label);n.type="button";n.dataset.cat=cat;n.setAttribute("aria-label",label);n.setAttribute("aria-pressed",String(state.cat===cat));n.append(el("small","",({bhog:"ਅੰਤਿਮ ਅਰਦਾਸ",path:"ਅਖੰਡ ਪਾਠ",sale:"ਆਈਟਮ ਸੇਲ",agri:"ਖੇਤੀ ਸੰਦ",notice:"ਸੂਚਨਾ"})[cat]||pa));n.onclick=()=>{choose(cat,false);b.querySelector('[data-cat="'+cat+'"]')?.focus({preventScroll:true})};b.append(n);
   }
+  b.scrollLeft=oldScroll;
  }
  function renderFaith(){
   const box=$("v9Faith");box.replaceChildren();box.hidden=!["wedding","video"].includes(state.cat);
@@ -49,11 +50,11 @@ if(root){
   $("v9Clear").hidden=!state.query;$("v9Back").hidden=state.cat==="all"&&!state.query;
   const isHome=state.cat==="all"&&state.sort==="featured"&&!state.query;
   const grid=$("v9Grid");grid.replaceChildren();grid.classList.toggle("v9-categories",isHome);root.classList.toggle("v9-home-mode",isHome);
-  $("v9HomeFeatured").hidden=!isHome;
+  $("v9HomeFeatured").hidden=!isHome;$("v9CategoryHeading").hidden=!isHome;
   if(isHome){
-   $("v9Count").textContent="Choose a category · ਆਪਣੀ Category ਚੁਣੋ";
+   const homeRows=homeFeatured(curation);$("v9Count").textContent=homeRows.length+" designs";
    for(const [cat,label,pa] of categories.filter(x=>x[0]!=="video"))grid.append(categoryCard(cat,label,pa));
-   const featured=$("v9FeaturedGrid");featured.replaceChildren(...homeFeatured(curation).map(card));
+   const featured=$("v9FeaturedGrid");featured.replaceChildren(...homeRows.map(card));
   }else{
    const rows=orderedTemplates(state,curation);$("v9Count").textContent=rows.length+" designs · "+(state.sort==="latest"?"Latest":state.sort==="featured"&&!state.query?"Featured":"All Designs");
    if(!rows.length)grid.append(el("p","","No designs match. Choose All Designs or try another search."));

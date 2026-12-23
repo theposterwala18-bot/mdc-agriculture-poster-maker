@@ -1,0 +1,46 @@
+{
+  "count": 48,
+  "sha256": "f4fbbc89caafad55a1b00de338cc8e82478de3e6c97eb2796e569a58181044f4",
+  "parts": [
+    {
+      "file": "rich-v94-00.part",
+      "sha256": "3622d1b0c41a96c71e288fb811778a474dccc903ff70918071664b0499682d4d"
+    },
+    {
+      "file": "rich-v94-01.part",
+      "sha256": "0dc0109b9b1539893b89e3a3be310ad6b1e7fc1b1c2886da657f5c4c43b458a0"
+    },
+    {
+      "file": "rich-v94-02.part",
+      "sha256": "70cc803846b5e17ba8bf48becbb21d7d7dc4f934920a119bd652777b5b112dae"
+    },
+    {
+      "file": "rich-v94-03.part",
+      "sha256": "0b7c39e2d6a9c8c24600c71278fc95e076e44518c3a33e502775dba7dd2da8cc"
+    },
+    {
+      "file": "rich-v94-04.part",
+      "sha256": "ffc0329e8d99bf52fff2edaa641b42ff715c4605f943c489915c0abb479299a3"
+    },
+    {
+      "file": "rich-v94-05.part",
+      "sha256": "20f4eefac6ad2d87a9d7f51a1248ee54737f1267eb3049fcdbaf67d7db56a327"
+    },
+    {
+      "file": "rich-v94-06.part",
+      "sha256": "1ba35d73da50770df69f21eac08e829524ab85c256d9ef6d5534f17ec7d584e1"
+    },
+    {
+      "file": "rich-v94-07.part",
+      "sha256": "8470139a97ddc38b59de5866aa6f6c1eaf66fad16cf8150c4da2a6822f4221b2"
+    },
+    {
+      "file": "rich-v94-08.part",
+      "sha256": "d758a9d4268adaf63773ca9a13737650cd275446f232df8c150cdf54f73fe8ee"
+    },
+    {
+      "file": "rich-v94-09.part",
+      "sha256": "a8f3baad3c8e01b219ba4556dcfff94dddee7d0d6b1c2bac157de3ff0ebede4f"
+    }
+  ]
+}

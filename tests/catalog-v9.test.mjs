@@ -12,9 +12,10 @@ test("every gallery entry has unique stable ID, actual local art and existing mo
   assert(!ids.has(t.id),t.id);ids.add(t.id);assert(fs.statSync(path.join(root,t.thumb)).size>0,t.thumb);
   const u=new URL(t.href,"https://theposterwala.in/");assert.equal(u.origin,"https://theposterwala.in");assert(fs.existsSync(path.join(root,u.pathname)),t.href);
   if(t.cat==="video"){assert(u.searchParams.get("style"));assert.equal(u.pathname,"/wedding-video.html");}
+  else if(t.id.startsWith("tpw-20261223-rich-")){assert.equal(u.pathname,"/universal-poster.html");assert.equal(u.searchParams.get("rich"),t.id);assert(u.searchParams.get("module"));}
   else assert(Number.isInteger(Number(u.searchParams.get("template")))&&Number(u.searchParams.get("template"))>0,t.href);
  }
- assert.equal(ids.size,302);
+ assert.equal(ids.size,326);
 });
 test("Featured covers, module order and home shelf are independent of Latest",()=>{
  assert.equal(initial.cover.wedding,"w502");assert.equal(initial.cover.birthday,"v8-royal-gold");assert.equal(homeFeatured(initial).length,18);
@@ -24,8 +25,8 @@ test("Featured covers, module order and home shelf are independent of Latest",()
  }
  const c=clone(initial),newId="birthday-golden-cake";assert(changeFeatured(c,"birthday",newId,"toggle"));assert(changeFeatured(c,"birthday",newId,"cover"));assert.equal(c.cover.birthday,newId);
  const latest=orderedTemplates({cat:"birthday",sort:"latest"},c);
- assert.equal(latest.length,16);assert.equal(c.cover.birthday,newId);assert.equal(orderedTemplates({cat:"birthday",sort:"all"},c).length,21);
- assert.equal(orderedTemplates({cat:"wedding",sort:"latest"},c).length,0);
+ assert.equal(latest.length,20);assert.equal(c.cover.birthday,newId);assert.equal(orderedTemplates({cat:"birthday",sort:"all"},c).length,25);
+ assert.equal(orderedTemplates({cat:"wedding",sort:"latest"},c).length,1);
  const rows=[{...latest[0],id:"future-birthday",batch:"2026-12-24-v10"},...galleryTemplates];
  assert.equal(orderedTemplates({cat:"birthday",sort:"latest"},c,rows)[0].id,"future-birthday");
  assert(!orderedTemplates({cat:"birthday",sort:"featured"},c,rows).some(t=>t.id==="future-birthday"));

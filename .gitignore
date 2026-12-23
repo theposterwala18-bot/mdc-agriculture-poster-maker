@@ -5,3 +5,6 @@ preview-build/
 # Deterministic verified gallery asset output
 dist/assets/catalog-v9/
 dist/assets/catalog-v9-art/
+
+# Owner-approved rich artwork reconstructed by verified asset pack
+dist/assets/rich-approved/

@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="universal-poster.css" />
+    <link rel="stylesheet" href="universal-poster.css?v=5.13.0" />
     <link rel="stylesheet" href="wedding-studio.css?v=1.0.0" />
     <link rel="stylesheet" href="wedding-rich-posters.css?v=2" />
     <link rel="stylesheet" href="wedding-png-layers.css?v=1.1.0" />
@@ -84,7 +84,7 @@
         <details open>
           <summary><span class="section-number">3</span>Photos ਅਤੇ Logo</summary>
           <div class="details-body">
-            <div class="universal-upload-grid">
+            <p id="premiumSampleNote" class="helper-text" hidden>Sample portrait — upload your own photo before downloading. ਆਪਣੀ ਫੋਟੋ ਲਗਾਓ।</p><div class="universal-upload-grid">
               <label class="universal-file-card" id="primaryPhotoCard">
                 <strong id="primaryPhotoLabel">ਮੁੱਖ Photo Upload</strong>
                 <small>JPG ਜਾਂ PNG</small>
@@ -110,7 +110,7 @@
               <label class="range-control"><span>ਮੁੱਖ Photo Size <output id="primaryScaleValue">100%</output></span><input id="primaryScale" type="range" min="60" max="180" value="100" /></label>
               <label class="range-control"><span>Photo Left / Right <output id="primaryXValue">0</output></span><input id="primaryX" type="range" min="-180" max="180" value="0" /></label>
               <label class="range-control"><span>Photo Up / Down <output id="primaryYValue">0</output></span><input id="primaryY" type="range" min="-180" max="180" value="0" /></label>
-              <label class="range-control"><span>Logo Size <output id="universalLogoScaleValue">100%</output></span><input id="universalLogoScale" type="range" min="45" max="170" value="100" /></label>
+              <label class="range-control" data-premium-v9-hide><span>Logo Size <output id="universalLogoScaleValue">100%</output></span><input id="universalLogoScale" type="range" min="45" max="170" value="100" /></label>
             </div>
           </div>
         </details>
@@ -142,7 +142,7 @@
     <script type="module" src="analytics-config.js"></script>
     <script type="module" src="analytics.js"></script>
     <script type="module" src="public-counter.js?v=owner-only-1"></script>
-    <script type="module" src="universal-poster.js?v=5.12.3"></script>
+    <script type="module" src="universal-poster.js?v=5.13.0"></script>
     <script src="./site-notice.js?v=1.0.0" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
 </body>

@@ -56,6 +56,8 @@ const themes = {
   societygreen: { dark: "#0b4934", mid: "#147052", accent: "#b21720", gold: "#e3bd54", paper: "#f9fff5" }
 };
 
+themes.v9forest = {dark:"#123b2d",mid:"#1d543d",accent:"#a82722",gold:"#f3d262",paper:"#fff5d9"};
+themes.v9ivory = {dark:"#243a29",mid:"#506b4b",accent:"#a96527",gold:"#c8a75c",paper:"#f3eee0"};
 const templates = [
   { id: 1, name: "Classic Emerald", note: "ਰਵਾਇਤੀ ਸੁਸਾਇਟੀ ਨੋਟਿਸ", layout: "classic", look: "classic", theme: "green" },
   { id: 2, name: "Royal Blue Notice", note: "ਨੀਲਾ ਸਾਫ਼ ਲੇਆਉਟ", layout: "classic", look: "classic", theme: "blue" },
@@ -85,6 +87,10 @@ const templates = [
   { id: 26, name: "Clean Society Machinery", note: "White-green 8-item auction grid with strong date focus", layout: "modern", itemLayout: "catalog", look: "modern", theme: "societygreen", premium: true }
 ];
 
+templates.push(
+ {id:27,galleryId:"v8-field-pro",name:"Farm Equipment Sale",note:"V9 forest gold spotlight",layout:"classic",itemLayout:"spotlight",look:"spotlight",theme:"v9forest"},
+ {id:28,galleryId:"v8-machine-deal",name:"Modern Machinery",note:"V9 ivory machinery catalogue",layout:"modern",itemLayout:"catalog",look:"editorial",theme:"v9ivory"}
+);
 const moduleGroups = [
   {
     id: "document-tools",
@@ -240,6 +246,7 @@ function openModule(moduleId) {
   document.getElementById("activeModuleTitle").textContent = selected.name;
   document.getElementById("moduleHub").classList.add("is-hidden");
   document.getElementById("posterWorkspace").classList.remove("is-hidden");
+  document.body.classList.add("gallery-agri-open");
   document.getElementById("workspaceBackButton").hidden=false;
   window.showModuleCounter?.("agri-sale", selected.name);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -250,6 +257,8 @@ function showModuleHub() {
   document.getElementById("workspaceBackButton").hidden=true;
   document.getElementById("posterWorkspace").classList.add("is-hidden");
   document.getElementById("moduleHub").classList.remove("is-hidden");
+  document.body.classList.remove("gallery-agri-open");
+  if(new URLSearchParams(location.search).get("module")==="agri-sale")history.replaceState(null,"",location.pathname);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1523,6 +1532,7 @@ function makeReferenceThumbnails() {
 }
 
 function templateLookMarkup(template, extraClass = "") {
+  if(template.galleryId)return `<span class="template-look" aria-hidden="true"><img src="./assets/catalog-v9/${template.galleryId}.webp" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover"></span>`;
   const palette = themes[template.theme] || themes.green;
   const lookClass = `${template.look}-preview`;
   return `<span class="template-preview ${lookClass} ${extraClass}" style="--preview-dark:${palette.dark};--preview-accent:${palette.accent};--preview-gold:${palette.gold};--preview-paper:${palette.paper}" aria-hidden="true"><i style="background-color:${palette.dark}"></i><b style="background-color:${palette.accent}"></b><em></em></span>`;
@@ -1845,7 +1855,13 @@ exportController = createPosterExportController({
   defaultFormat: "social"
 });
 renderPoster();
-
+// Gallery selection uses this same established Agri editor (index.html pricing module).
+const galleryQuery=new URLSearchParams(location.search);
+if(galleryQuery.get("module")==="agri-sale"){
+  const id=Number(galleryQuery.get("template"));
+  if(templates.some(t=>t.id===id))selectTemplate(id);
+  openModule("agri-sale");
+}
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(renderPoster);
 }

@@ -27,7 +27,7 @@ test("customer never receives local template owner action UI",async()=>{
 });
 test("two clear homepage choices and actual quote form are present",async()=>{
  const [home,quote,custom,vite]=await Promise.all([read("index.html"),read("design-quote.html"),read("custom-service.html"),readFile(new URL("../vite.config.mjs",import.meta.url),"utf8")]);
- assert.match(home,/href="#moduleGroups">Browse Templates/);
+ assert.match(home,/href="#catalogV9">Browse Templates/);
  assert.match(home,/Get a Custom Quote/);
  assert.match(home,/href="design-quote\.html"/);
  assert.match(quote,/id="quickQuoteForm"/);
@@ -66,7 +66,7 @@ test("homepage features templates before portfolio and pricing, and preserves ca
 
 test("key English actions have concise Punjabi guidance without changing their routes",async()=>{
  const [home,quote,chat]=await Promise.all([read("index.html"),read("design-quote.html"),read("client-inbox.html")]);
- assert.match(home,/href="#moduleGroups">Browse Templates[\s\S]*?<small lang="pa">ਤਿਆਰ ਡਿਜ਼ਾਈਨ ਚੁਣੋ<\/small>/u);
+ assert.match(home,/href="#catalogV9">Browse Templates[\s\S]*?<small lang="pa">ਤਿਆਰ ਡਿਜ਼ਾਈਨ ਚੁਣੋ<\/small>/u);
  assert.match(home,/href="design-quote.html">Get a Custom Quote[\s\S]*?<small lang="pa">ਆਪਣੇ ਡਿਜ਼ਾਈਨ ਦੀ ਕੀਮਤ ਪੁੱਛੋ<\/small>/u);
  assert.match(home,/Support Chat<small lang="pa">ਮਦਦ ਲਈ ਚੈਟ<\/small>/u);
  assert.match(quote,/id="quoteContactHint" lang="pa"/);

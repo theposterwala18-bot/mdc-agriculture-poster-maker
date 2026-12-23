@@ -1,3 +1,7 @@
 node_modules/
 preview-build/
 .DS_Store
+
+# Deterministic verified gallery asset output
+dist/assets/catalog-v9/
+dist/assets/catalog-v9-art/

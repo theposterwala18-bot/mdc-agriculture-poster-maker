@@ -1,6 +1,6 @@
-import {galleryTemplates} from "./catalog-v9-data.js?v=1";
+import {galleryTemplates} from "./catalog-v9-data.js?v=2";
 import {GALLERY_ENDPOINT} from "./catalog-v9-endpoint.js?v=2";
-import {categories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,clone,isPublicTemplate,publicGalleryTemplates,publicCategoryCover} from "./catalog-v9-core.js?v=2";
+import {categories,browseCategories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,clone,isPublicTemplate,publicGalleryTemplates,publicCategoryCover} from "./catalog-v9-core.js?v=3";
 import {startGalleryMotion,stopGalleryMotion} from "./catalog-v9-motion.js?v=1";
 const $=id=>document.getElementById(id);
 const root=$("catalogV9");
@@ -9,7 +9,7 @@ if(root){
  let curation=normalizeCuration(null),ownerDraft=null,serverReady=false,saving=false;
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
  function img(t){const n=el("img");n.src=t.thumb;n.alt=t.name+" template";n.loading="lazy";n.decoding="async";n.width=240;n.height=t.cat==="video"?426:360;return n}
- function title(t){return categories.find(x=>x[0]===t.cat)?.[1]||t.cat}
+ function title(t){return browseCategories.find(x=>x[0]===t.cat)?.[1]||t.cat}
  function card(t){
   if(t.cat==="video"){
    const n=el("article","v9-card v9-video-feature-card");n.dataset.templateId=t.id;
@@ -32,7 +32,7 @@ if(root){
  }
  function renderCats(){
   const b=$("v9Categories"),oldScroll=b.scrollLeft;b.replaceChildren();
-  for(const [cat,label,pa] of [["all","All","ਸਾਰੇ"],...categories]){
+  for(const [cat,label,pa] of [["all","All","ਸਾਰੇ"],...browseCategories]){
    const short={path:"Akhand Path",sale:"Item Sale",agri:"Agri Sale",notice:"Public Notice",video:"Wedding Video"};const n=el("button","",short[cat]||label);n.type="button";n.dataset.cat=cat;n.setAttribute("aria-label",label);n.setAttribute("aria-pressed",String(state.cat===cat));n.append(el("small","",({bhog:"ਅੰਤਿਮ ਅਰਦਾਸ",path:"ਅਖੰਡ ਪਾਠ",sale:"ਆਈਟਮ ਸੇਲ",agri:"ਖੇਤੀ ਸੰਦ",notice:"ਸੂਚਨਾ"})[cat]||pa));n.onclick=()=>{choose(cat,false);b.querySelector('[data-cat="'+cat+'"]')?.focus({preventScroll:true})};b.append(n);
   }
   b.scrollLeft=oldScroll;
@@ -46,7 +46,7 @@ if(root){
  }
  function render(){
   stopGalleryMotion();renderCats();renderFaith();
-  root.querySelectorAll("[data-v9-sort]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v9Sort===state.sort)));
+  root.querySelectorAll("[data-v9-sort]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v9Sort===state.sort));b.disabled=b.dataset.v9Sort==="featured"&&state.cat!=="all"&&!categories.some(c=>c[0]===state.cat);});
   $("v9Clear").hidden=!state.query;$("v9Back").hidden=state.cat==="all"&&!state.query;
   const isHome=state.cat==="all"&&state.sort==="featured"&&!state.query;
   const grid=$("v9Grid");grid.replaceChildren();grid.classList.toggle("v9-categories",isHome);root.classList.toggle("v9-home-mode",isHome);
@@ -106,7 +106,7 @@ if(root){
  $("v9Clear").onclick=()=>{$("v9Search").value="";state.query="";render();$("v9Search").focus()};
  $("v9Back").onclick=()=>choose("all");
  $("v9OwnerModule").replaceChildren(...categories.map(([id,label])=>{const x=el("option","",label);x.value=id;return x}));
- $("v9OwnerOpen").onclick=()=>{if(!eligible()||!serverReady)return;ownerDraft=clone(curation);$("v9OwnerPanel").hidden=false;$("v9OwnerModule").value=state.cat==="all"?"wedding":state.cat;renderOwner()};
+ $("v9OwnerOpen").onclick=()=>{if(!eligible()||!serverReady)return;ownerDraft=clone(curation);$("v9OwnerPanel").hidden=false;$("v9OwnerModule").value=categories.some(c=>c[0]===state.cat)?state.cat:"wedding";renderOwner()};
  $("v9OwnerClose").onclick=()=>{ownerDraft=null;$("v9OwnerPanel").hidden=true};
  $("v9OwnerModule").onchange=()=>{$("v9OwnerSearch").value="";renderOwner()};
  $("v9OwnerSearch").oninput=renderOwner;$("v9OwnerSave").onclick=saveOwner;

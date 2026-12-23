@@ -25,3 +25,23 @@ const pending=records.map(r=>{
 });
 for(const {f,b} of pending)if(!fs.existsSync(f)){fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,b,{flag:'wx'});}
 console.log('Verified gallery thumbnails: '+pending.length);
+// Approved rich artwork: separate immutable pack, verify exact bytes before use.
+const richManifest=JSON.parse(fs.readFileSync(path.join(packs,'rich-v94-manifest.json'),'utf8'));
+const richBytes=Buffer.concat(richManifest.parts.map(p=>{
+ if(!/^rich-v94-\d{2}\.part$/.test(p.file))throw Error('Invalid rich pack name');
+ const b=fs.readFileSync(path.join(packs,p.file));if(hash(b)!==p.sha256)throw Error('Rich pack integrity check failed: '+p.file);return b;
+}));
+if(hash(richBytes)!==richManifest.sha256)throw Error('Rich archive integrity check failed');
+const richRecords=JSON.parse(gunzipSync(richBytes,{maxOutputLength:10000000}).toString('utf8'));
+if(!Array.isArray(richRecords)||richRecords.length!==richManifest.count||new Set(richRecords.map(r=>r.name)).size!==richRecords.length)throw Error('Invalid rich assets list');
+const richPending=richRecords.map(r=>{
+ if(!/^tpw-20261223-rich-[a-z0-9-]+\.(svg|webp)$/.test(r.name))throw Error('Invalid rich asset name');
+ const b=Buffer.from(r.data,'base64');
+ const valid=r.name.endsWith('.svg')?b.toString('utf8').includes('<svg'):b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP';
+ if(hash(b)!==r.sha256||!valid)throw Error('Invalid rich asset: '+r.name);
+ const f=path.join(dest,'rich-approved',r.name);
+ if(fs.existsSync(f)&&hash(fs.readFileSync(f))!==r.sha256)throw Error('Refusing to overwrite changed rich artwork '+r.name);
+ return {f,b};
+});
+for(const {f,b} of richPending)if(!fs.existsSync(f)){fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,b,{flag:'wx'});}
+console.log('Verified rich approved assets: '+richPending.length);

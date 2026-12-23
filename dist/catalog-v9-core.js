@@ -1,7 +1,12 @@
-import {galleryTemplates} from "./catalog-v9-data.js";
+import {galleryTemplates} from "./catalog-v9-data.js?v=2";
 import {initialGalleryCuration} from "./catalog-v9-default.js";
 export const categories=[
  ["wedding","Wedding","ਵਿਆਹ"],["birthday","Birthday","ਜਨਮ ਦਿਨ"],["bhog","Death / Bhog","ਭੋਗ / ਅੰਤਿਮ ਅਰਦਾਸ"],["path","Akhand Path / Sukhmani Sahib","ਖੁਸ਼ੀ / ਅਖੰਡ ਪਾਠ"],["sale","General Item Sale","ਜਨਰਲ ਆਈਟਮ ਸੇਲ"],["agri","Agri Implement Sale","ਖੇਤੀਬਾੜੀ ਸੰਦ"],["notice","Public Notice","ਜਨਤਕ ਸੂਚਨਾ"],["video","Wedding Video","ਵੀਡੀਓ ਸੱਦਾ"]
+];
+// Additional modules are visible for filters/search but never persisted as
+// new curation keys. Keep the existing eight-category Worker schema intact.
+export const browseCategories=[...categories,
+ ["missing","Missing Person","ਗੁੰਮਸ਼ੁਦਾ ਵਿਅਕਤੀ"],["animal-sale","Dog / Animal Sale","ਪਸ਼ੂ / ਜਾਨਵਰ ਸੇਲ"]
 ];
 export const byId=new Map(galleryTemplates.map(t=>[t.id,t]));
 // The old wedding families are near-identical plain frames. Keep their stable
@@ -29,7 +34,7 @@ export function normalizeCuration(value){
 }
 export function orderedTemplates(state,curation,all=galleryTemplates){
  const q=String(state.query||"").trim().toLowerCase();
- const rows=all.filter(t=>isPublicTemplate(t)&&(state.cat==="all"?state.sort==="latest"||t.cat!=="video":state.cat===t.cat)&&(!state.faith||state.faith==="all"||t.faith===state.faith)&&(!q||[t.name,t.terms,t.cat,t.faith,categories.find(c=>c[0]===t.cat)?.[1],categories.find(c=>c[0]===t.cat)?.[2]].join(" ").toLowerCase().includes(q)));
+ const rows=all.filter(t=>isPublicTemplate(t)&&(state.cat==="all"?state.sort==="latest"||t.cat!=="video":state.cat===t.cat)&&(!state.faith||state.faith==="all"||t.faith===state.faith)&&(!q||[t.name,t.terms,t.cat,t.faith,browseCategories.find(c=>c[0]===t.cat)?.[1],browseCategories.find(c=>c[0]===t.cat)?.[2]].join(" ").toLowerCase().includes(q)));
  const rank=t=>{const i=curation.featured[t.cat]?.indexOf(t.id)??-1;return i<0?10000:i};
  if(state.sort==="latest")return rows.filter(t=>!!t.batch).sort((a,b)=>String(b.batch).localeCompare(String(a.batch)));
  if(state.sort==="featured"&&!q)return rows.filter(t=>rank(t)<10000).sort((a,b)=>rank(a)-rank(b));
@@ -37,7 +42,7 @@ export function orderedTemplates(state,curation,all=galleryTemplates){
 }
 export function changeFeatured(c,cat,id,action){
  if(byId.get(id)?.cat!==cat)return false;
- const list=c.featured[cat],i=list.indexOf(id);
+ const list=c.featured[cat];if(!Array.isArray(list))return false;const i=list.indexOf(id);
  if(action==="toggle"){
   if(i>=0){if(list.length===1)return false;list.splice(i,1);if(c.cover[cat]===id)c.cover[cat]=list[0];return true}
   if(list.length>=20||!isPublicTemplate(byId.get(id)))return false;list.push(id);return true;

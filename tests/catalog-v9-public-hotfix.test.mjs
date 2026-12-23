@@ -6,12 +6,12 @@ import {normalizeCuration,orderedTemplates,homeFeatured,changeFeatured,byId,clon
 test("Retire only the 75 reviewed old wedding frames from public browsing, not their IDs or editor routes",()=>{
  const hidden=galleryTemplates.filter(t=>!isPublicTemplate(t));
  assert.equal(hidden.length,75);
- assert(hidden.every(t=>t.cat==="wedding"&&t.faith==="classic"&&byId.get(t.id)===t&&new URL(t.href,"https://theposterwala.in").searchParams.get("template")===t.id.slice(1)));
- assert.equal(galleryTemplates.length,302);
- assert.equal(publicGalleryTemplates.length,227);
+ assert(hidden.every(t=>t.cat==="wedding"&&t.faith==="classic"&&byId.get(t.id)?.href===t.href&&new URL(t.href,"https://theposterwala.in").searchParams.get("template")===t.id.slice(1)));
+ assert.equal(galleryTemplates.length,326);
+ assert.equal(publicGalleryTemplates.length,251);
  const c=normalizeCuration(null);
  const rows=orderedTemplates({cat:"wedding",sort:"all"},c);
- assert.equal(rows.length,64);
+ assert.equal(rows.length,65);
  for(const faith of ["sikh","hindu","muslim","christian"])assert(orderedTemplates({cat:"wedding",sort:"all",faith},c).length>=15);
  assert.equal(orderedTemplates({cat:"wedding",sort:"all",query:"Maroon Gold"},c).length,0);
  assert.equal(orderedTemplates({cat:"wedding",sort:"all",query:"Royal Lantern Wedding with Couple"},c).length,0);

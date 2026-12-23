@@ -1,3 +1,5 @@
+import {premiumDesigns} from "./premium-v9-data.js?v=1";
+import {renderPremiumV9,premiumAsset} from "./premium-v9-render.js?v=1";
 import { pathInvitations, pathArtStatus, drawPathInvitation } from "./path-invitations.js?v=1";
 import {missingExamples,drawMissingExample} from "./ref-missing.js?v=1";
 import {protestExamples,drawProtestExample} from "./ref-protest.js?v=1";
@@ -208,7 +210,7 @@ const templates = [
 
 const referenceGroups={path:{templates:pathInvitations,draw:(c,s,t,w,h)=>drawPathInvitation(c,s,t,w,h,backgroundController?.getCustomImage(),renderPoster)},missing:{templates:missingExamples,draw:drawMissingExample},protest:{templates:protestExamples,draw:drawProtestExample},announcement:{templates:announcementExamples,draw:drawAnnouncementExample}};
 const referenceTemplates=[...pathInvitations,...missingExamples,...protestExamples,...announcementExamples];
-templates.unshift(...referenceTemplates);
+templates.unshift(...premiumDesigns,...referenceTemplates);
 templates.push(...weddingTemplates);
 // These catalog artworks show a couple without adding an optional PNG layer.
 const weddingCoupleArtIds = new Set([502, 503, 505, 510, 514, 401, 402, 403, 404]);
@@ -236,6 +238,25 @@ const ceremonyHeadings={
 };
 let state = makeState();
 let toastTimer;
+function applyGallerySelection(){
+  const id=Number(new URLSearchParams(location.search).get("template"));
+  if(!Number.isInteger(id)||id<=0)return;
+  if(moduleId==="wedding"){
+    const t=weddingTemplates.find(x=>x.id===id);
+    if(!t)return;
+    state.templateId=id;state.weddingTradition=t.tradition||"sikh";
+    Object.assign(state,richWeddingCopy(weddingLang,t,state.weddingTradition));
+  }else {
+    const t=templates.find(x=>x.id===id&&(!x.modules||x.modules.includes(moduleId)));
+    if(!t||weddingTemplates.includes(t))return;
+    const group=referenceGroups[moduleId];
+    if(t.premiumV9||group&&group.templates.some(x=>x.id===id))Object.assign(state,t.defaults||{});
+    state.templateId=id;
+    if(moduleId==="general-invite"&&id<=5&&new URLSearchParams(location.search).get("occasion")==="birthday"){
+      Object.assign(state,{heading:"HAPPY BIRTHDAY",title:"Happy Birthday Harleen",subtitle:"Join us to celebrate the birthday",highlight:"Birthday Celebration",body:"Cake Cutting • Celebration",date:"Choose date",time:"Choose time",venue:"Celebration Hall",footer:"With love",contact:""});
+    }
+  }
+}
 
 // Match the first Wedding Studio choice for the default Sikh tradition.
 function preferredWeddingTemplateId(){
@@ -433,9 +454,11 @@ function drawRoyalJagran() {
 }
 function renderPoster() {
   ctx.clearRect(0, 0, W, H);
+  const premium=premiumDesigns.find(t=>t.id===Number(state.templateId)&&t.modules.includes(moduleId));
   const group=referenceGroups[moduleId];
   const reference=group?.templates.find(t=>t.id===Number(state.templateId));
-  if(reference)group.draw(ctx,state,reference,W,H);
+  if(premium)renderPremiumV9(canvas,premium,state,renderPoster);
+  else if(reference)group.draw(ctx,state,reference,W,H);
   else if (moduleId === "wedding" && weddingTemplates.some(t=>t.id===Number(state.templateId))) drawWeddingTemplate(ctx,state,weddingTemplates.find(t=>t.id===Number(state.templateId)),backgroundController?.getCustomImage(),renderPoster,(c,w,h)=>weddingPngEditor?.draw(c,w,h));
   else if (state.templateId === 7 && moduleId === "general-invite") drawRoyalJagran();
   else if (state.templateId === 6 && moduleId === "general-invite") drawBoutiqueOpening();
@@ -444,14 +467,14 @@ function renderPoster() {
   else if (state.templateId === 3) drawBoldSpotlight();
   else if (state.templateId === 4) drawElegantPortrait();
   else drawPremiumEditorial();
-  if (!((moduleId === "wedding" || reference?.pathArt) && backgroundController?.getCustomImage())) backgroundController?.apply(ctx, W, H);
+  if (!premium && !((moduleId === "wedding" || reference?.pathArt) && backgroundController?.getCustomImage())) backgroundController?.apply(ctx, W, H);
   if (document.getElementById("universalModal").classList.contains("open")) exportController?.copyToModal();
   exportController?.refreshPreview();
 }
 
 // Template visibility is controlled by published templates; never by a customer browser flag.
 function visibleTemplates() { const matching=templates.filter((template) => (!template.modules || template.modules.includes(moduleId)) && (moduleId!=="wedding" || ((!template.tradition || template.tradition===state.weddingTradition) && (weddingFilter==="all" || template.category===weddingFilter)))); if(moduleId!=="wedding")return matching; return sortWeddingTemplates(matching); }
-function lookMarkup(template) { const p = template.palette || config.palette; if(template.pathThumb){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.pathThumb}" loading="lazy" decoding="async" alt="" /></span>`;} if(template.reference){return `<span class="wedding-template-art wedding-template-rich"><img src="./assets/reference-posters/${template.id}.webp" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.richThumbnail){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.richThumbnail}" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
+function lookMarkup(template) { if(template.premiumV9)return `<span class="wedding-template-art wedding-template-rich"><img src="./assets/catalog-v9/${template.galleryId}.webp" loading="lazy" decoding="async" alt=""></span>`;const p = template.palette || config.palette; if(template.pathThumb){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.pathThumb}" loading="lazy" decoding="async" alt="" /></span>`;} if(template.reference){return `<span class="wedding-template-art wedding-template-rich"><img src="./assets/reference-posters/${template.id}.webp" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.richThumbnail){return `<span class="wedding-template-art wedding-template-rich"><img src="${template.richThumbnail}" loading="lazy" decoding="async" alt="" /></span>`;} if(moduleId==="wedding"&&template.family){const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(referenceWeddingSvg(template));return `<span class="wedding-template-art"><img src="${url}" loading="lazy" decoding="async" alt="" /></span>`}return `<span class="universal-template-look look-${template.look}" style="--look-bg:${p.soft};--look-border:${p.gold};--look-accent:${p.accent};--look-text:${p.dark}"><i></i></span>`; }
 function renderTemplateMenu() {
   const menu = document.getElementById("universalTemplateMenu");
   const list=visibleTemplates();
@@ -489,6 +512,9 @@ function copyBetweenWeddingDesigns(previous,next,fromLanguage=weddingLang,toLang
 }
 function selectTemplate(id) {
   const oldId=state.templateId;state.templateId=id;
+  const pNext=premiumDesigns.find(t=>t.id===id&&t.modules.includes(moduleId));
+  const pOld=premiumDesigns.find(t=>t.id===oldId&&t.modules.includes(moduleId));
+  if(pNext||pOld){for(const field of config.fields){const before=pOld?.defaults[field.key]??field.value;if(state[field.key]===before)state[field.key]=pNext?.defaults[field.key]??field.value;}}
   if(moduleId==="wedding"){
     const next=weddingTemplates.find(t=>t.id===id),previous=weddingTemplates.find(t=>t.id===oldId);
     if(next)copyBetweenWeddingDesigns(previous,next);
@@ -502,7 +528,7 @@ function selectTemplate(id) {
       renderFields();
     }
   }
-  updateTemplateButton();renderTemplateMenu();
+  renderFields();updateTemplateButton();renderTemplateMenu();syncPremiumControls();
   document.getElementById("universalTemplateSelect").classList.remove("open");
   document.getElementById("universalTemplateButton").setAttribute("aria-expanded","false");
   renderPoster();
@@ -556,8 +582,19 @@ function initializeWeddingControls(){
 }
 
 function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]); }
+function activePremium(){return premiumDesigns.find(t=>t.id===Number(state.templateId)&&t.modules.includes(moduleId));}
+function syncPremiumControls(){const active=Boolean(activePremium());for(const id of ["secondaryPhotoCard","universalLogoCard","removeSecondaryPhoto","removeUniversalLogo"]){const el=document.getElementById(id);if(el)el.hidden=active;}document.querySelectorAll("[data-premium-v9-hide],.module-media-tools").forEach(el=>el.hidden=active);
+  document.getElementById("primaryPhotoCard").closest("details").hidden=active&&activePremium().cat==="notice";
+  const note=document.getElementById("premiumSampleNote");if(note)note.hidden=!(active&&activePremium().layout==="v8-editorial"&&activePremium().cat==="birthday");}
+function editableFields(){
+  const t=activePremium();if(!t)return config.fields;
+  const birthday=t.cat==="birthday",labels={heading:birthday?"Birthday Heading":"Notice Heading",title:birthday?"Birthday Person’s Name":"Main Title",subtitle:birthday?"Birthday Wishes / Message":"Notice Message",date:"Date",time:"Time (optional)",venue:"Venue / Location"};
+  return config.fields.filter(f=>Object.hasOwn(labels,f.key)).map(f=>({...f,label:labels[f.key],aliases:[...f.aliases,labels[f.key],...(f.key==="title"?["name","ਨਾਮ"]:f.key==="subtitle"?["message","ਸੁਨੇਹਾ"]:[])]}));
+}
 function renderFields() {
-  document.getElementById("dynamicFields").innerHTML = config.fields.map((item) => `<label class="field ${item.wide ? "field-wide" : ""}"><span>${escapeHtml(item.label)}</span>${item.type === "textarea" ? `<textarea data-universal-key="${item.key}" rows="${item.key === "body" ? 5 : 3}">${escapeHtml(state[item.key])}</textarea>` : `<input data-universal-key="${item.key}" type="text" value="${escapeHtml(state[item.key])}" />`}</label>`).join("");
+  const editable=editableFields();
+  document.getElementById("universalSmartText").placeholder=smartPlaceholder();
+  document.getElementById("dynamicFields").innerHTML = editable.map((item) => `<label class="field ${item.wide ? "field-wide" : ""}"><span>${escapeHtml(item.label)}</span>${item.type === "textarea" ? `<textarea data-universal-key="${item.key}" rows="${item.key === "body" ? 5 : 3}">${escapeHtml(state[item.key])}</textarea>` : `<input data-universal-key="${item.key}" type="text" value="${escapeHtml(state[item.key])}" />`}</label>`).join("");
   document.querySelectorAll("[data-universal-key]").forEach((input) => input.addEventListener("input", () => { state[input.dataset.universalKey] = input.value; renderPoster(); }));
 }
 function updatePhotoCards() {
@@ -572,15 +609,16 @@ function smartFill() {
   const parsed = {};
   text.split(/\n+/).forEach((line) => {
     const match = line.match(/^\s*([^:：=–—]{2,42})\s*[:：=–—]\s*(.+)$/); if (!match) return;
-    const label = normalize(match[1]); const target = config.fields.find((item) => [item.label, item.key, ...item.aliases].map(normalize).includes(label)); if (target) parsed[target.key] = match[2].trim();
+    const label = normalize(match[1]); const target = editableFields().find((item) => [item.label, item.key, ...item.aliases].map(normalize).includes(label)); if (target) parsed[target.key] = match[2].trim();
   });
   if (!parsed.contact) { const phone = text.match(/(?:\+91[\s-]?)?[6-9]\d[\s-]?\d{4}[\s-]?\d{4}/); if (phone) parsed.contact = phone[0]; }
   Object.entries(parsed).forEach(([key, value]) => { state[key] = value; }); renderFields(); renderPoster(); showToast(Object.keys(parsed).length ? `${Object.keys(parsed).length} fields ਆਪਣੇ ਆਪ ਭਰ ਗਈਆਂ—check ਕਰ ਲਵੋ।` : "Labels ਨਾਲ details ਲਿਖੋ, ਜਿਵੇਂ ਨਾਮ: …, ਮਿਤੀ: …");
 }
-function smartPlaceholder() { return config.fields.map((item) => `${item.label}: ${item.value}`).join("\n"); }
+function smartPlaceholder() { return editableFields().map((item) => `${item.label}: ${activePremium()?state[item.key]:item.value}`).join("\n"); }
 function showToast(message) { const toast = document.getElementById("universalToast"); toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2500); }
 function safeFilename() { return `${String(state.title || config.name).replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-").slice(0, 48) || "Poster"}.png`; }
 function downloadPoster() {
+  const premium=activePremium();if(premium&&premiumAsset(premium,renderPoster).status!=="ready"){showToast("Design artwork is loading or unavailable. Please refresh and retry.");return;}
   const pathDesign=moduleId==="path"&&pathInvitations.find(t=>t.id===Number(state.templateId));
   if(pathDesign&&!backgroundController?.getCustomImage()){
     const art=pathArtStatus(pathDesign,renderPoster);
@@ -593,7 +631,7 @@ function downloadPoster() {
   }
   renderPoster();exportController.downloadPNG();
 }
-function resetPoster() { state = makeState(); weddingPngEditor?.reset(); backgroundController?.reset(); localStorage.removeItem(`mdc-draft-${moduleId}`); renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); renderPoster(); showToast("ਨਵਾਂ poster ready ਹੈ।"); }
+function resetPoster() { state = makeState(); weddingPngEditor?.reset(); backgroundController?.reset(); localStorage.removeItem(`mdc-draft-${moduleId}`); renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); syncPremiumControls();renderPoster(); showToast("ਨਵਾਂ poster ready ਹੈ।"); }
 function syncRanges() { [["primaryScale", Math.round(state.primaryScale * 100), "primaryScaleValue", "%"], ["primaryX", state.primaryX, "primaryXValue", ""], ["primaryY", state.primaryY, "primaryYValue", ""], ["universalLogoScale", Math.round(state.logoScale * 100), "universalLogoScaleValue", "%"]].forEach(([id, value, output, suffix]) => { document.getElementById(id).value = value; document.getElementById(output).textContent = `${value}${suffix}`; }); }
 
 function initialize() {
@@ -615,7 +653,7 @@ function initialize() {
   document.getElementById("primaryPhotoLabel").textContent = config.photoLabels[0]; document.getElementById("secondaryPhotoLabel").textContent = config.photoLabels[1]; document.getElementById("universalSmartText").placeholder = smartPlaceholder();
   if(referenceGroups[moduleId])document.fonts?.load('700 40px "TPW Invitation Punjabi"').then(renderPoster,()=>{});
   if(moduleId==="wedding"){ initializeWeddingControls(); weddingPngEditor=installWeddingPngLayers(document.getElementById("universalTemplateSelect"),renderPoster); preloadWeddingArtwork(renderPoster);document.fonts?.load('700 40px "TPW Invitation Punjabi"').then(renderPoster,()=>{}); }
-  renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); renderPoster(); window.mdcTrack?.("module_view", { selected_module: moduleId });
+  renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); syncPremiumControls();renderPoster(); window.mdcTrack?.("module_view", { selected_module: moduleId });
 }
 
 document.getElementById("universalTemplateButton").addEventListener("click", () => { const select = document.getElementById("universalTemplateSelect"); const open = select.classList.toggle("open"); document.getElementById("universalTemplateButton").setAttribute("aria-expanded", String(open)); });
@@ -641,5 +679,6 @@ exportController = createPosterExportController({
   storageKey: `mdc-${moduleId}-poster-size`,
   defaultFormat: "social"
 });
+applyGallerySelection();
 initialize();
 if (document.fonts?.ready) document.fonts.ready.then(renderPoster);

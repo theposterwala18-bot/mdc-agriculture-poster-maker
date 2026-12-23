@@ -26,6 +26,8 @@ const templates = [
   { id: 12, name: "Festive Royal Sale", note: "magenta, marigold ਅਤੇ gold festive theme", layout: "festive", bg: "festive", base: "#810a55", dark: "#43002d", accent: "#f1bd45", price: "#f6cb62", look: "centered" }
 ];
 
+const v9SaleTemplates=[{"id":13,"galleryId":"v8-red-flash","name":"Flash Sale","note":"Original V9 bold seasonal offer","layout":"v9-hero","bg":"bold","base":"#b50a2b","dark":"#4e0b1a","accent":"#fddd4d","price":"#ffdf55","look":"centered","sample":"fashion-product","headline":"FLASH SALE","discount":"UP TO 50% OFF","productName":"Fashion Collection"},{"id":14,"galleryId":"v8-fashion-editorial","name":"Boutique Collection","note":"V9 warm editorial fashion","layout":"v9-split","bg":"clean","base":"#efe9e0","dark":"#302b25","accent":"#aa7759","price":"#f1d4bc","look":"split","sample":"fashion-product","headline":"NEW COLLECTION","discount":"SPECIAL OFFER","productName":"Seasonal Edit"},{"id":15,"galleryId":"v8-blue-tech","name":"Tech Festival","note":"V9 cobalt technology campaign","layout":"v9-split","bg":"neon","base":"#101c40","dark":"#0c1935","accent":"#71e0f7","price":"#a5edfa","look":"split","sample":"tech-product","headline":"TECH DEALS","discount":"BIG SAVINGS","productName":"Smartphones & accessories"},{"id":16,"galleryId":"v8-food-combo","name":"Food Combo Offer","note":"V9 bold food promotion","layout":"v9-hero","bg":"bold","base":"#872310","dark":"#4c1607","accent":"#ffca44","price":"#ffca44","look":"centered","sample":"food-product","headline":"MEGA COMBO","discount":"TODAY ONLY","productName":"Burger & Fries"},{"id":17,"galleryId":"v8-black-gold","name":"Luxury Product Launch","note":"V9 black gold collection","layout":"v9-split","bg":"luxury","base":"#141416","dark":"#141416","accent":"#dbb872","price":"#dbb872","look":"centered","sample":"fashion-product","headline":"EXCLUSIVE OFFER","discount":"NEW SEASON","productName":"Premium Collection"},{"id":18,"galleryId":"v8-minimal-catalog","name":"Modern Product Sale","note":"V9 clean catalogue campaign","layout":"v9-hero","bg":"clean","base":"#e7e9e8","dark":"#172d39","accent":"#436d82","price":"#c5d3d8","look":"split","sample":"tech-product","headline":"SMART CHOICE","discount":"BEST PRICE","productName":"Quality Accessories"}];
+templates.push(...v9SaleTemplates);
 const defaultState = {
   templateId: 1,
   bgStyle: "natural",
@@ -224,9 +226,18 @@ function drawImagePlaceholder(x, y, width, height, label, dark = "#31503f") {
   ctx.restore();
 }
 
+const v9SampleCache=new Map();
+function saleProductPreview(){
+  if(state.productImage?.naturalWidth)return state.productImage;
+  const sample=getTemplate().sample;if(!sample)return null;
+  let image=v9SampleCache.get(sample);
+  if(!image){image=new Image();v9SampleCache.set(sample,image);image.onload=renderPoster;image.src="./assets/catalog-v9-art/v8-"+sample+".webp";}
+  return image.naturalWidth?image:null;
+}
 function drawProduct(x, y, width, height, options = {}) {
   const { glow = "#ffffff", placeholderDark = "#31503f", shadow = true } = options;
-  if (!state.productImage?.naturalWidth) {
+  const preview=saleProductPreview();
+  if (!preview?.naturalWidth) {
     drawImagePlaceholder(x + 20, y + 20, width - 40, height - 40, "PRODUCT PHOTO", placeholderDark);
     return;
   }
@@ -236,7 +247,7 @@ function drawProduct(x, y, width, height, options = {}) {
     ctx.shadowBlur = 34;
     ctx.shadowOffsetY = 18;
   }
-  drawContain(ctx, state.productImage, x, y, width, height, state.productScale, state.productX, state.productY);
+  drawContain(ctx, preview, x, y, width, height, state.productScale, state.productX, state.productY);
   ctx.restore();
 }
 
@@ -890,8 +901,34 @@ function drawFestiveLayout(template) {
   drawContactFooter(template);
 }
 
+// Native new layouts retain all shop/product, price, CTA, photo and footer inputs.
+function drawV9Sale(template){
+  const light=template.bg==="clean",ink=light?template.dark:"#fff7ec",split=template.layout==="v9-split";
+  drawShopHeader(template,{background:light?"#fff":template.dark,color:light?template.dark:"#fff",border:template.accent});
+  drawHeadline(540,190,950,template,{align:"center",size:70,minSize:28,lineHeight:76,maxLines:2,color:ink});
+  drawCategoryPill(65,305,330,template,{background:template.dark});
+  const hero=split?{x:40,y:375,w:525,h:610}:{x:70,y:365,w:940,h:425};
+  if(state.modelImage&&split){drawModel(48,390,320,575,"soft");drawProduct(220,395,340,555,{glow:template.accent});}
+  else if(state.modelImage){drawModel(760,380,260,360,"soft");drawProduct(50,365,700,440,{glow:template.accent});}
+  else drawProduct(hero.x,hero.y,hero.w,hero.h,{glow:template.accent,placeholderDark:template.dark});
+  if(split){
+    drawProductName(595,395,430,template,{color:ink,size:48,lineHeight:56,maxLines:3});
+    drawFeatureList(595,580,415,template,{color:ink,max:3,lineHeight:48,size:23});
+    drawPriceCard(590,755,420,205,template,{background:light?"#fff":template.dark,color:light?template.dark:template.accent,priceSize:64,border:template.accent});
+    drawDiscountBadge(190,980,126,template,{background:template.price});
+    drawCta(585,1060,425,85,template,{background:template.dark});
+  }else{
+    drawProductName(540,810,960,template,{align:"center",color:ink,size:44,lineHeight:48,maxLines:2});
+    drawFeatureList(70,920,470,template,{color:ink,max:3,lineHeight:48,size:22});
+    drawPriceCard(570,915,440,190,template,{background:light?"#fff":template.dark,color:light?template.dark:template.accent,priceSize:66,border:template.accent});
+    drawDiscountBadge(950,330,110,template,{background:template.price});
+    drawCta(332,1125,430,75,template,{background:template.dark});
+  }
+  drawContactFooter(template,!light);
+}
 function renderPoster() {
   const template = getTemplate();
+  const note=document.getElementById("gsV9SampleNote");if(note)note.hidden=!(template.sample&&!state.productImage);
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   drawGeneratedBackground(template);
@@ -907,7 +944,8 @@ function renderPoster() {
     pink: drawPinkLayout,
     grid: drawGridLayout,
     neon: drawNeonLayout,
-    festive: drawFestiveLayout
+    festive: drawFestiveLayout,
+    "v9-split":drawV9Sale,"v9-hero":drawV9Sale
   };
   (renderers[template.layout] || drawNaturalLayout)(template);
   ctx.restore();
@@ -938,6 +976,7 @@ function showToast(message) {
 }
 
 function templateLookMarkup(template) {
+  if(template.galleryId)return `<span class="gs-template-look" aria-hidden="true"><img src="./assets/catalog-v9/${template.galleryId}.webp" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover"></span>`;
   return `<span class="gs-template-look look-${template.look}" style="--look-bg:${template.base};--look-accent:${template.accent};--look-price:${template.price}" aria-hidden="true"><i></i><b></b></span>`;
 }
 
@@ -1495,6 +1534,11 @@ function bindEvents() {
       closeModal();
     }
   });
+}
+
+const linkedTemplate=templates.find(t=>t.id===Number(new URLSearchParams(location.search).get("template")));
+if(linkedTemplate){state.templateId=linkedTemplate.id;state.bgStyle=linkedTemplate.bg;
+  if(linkedTemplate.galleryId){Object.assign(state,{shopName:"YOUR STORE",tagline:"Special collection",productName:linkedTemplate.productName,headline:linkedTemplate.headline,category:"SPECIAL OFFER",discount:linkedTemplate.discount,offerText:"Limited time offer",regularPrice:"₹1,999",salePrice:"₹999",features:"Quality products\nLimited stock",address:"Your store address",phone:"",email:"",instagram:"",productColor:linkedTemplate.accent});}
 }
 
 updateFormFields();

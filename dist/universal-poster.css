@@ -76,3 +76,6 @@
   .template-owner-tools { grid-template-columns: 1fr; }
   .template-owner-tools > span { grid-column: auto; }
 }
+
+/* V9 special templates: HTML hidden controls are intentionally unavailable only on these layouts. */
+#secondaryPhotoCard[hidden],#universalLogoCard[hidden],#removeSecondaryPhoto[hidden],#removeUniversalLogo[hidden],[data-premium-v9-hide][hidden],.module-media-tools[hidden],details[hidden]{display:none!important}

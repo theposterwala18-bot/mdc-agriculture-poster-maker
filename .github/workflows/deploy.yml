@@ -21,6 +21,9 @@ jobs:
       - name: Download project
         uses: actions/checkout@v4
 
+      - name: Verify and unpack V9 gallery thumbnails
+        run: node scripts/unpack-gallery-v9.mjs
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

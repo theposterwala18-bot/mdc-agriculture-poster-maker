@@ -1554,6 +1554,9 @@ backgroundController = createModuleBackgroundController({
   getPalette: () => getTemplate(),
   onChange: renderPoster
 });
+const linkedTemplate=templates.find(t=>t.id===Number(new URLSearchParams(location.search).get("template")));
+if(linkedTemplate)state.templateId=linkedTemplate.id;
+
 updateFormFields();
 bindEvents();
 exportController = createPosterExportController({

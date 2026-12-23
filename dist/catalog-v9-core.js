@@ -1,0 +1,38 @@
+import {galleryTemplates} from "./catalog-v9-data.js";
+import {initialGalleryCuration} from "./catalog-v9-default.js";
+export const categories=[
+ ["wedding","Wedding","ਵਿਆਹ"],["birthday","Birthday","ਜਨਮ ਦਿਨ"],["bhog","Death / Bhog","ਭੋਗ / ਅੰਤਿਮ ਅਰਦਾਸ"],["path","Akhand Path / Sukhmani Sahib","ਖੁਸ਼ੀ / ਅਖੰਡ ਪਾਠ"],["sale","General Item Sale","ਜਨਰਲ ਆਈਟਮ ਸੇਲ"],["agri","Agri Implement Sale","ਖੇਤੀਬਾੜੀ ਸੰਦ"],["notice","Public Notice","ਜਨਤਕ ਸੂਚਨਾ"],["video","Wedding Video","ਵੀਡੀਓ ਸੱਦਾ"]
+];
+export const byId=new Map(galleryTemplates.map(t=>[t.id,t]));
+export const clone=v=>JSON.parse(JSON.stringify(v));
+export function normalizeCuration(value){
+ const out=clone(initialGalleryCuration);out.revision=Number.isInteger(value?.revision)&&value.revision>=0?value.revision:0;
+ for(const [cat] of categories){
+  const rows=Array.isArray(value?.featured?.[cat])?[...new Set(value.featured[cat])].filter(id=>byId.get(id)?.cat===cat).slice(0,20):[];
+  if(rows.length){out.featured[cat]=rows;out.cover[cat]=rows.includes(value.cover?.[cat])?value.cover[cat]:rows[0]}
+ }
+ return out;
+}
+export function orderedTemplates(state,curation,all=galleryTemplates){
+ const q=String(state.query||"").trim().toLowerCase();
+ const rows=all.filter(t=>(state.cat==="all"?state.sort==="latest"||t.cat!=="video":state.cat===t.cat)&&(!state.faith||state.faith==="all"||t.faith===state.faith)&&(!q||[t.name,t.terms,t.cat,t.faith,categories.find(c=>c[0]===t.cat)?.[1],categories.find(c=>c[0]===t.cat)?.[2]].join(" ").toLowerCase().includes(q)));
+ const rank=t=>{const i=curation.featured[t.cat]?.indexOf(t.id)??-1;return i<0?10000:i};
+ if(state.sort==="latest")return rows.filter(t=>!!t.batch).sort((a,b)=>String(b.batch).localeCompare(String(a.batch)));
+ if(state.sort==="featured"&&!q)return rows.filter(t=>rank(t)<10000).sort((a,b)=>rank(a)-rank(b));
+ return rows.sort((a,b)=>rank(a)-rank(b));
+}
+export function changeFeatured(c,cat,id,action){
+ if(byId.get(id)?.cat!==cat)return false;
+ const list=c.featured[cat],i=list.indexOf(id);
+ if(action==="toggle"){
+  if(i>=0){if(list.length===1)return false;list.splice(i,1);if(c.cover[cat]===id)c.cover[cat]=list[0];return true}
+  if(list.length>=20)return false;list.push(id);return true;
+ }
+ if(action==="cover"){if(i<0)return false;c.cover[cat]=id;return true}
+ const delta=action==="up"?-1:action==="down"?1:0,to=i+delta;
+ if(!delta||i<0||to<0||to>=list.length)return false;[list[i],list[to]]=[list[to],list[i]];return true
+}
+export function homeFeatured(c){
+ const budget={wedding:4,birthday:3,bhog:3,path:2,sale:3,agri:2,notice:1};
+ return Object.entries(budget).flatMap(([cat,n])=>c.featured[cat].slice(0,n).map(id=>byId.get(id))).filter(Boolean);
+}

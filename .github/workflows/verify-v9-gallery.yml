@@ -1,0 +1,24 @@
+name: Verify V9 Gallery
+on:
+  pull_request:
+    paths:
+      - 'dist/**'
+      - 'backend/featured-gallery*'
+      - 'backend/gallery-v9-ids.mjs'
+      - 'tests/**'
+      - 'gallery-packs/**'
+      - 'scripts/unpack-gallery-v9.mjs'
+      - '.github/workflows/verify-v9-gallery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/unpack-gallery-v9.mjs
+      - run: node --test tests/*.test.mjs

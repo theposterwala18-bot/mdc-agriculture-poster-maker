@@ -1,0 +1,92 @@
+@font-face{font-family:Invite Punjabi;src:url(video-fonts/NotoSerifGurmukhi-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Invite Punjabi;src:url(video-fonts/NotoSerifGurmukhi-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+.professional-home{--v9-rose:#8b1249;--v9-ink:#482337;--v9-line:#e7c2d1;--v9-paper:#fff7fa}
+.professional-home:not(.gallery-agri-open){background:var(--v9-paper)}
+.professional-home:not(.gallery-agri-open) .topbar{background:#64143b}
+.professional-home:not(.gallery-agri-open) .customer-start{background:transparent;padding-top:8px;padding-bottom:0}
+.professional-home:not(.gallery-agri-open) .customer-start-inner{max-width:1200px;margin:auto;text-align:center;background:linear-gradient(135deg,#fff9fc,#f4dfea);color:var(--v9-ink);padding:clamp(17px,3vw,30px)}
+.professional-home:not(.gallery-agri-open) #homeHeadline{max-width:none;color:#6e1941;margin:auto;font-size:clamp(1.5rem,4vw,2.7rem)}
+.professional-home:not(.gallery-agri-open) .customer-start-inner p{color:#79445d}
+.professional-home:not(.gallery-agri-open) .customer-start-actions{max-width:690px;margin-inline:auto}
+.professional-home:not(.gallery-agri-open) .customer-start-self,.professional-home:not(.gallery-agri-open) .home-links .home-primary-link{background:#8b1249;color:#fff}
+.professional-home:not(.gallery-agri-open) .customer-start-pro{background:#fff;color:#6c2143;border:1px solid var(--v9-line)}
+.professional-home:not(.gallery-agri-open) #moduleHub{max-width:1200px;margin-inline:auto}
+.professional-home:not(.gallery-agri-open) .home-label,.professional-home:not(.gallery-agri-open) .home-section-title p:not(.home-label),.professional-home:not(.gallery-agri-open) .home-links a{color:#6b3c53}
+.professional-home:not(.gallery-agri-open) .home-block{border-color:var(--v9-line)}
+.gallery-agri-open .customer-start,.gallery-agri-open .tpw-wedding-feature{display:none}
+.v9-catalog{margin:14px 0 20px;padding:clamp(10px,2vw,18px);border:1px solid var(--v9-line);border-radius:16px;background:#fff8fb;color:var(--v9-ink)}
+.v9-catalog [hidden]{display:none!important}.v9-catalog h3{margin:0;font-size:1.15rem}.v9-catalog small{font-size:.76rem;color:#795169}
+.v9-finder label{display:block;font-weight:800;margin:0 0 4px}.v9-finder label small{font-weight:500}
+.v9-search-row{display:flex;gap:6px}.v9-search-row input,.v9-owner-panel input,.v9-owner-panel select{min-height:46px;padding:9px 13px;width:100%;border:1px solid var(--v9-line);border-radius:12px;background:#fff;color:var(--v9-ink);font-size:16px}
+.v9-catalog button,.v9-chips a{font:inherit;min-height:44px;border:1px solid var(--v9-line);background:#fff;color:#6e1941;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer;text-decoration:none}
+.v9-chips,.v9-sort{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0}.v9-chips button,.v9-chips a{font-size:.86rem;text-align:center;white-space:normal}.v9-chips small{font-family:"Invite Punjabi",sans-serif;display:block;font-size:.67rem;font-weight:500;line-height:1.25}.v9-catalog button[aria-pressed=true],.v9-main-button{background:#8b1249!important;border-color:#8b1249!important;color:white!important}.v9-catalog button[aria-pressed=true] small{color:#fbe8ef}
+.v9-catalog button:focus-visible,.v9-card:focus-visible{outline:3px solid #a02660;outline-offset:2px}
+.v9-catalog button:disabled{opacity:.45;cursor:not-allowed}.v9-sort button{min-width:110px}.v9-gallery-heading{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:13px 0;flex-wrap:wrap}.v9-gallery-heading p{margin:0;color:#795169;font-size:.84rem}
+.v9-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.v9-categories{grid-template-columns:repeat(7,minmax(0,1fr))}.v9-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:7px;border:1px solid var(--v9-line);border-radius:13px;background:#fff;color:var(--v9-ink);min-width:0;text-decoration:none;overflow:hidden}
+.v9-card>img,.v9-card .v9-poster-thumb{width:100%;aspect-ratio:2/3;object-fit:contain;border-radius:8px;background:#f8ecf0;display:block}.v9-card .v9-poster-thumb{position:relative;overflow:hidden;display:grid;place-items:center}.v9-card .v9-poster-thumb img,.v9-card .v9-poster-thumb canvas{width:100%;height:100%;object-fit:contain;display:block}.v9-card .v9-poster-thumb canvas{position:absolute;inset:0}.v9-card .v9-poster-thumb canvas[hidden]{display:none}
+.v9-card strong{font-size:.9rem;line-height:1.25;overflow-wrap:anywhere;padding:3px}.v9-card small{line-height:1.2;padding:0 3px 4px}.v9-card a{color:#80214d;font-weight:700;text-decoration:none}.v9-card:hover{border-color:#a94976;box-shadow:0 5px 16px #48112b1c}.v9-tag{position:absolute;top:12px;left:12px;padding:4px 7px;font-size:11px;background:#8b1249;color:#fff;border-radius:6px;z-index:1;max-width:calc(100% - 24px);overflow:hidden}
+.v9-video-feature-card .v9-poster-thumb{aspect-ratio:9/16}.v9-video-feature-card button{font-size:.75rem;padding:7px;min-height:44px}.v9-video-feature-card a{font-size:.82rem;min-height:40px;display:grid;place-items:center}.v9-catalog-ready .home-featured{display:none}
+.v9-owner-panel{margin:16px 0;background:#fff;border:1px solid var(--v9-line);border-radius:14px;padding:14px}.v9-owner-panel label{font-size:.88rem;font-weight:700;display:block;margin:8px 0}.v9-owner-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:470px;overflow:auto;overscroll-behavior:contain}.v9-owner-row{display:grid;grid-template-columns:66px minmax(0,1fr);gap:9px;padding:8px;border:1px solid var(--v9-line);border-radius:10px}.v9-owner-row img{width:66px;aspect-ratio:2/3;object-fit:contain}.v9-owner-row strong,.v9-owner-row small{display:block;overflow-wrap:anywhere}.v9-owner-row button{font-size:11px;padding:6px;min-height:44px;margin:2px}.v9-owner-panel .v9-main-button{margin-top:12px}
+.v9-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.v9-tool-grid>div{border:1px solid var(--v9-line);border-radius:12px;padding:12px;background:#fff}.v9-tool-grid h3{margin:0 0 5px;color:#64143b}.v9-tool-grid a{display:flex;min-height:44px;align-items:center;color:#692344;text-decoration:none;border-bottom:1px solid #f3e1e9}
+.tpw-wedding-feature .tpw-wedding-feature-covers.v9-video-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}.tpw-wedding-feature-covers.v9-video-cards img{height:auto;width:100%;transform:none}
+@media(max-width:1050px){.v9-categories{grid-template-columns:repeat(4,minmax(0,1fr))}.v9-grid:not(.v9-categories){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.v9-catalog{padding:8px}.v9-grid,.v9-categories,.v9-grid:not(.v9-categories){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v9-chips,.v9-sort{gap:5px}.v9-chips button{padding:7px 8px;font-size:.78rem}.v9-sort button{flex:1;min-width:88px;font-size:.78rem;padding:7px 4px}.v9-owner-list,.v9-tool-grid{grid-template-columns:1fr}.v9-card strong{font-size:.82rem}.v9-card small{font-size:.69rem}.tpw-wedding-feature .tpw-wedding-feature-covers.v9-video-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.tpw-wedding-feature-covers.v9-video-cards article:nth-child(3){display:none}.v9-gallery-heading{gap:6px}}
+/* Prioritize actual poster thumbnails immediately, particularly on phones. */
+.professional-home:not(.gallery-agri-open) .customer-start-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.professional-home:not(.gallery-agri-open) .customer-start-button{min-height:44px;padding:9px 13px;gap:3px;justify-content:center}
+.professional-home:not(.gallery-agri-open) .customer-start-button span{display:none}
+.professional-home:not(.gallery-agri-open) .customer-start-kicker{margin-bottom:4px}
+.professional-home:not(.gallery-agri-open) .tpw-main-drawer-button{background:#8b1249;border-color:#b76f95}
+@media(max-width:760px){
+ .professional-home:not(.gallery-agri-open) .topbar{gap:6px;padding:8px 11px}
+ .professional-home:not(.gallery-agri-open) .topbar .brand-lockup{min-height:38px}
+ .professional-home:not(.gallery-agri-open) .topbar:has(#siteMenuButton:not([hidden])) .home-nav{display:none}
+ .professional-home:not(.gallery-agri-open) .topbar-actions{width:100%;gap:7px;display:flex;flex-wrap:wrap;align-items:center}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-auth-shell{width:auto;flex:1;min-width:0;justify-content:flex-start}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-controls{max-width:100%;min-width:0}
+ .professional-home:not(.gallery-agri-open) #siteMenuButton{min-height:40px;margin-left:auto}
+ .professional-home:not(.gallery-agri-open) .customer-start{padding:7px 10px 0}
+ .professional-home:not(.gallery-agri-open) .customer-start-inner{padding:12px 10px;border-radius:14px}
+ .professional-home:not(.gallery-agri-open) #homeHeadline{font-size:clamp(1.35rem,5.4vw,1.65rem);line-height:1.08;max-width:26ch}
+ .professional-home:not(.gallery-agri-open) .customer-start-inner>p:not(.customer-start-kicker):not(.home-punjabi-hint){display:none}
+ .professional-home:not(.gallery-agri-open) .customer-start-inner .home-punjabi-hint{margin:6px 0 8px;font-size:.78rem}
+ .professional-home:not(.gallery-agri-open) .customer-start-button{font-size:.82rem;padding:8px 6px}
+ .professional-home:not(.gallery-agri-open) .customer-start-button small{font-size:.66rem}
+ .professional-home:not(.gallery-agri-open) #moduleHub{padding-top:9px}
+ .professional-home:not(.gallery-agri-open) #moduleHub>.home-section-title .home-label{display:none}
+ .professional-home:not(.gallery-agri-open) #moduleHub>.home-section-title h2{font-size:1.2rem;margin:2px 0}
+ .professional-home:not(.gallery-agri-open) #moduleHub>.home-section-title p{display:none}
+ .professional-home:not(.gallery-agri-open) .v9-catalog{margin-top:6px}
+ .professional-home:not(.gallery-agri-open) #homeWelcomeOffer{margin-top:7px;padding:6px 8px;font-size:.72rem}
+}
+@media(max-width:600px){
+ .professional-home:not(.gallery-agri-open) .v9-catalog .v9-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:7px 0}
+ .v9-catalog .v9-chips button,.v9-catalog .v9-chips a{font-size:.7rem;padding:5px 3px;min-height:43px;line-height:1.15;overflow-wrap:anywhere}
+ .v9-catalog .v9-chips small{font-size:.62rem;margin-top:2px;line-height:1.12}
+ .v9-catalog .v9-sort{gap:4px;margin:6px 0}.v9-gallery-heading{margin:8px 0}
+ .professional-home:not(.gallery-agri-open) .tpw-welcome-hero strong,.professional-home:not(.gallery-agri-open) .tpw-welcome-hero span,.professional-home:not(.gallery-agri-open) .tpw-welcome-hero small{font-size:.69rem;line-height:1.27}
+}
+@media(max-width:600px){
+ .professional-home:not(.gallery-agri-open) .customer-start-kicker{display:none}
+ .professional-home:not(.gallery-agri-open) .customer-start-inner{padding:8px 9px}
+ .professional-home:not(.gallery-agri-open) #homeHeadline{font-size:1.4rem;line-height:1.08}
+ .professional-home:not(.gallery-agri-open) .customer-start-inner .home-punjabi-hint{margin:4px 0 7px;font-size:.72rem}
+ .professional-home:not(.gallery-agri-open) .customer-start-button{font-size:.75rem;min-height:44px;padding:5px 3px}
+ .professional-home:not(.gallery-agri-open) .customer-start-button small{font-size:.63rem}
+ .professional-home:not(.gallery-agri-open) #moduleHub>.home-section-title{display:none}
+ .v9-finder label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ .v9-home-mode .v9-gallery-heading:has(#v9Count){display:none}
+}
+/* Primary modules occur in the new catalogue; the disclosure only needs the remaining modules.
+   Without JS the original full module list remains available as a fallback. */
+.v9-catalog-ready #v9MoreModules .module-group[aria-labelledby="module-group-document-tools"],
+.v9-catalog-ready #v9MoreModules [data-module-id="wedding"],
+.v9-catalog-ready #v9MoreModules [data-module-id="path"],
+.v9-catalog-ready #v9MoreModules [data-module-id="death"],
+.v9-catalog-ready #v9MoreModules [data-module-id="agri-sale"],
+.v9-catalog-ready #v9MoreModules [data-module-id="general-sale"],
+.v9-catalog-ready #v9MoreModules [data-module-id="announcement"]{display:none}
+/* Image width/height HTML attributes reserve space; responsive card CSS must override
+   the intrinsic height to avoid a tall blank letterbox on narrow phones. */
+.v9-card>img{height:auto;aspect-ratio:2/3;object-fit:contain;align-self:start}
+.v9-owner-row img{height:auto;aspect-ratio:2/3;object-fit:contain}

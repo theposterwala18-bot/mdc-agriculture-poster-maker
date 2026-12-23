@@ -1,11 +1,30 @@
-/* Independent navigation used exclusively by new Document & Printing Tools pages. */
-.tpw-tools-sidebar{position:fixed;inset:0 auto 0 0;width:228px;background:#092e27;color:#f1fff8;z-index:120;overflow-y:auto;box-shadow:3px 0 18px #09221920;padding:20px 12px;display:flex;flex-direction:column;gap:7px}
-.tpw-tools-brand{padding:14px 11px;margin-bottom:6px;text-decoration:none;color:white;font-weight:900;font-size:18px}
-.tpw-tools-sidebar h3{font-size:11px;color:#a2cab8;letter-spacing:.12em;text-transform:uppercase;margin:17px 10px 7px}
-.tpw-tools-link{border-radius:10px;display:flex;align-items:center;gap:9px;text-decoration:none;color:#d7ede1;padding:11px 12px;font:650 13px/1.3 system-ui}
-.tpw-tools-link:hover,.tpw-tools-link:focus-visible,.tpw-tools-link[aria-current=page]{color:#fff;background:#1a7357}
-.tpw-tools-tag{font-size:9px;border:1px solid #547b68;border-radius:6px;padding:2px 5px;margin-left:auto;opacity:.8}
-.tpw-tools-open{display:none;position:fixed;top:10px;left:10px;z-index:122;background:#134f3d;color:white;border:0;border-radius:10px;padding:10px 12px;font:750 12px system-ui}
-.tpw-tools-overlay{display:none}
-@media(min-width:951px){body.tpw-with-tools-nav{padding-left:228px}.tpw-tools-sidebar{display:flex}}
-@media(max-width:950px){.tpw-tools-open{display:block}.tpw-tools-sidebar{transform:translateX(-105%);transition:transform .18s ease;width:min(275px,85vw)}body.tpw-tools-nav-expanded .tpw-tools-sidebar{transform:translateX(0)}body.tpw-tools-nav-expanded .tpw-tools-overlay{display:block;position:fixed;inset:0;background:#001b1899;z-index:119}body.tpw-with-tools-nav .studio-header{padding-left:55px}}
+/* Shared blush/maroon navigation for the public browser-based utilities. */
+.tpw-tools-sidebar{box-sizing:border-box;position:fixed;inset:0 auto 0 0;width:236px;background:#64143b;color:#fff7fa;z-index:120;overflow-y:auto;box-shadow:3px 0 18px #48112b20;padding:17px 12px;display:flex;flex-direction:column;gap:3px}
+.tpw-tools-brand{padding:10px 9px 15px;display:flex;align-items:center;gap:10px;min-height:56px;margin-bottom:8px;border-bottom:1px solid #a95a80;text-decoration:none;color:#fff;font:850 16px/1.3 system-ui,sans-serif}
+.tpw-tools-brand img,.tpw-tools-mobile-home img{display:block;width:30px;height:30px;background:white;border-radius:8px;padding:3px;flex:0 0 auto}
+.tpw-tools-sidebar h3{font-size:11px;color:#f3c6db;letter-spacing:.12em;text-transform:uppercase;margin:15px 10px 4px}
+.tpw-tools-link{border-radius:10px;display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff1f6;padding:9px 10px;min-height:42px;font:650 13px/1.3 system-ui,sans-serif}
+.tpw-tools-link-icon{width:25px;flex:0 0 auto;text-align:center;font-size:17px;color:#f7d3e3}
+.tpw-tools-brand:hover,.tpw-tools-brand:focus-visible{color:#fff}
+.tpw-tools-link:hover,.tpw-tools-link:focus-visible,.tpw-tools-link[aria-current=page]{color:#fff;background:#8b1249}
+.tpw-tools-sidebar a:focus-visible,.tpw-tools-mobilebar a:focus-visible,.tpw-tools-mobilebar button:focus-visible{outline:2px solid #ffe3ae;outline-offset:-2px}
+.tpw-tools-mobilebar,.tpw-tools-overlay{display:none}
+@media(min-width:951px){body.tpw-with-tools-nav{padding-left:236px}.tpw-tools-sidebar{display:flex}.tpw-with-tools-nav .studio-header{padding-inline:24px}}
+@media(max-width:950px){
+ body.tpw-with-tools-nav{padding-top:60px}
+ .tpw-tools-mobilebar{position:fixed;inset:0 0 auto 0;z-index:122;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;min-height:60px;background:#64143b;color:white;box-shadow:0 3px 12px #48112b20;border-bottom:1px solid #d8ae65}
+ .tpw-tools-open,.tpw-tools-mobile-home{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#fff;text-decoration:none;white-space:nowrap;border:1px solid #b76f95;border-radius:10px;padding:7px 12px;font:750 13px/1.2 system-ui,sans-serif}
+ .tpw-tools-open{background:#8b1249;cursor:pointer}.tpw-tools-mobile-home{background:#7e1648}
+ .tpw-tools-mobile-home img{width:26px;height:26px}
+ .tpw-tools-sidebar{top:60px;transform:translateX(-105%);transition:transform .18s ease;width:min(275px,85vw)}
+ body.tpw-tools-nav-expanded .tpw-tools-sidebar{transform:translateX(0)}
+ body.tpw-tools-nav-expanded .tpw-tools-overlay{display:block;position:fixed;inset:60px 0 0;background:#28102299;z-index:119}
+ body.tpw-with-tools-nav .tool-shell{padding:18px 12px 20px}
+ body.tpw-with-tools-nav .studio-header{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.tpw-tools-sidebar{transition:none}}
+/* The fixed mobile Home/Menu bar replaces duplicate local chrome once script loads. */
+@media(max-width:950px){
+ body.tpw-with-tools-nav .studio-header{display:none}
+ body.tpw-with-tools-nav .tools-directory-intro>a{display:none}
+}

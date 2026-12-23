@@ -1,6 +1,6 @@
 import {galleryTemplates} from "./catalog-v9-data.js?v=1";
 import {GALLERY_ENDPOINT} from "./catalog-v9-endpoint.js?v=2";
-import {categories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,clone} from "./catalog-v9-core.js?v=1";
+import {categories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,clone,isPublicTemplate,publicGalleryTemplates,publicCategoryCover} from "./catalog-v9-core.js?v=2";
 import {startGalleryMotion,stopGalleryMotion} from "./catalog-v9-motion.js?v=1";
 const $=id=>document.getElementById(id);
 const root=$("catalogV9");
@@ -14,8 +14,8 @@ if(root){
   if(t.cat==="video"){
    const n=el("article","v9-card v9-video-feature-card");n.dataset.templateId=t.id;
    const holder=el("div","v9-poster-thumb"),preview=el("canvas");preview.width=240;preview.height=426;preview.hidden=true;holder.append(img(t),preview);
-   const link=el("a","",t.name+" · Edit");link.href=t.href;
-   const button=el("button","","▶ Preview");button.type="button";button.setAttribute("aria-pressed","false");button.onclick=()=>startGalleryMotion(t.styleId,preview,button);
+   const link=el("a","v9-video-edit",t.name+" · Edit");link.href=t.href;link.setAttribute("aria-label","Edit "+t.name);
+   const button=el("button","v9-video-preview","▶ Preview");button.type="button";button.setAttribute("aria-pressed","false");button.onclick=()=>startGalleryMotion(t.styleId,preview,button);
    if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches){holder.addEventListener("mouseenter",()=>startGalleryMotion(t.styleId,preview,button));holder.addEventListener("mouseleave",stopGalleryMotion)}
    n.append(holder,link,button);return n;
   }
@@ -24,11 +24,11 @@ if(root){
   if(curation.featured[t.cat]?.includes(t.id))n.append(el("span","v9-tag","★ Featured"));else if(t.batch)n.append(el("span","v9-tag","✦ New"));
   return n;
  }
- function choose(cat){state.cat=cat;state.sort="featured";state.query="";state.faith="all";$("v9Search").value="";render();$("catalogV9").scrollIntoView({block:"start"});}
+ function choose(cat,scroll=true){state.cat=cat;state.sort="featured";state.query="";state.faith="all";$("v9Search").value="";render();if(scroll)$("catalogV9").scrollIntoView({block:"start"});}
  function categoryCard(cat,label,pa){
-  const t=byId.get(curation.cover[cat])||galleryTemplates.find(x=>x.cat===cat),node=el("button","v9-card");
+  const t=publicCategoryCover(curation,cat),node=el("button","v9-card");
   node.type="button";node.dataset.cover=t.id;node.id="v9-category-"+cat;node.setAttribute("aria-label",label+" category");node.onclick=()=>choose(cat);
-  node.append(img(t),el("strong","",label),el("small","",pa),el("small","",galleryTemplates.filter(x=>x.cat===cat).length+" Designs · Browse →"));return node
+  node.append(img(t),el("strong","",label),el("small","",pa),el("small","",publicGalleryTemplates.filter(x=>x.cat===cat).length+" Designs · Browse →"));return node
  }
  function renderCats(){
   const b=$("v9Categories");b.replaceChildren();
@@ -39,7 +39,7 @@ if(root){
  function renderFaith(){
   const box=$("v9Faith");box.replaceChildren();box.hidden=!["wedding","video"].includes(state.cat);
   if(box.hidden)return;
-  for(const [k,label] of [["all","All traditions"],["sikh","Sikh"],["hindu","Hindu"],["muslim","Muslim"],["christian","Christian"],...(state.cat==="wedding"?[["classic","Classic & functions"]]:[])]){
+  for(const [k,label] of [["all","All traditions"],["sikh","Sikh"],["hindu","Hindu"],["muslim","Muslim"],["christian","Christian"],...(state.cat==="wedding"&&publicGalleryTemplates.some(t=>t.cat==="wedding"&&t.faith==="classic")?[["classic","Classic & functions"]]:[])]){
    const b=el("button","",label);b.type="button";b.setAttribute("aria-pressed",String(state.faith===k));b.onclick=()=>{state.faith=k;render()};box.append(b);
   }
  }
@@ -68,13 +68,13 @@ if(root){
  }
  function renderOwner(){
   if(!ownerDraft)return;
-  const cat=$("v9OwnerModule").value||"wedding",q=$("v9OwnerSearch").value.trim().toLowerCase(),list=ownerDraft.featured[cat],pool=galleryTemplates.filter(t=>t.cat===cat&&(!q||[t.name,t.terms].join(" ").toLowerCase().includes(q)));
+  const cat=$("v9OwnerModule").value||"wedding",q=$("v9OwnerSearch").value.trim().toLowerCase(),list=ownerDraft.featured[cat],pool=galleryTemplates.filter(t=>t.cat===cat&&(isPublicTemplate(t)||list.includes(t.id))&&(!q||[t.name,t.terms].join(" ").toLowerCase().includes(q)));
   const rank=t=>list.includes(t.id)?list.indexOf(t.id):999;
   pool.sort((a,b)=>rank(a)-rank(b));$("v9OwnerSummary").textContent=list.length+"/20 Featured · Cover: "+byId.get(ownerDraft.cover[cat])?.name;
   const target=$("v9OwnerList");target.replaceChildren();
   for(const t of pool){
-   const node=el("div","v9-owner-row"),body=el("div"),n=list.indexOf(t.id);body.append(el("strong","",t.name),el("small","",ownerDraft.cover[cat]===t.id?"HOME COVER":n<0?"Not featured":"Featured #"+(n+1)));
-   for(const [action,label,pressed,disabled] of [["toggle",n>=0?"★ Featured":"☆ Feature",n>=0,false],["cover",ownerDraft.cover[cat]===t.id?"✓ Cover":"Set Cover",ownerDraft.cover[cat]===t.id,n<0],["up","↑",null,n<=0],["down","↓",null,n<0||n===list.length-1]]){
+   const node=el("div","v9-owner-row"),body=el("div"),n=list.indexOf(t.id);body.append(el("strong","",t.name),el("small","",ownerDraft.cover[cat]===t.id?"HOME COVER":n<0?"Not featured":"Featured #"+(n+1)));if(!isPublicTemplate(t))body.append(el("small","v9-retired-note","Legacy · hidden from public gallery"));
+   for(const [action,label,pressed,disabled] of [["toggle",n>=0?"★ Featured":"☆ Feature",n>=0,false],["cover",ownerDraft.cover[cat]===t.id?"✓ Cover":"Set Cover",ownerDraft.cover[cat]===t.id,n<0||!isPublicTemplate(t)],["up","↑",null,n<=0],["down","↓",null,n<0||n===list.length-1]]){
     const b=el("button","",label);b.type="button";b.disabled=disabled||saving;if(pressed!==null)b.setAttribute("aria-pressed",String(pressed));
     b.onclick=()=>{if(changeFeatured(ownerDraft,cat,t.id,action)){renderOwner();$("v9OwnerStatus").textContent="Unsaved changes"}else $("v9OwnerStatus").textContent="Keep at least one and up to 20 Featured designs."};body.append(b);
    }
@@ -110,9 +110,24 @@ if(root){
  $("v9OwnerModule").onchange=()=>{$("v9OwnerSearch").value="";renderOwner()};
  $("v9OwnerSearch").oninput=renderOwner;$("v9OwnerSave").onclick=saveOwner;
  window.addEventListener("tpw-server-session",syncOwner);window.addEventListener("tpw-auth-changed",syncOwner);
- function legacyAnchor(){const hash=location.hash;if(hash==="#moduleGroups"||hash.startsWith("#module-group-"))$("v9MoreModules").open=true}
+ function legacyAnchor(){
+  const hash=location.hash;
+  if(hash==="#moduleGroups"||hash.startsWith("#module-group-")){
+   $("v9MoreModules").open=true;
+   if(hash.startsWith("#module-group-"))requestAnimationFrame(()=>$("v9MoreModules").scrollIntoView({block:"start"}));
+  }
+ }
  document.querySelectorAll('a[href^="#module-group-"],a[href="#moduleGroups"]').forEach(link=>link.addEventListener("click",()=>{$("v9MoreModules").open=true}));
  window.addEventListener("hashchange",legacyAnchor);
+ // A brand click on the public root can otherwise be a hash-only navigation;
+ // reset in-memory category/search and bring the visitor back to the hero.
+ document.querySelector(".home-brand")?.addEventListener("click",event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey||document.body.classList.contains("gallery-agri-open"))return;
+  const destination=new URL(event.currentTarget.href,location.href);
+  if(destination.origin!==location.origin||destination.pathname!==location.pathname||location.search)return;
+  event.preventDefault();if(location.hash)history.replaceState(history.state,"",destination.pathname);
+  choose("all",false);$("v9MoreModules").open=false;window.scrollTo({top:0,left:0,behavior:"instant"});
+ });
  document.querySelectorAll("[data-v9-menu-cat]").forEach(link=>link.addEventListener("click",()=>{if(document.body.classList.contains("v9-catalog-ready"))choose(link.dataset.v9MenuCat)}));
  try{render();renderVideoShelf();document.body.classList.add("v9-catalog-ready");$("v9MoreModules").open=false;legacyAnchor();loadPublished();syncOwner()}catch(e){console.error("Catalog initialization failed",e);$("v9MoreModules").open=true;}
 }

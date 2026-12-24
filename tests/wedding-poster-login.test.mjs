@@ -81,10 +81,10 @@ test('access must allow the output; PDF follows the same sign-in gate',async () 
 });
 
 const posterPages = [
-  ['index.html','app.js','5.10.0'],
-  ['universal-poster.html','universal-poster.js','5.13.0'],
-  ['general-sale.html','general-sale.js','5.10.0'],
-  ['death-bhog.html','death-bhog.js','5.10.0']
+  ['index.html','app.js','5.10.2'],
+  ['universal-poster.html','universal-poster.js','5.13.2'],
+  ['general-sale.html','general-sale.js','5.10.2'],
+  ['death-bhog.html','death-bhog.js','5.10.2']
 ];
 
 for (const [page, script, version] of posterPages) {
@@ -93,10 +93,10 @@ for (const [page, script, version] of posterPages) {
     assert.ok(html.includes('auth.js?v=5.6.8'));
     if (page === 'universal-poster.html') {
       const [entry, rich] = await Promise.all([read('universal-poster-entry.js'), read('rich-approved-adapter.js')]);
-      assert.ok(html.includes('universal-poster-entry.js?v=2'));
+      assert.ok(html.includes('universal-poster-entry.js?v=4'));
       assert.ok(entry.includes(script + '?v=' + version));
       assert.match(entry, /!params\.has\("rich"\)/);
-      assert.ok(entry.includes('rich-approved-adapter.js?v=2'));
+      assert.ok(entry.includes('rich-approved-adapter.js?v=4'));
       assert.ok(rich.includes('poster-export.js?v=5.9.2'));
       assert.match(rich, /createPosterExportController\(/);
       assert.match(rich, /controller\.downloadPNG\(/);

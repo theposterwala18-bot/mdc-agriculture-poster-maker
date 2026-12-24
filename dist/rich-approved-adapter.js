@@ -1,3 +1,4 @@
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
 import {richApproved} from "./rich-approved-data.js?v=2";
 import {createPosterExportController} from "./poster-export.js?v=5.9.2";
 const W=1080,H=1620;
@@ -102,6 +103,7 @@ export async function startRichApproved(design){
   const response=await fetch(design.source,{cache:"force-cache"});if(!response.ok)throw Error("Design artwork request failed");
   const original=parseApprovedSvg(await response.text(),design);
   let artwork=null,baseWidths=new Map(),fieldEls=new Map(),photoStates=new Map(),pendingUploads=new Map();
+  let draftUI=null,pendingDraftFormat=null;
   let renderVersion=0,timer=null,ready=false,busy=false,controller=null,pdf=null,size=null,preview=null,renderError=false;
   function updateGate(){
     const block=!ready||busy||pendingUploads.size>0;
@@ -153,6 +155,7 @@ export async function startRichApproved(design){
           storageKey:"mdc-"+design.billingModule+"-poster-size",defaultFormat:"social"
         });
         pdf=toolbar.querySelector(".pdf-download-button");size=toolbar.querySelector(".poster-size-control select");preview=document.querySelector(".format-preview-canvas");
+        if(pendingDraftFormat){restoreDraftFormat(toolbar,pendingDraftFormat);pendingDraftFormat=null;}
         pdf?.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();void runDownload("pdf");},true);
       }
       controller.refreshPreview();ready=true;renderError=false;setStatus("Preview ready · ਤਿਆਰ");updateGate();
@@ -184,6 +187,7 @@ export async function startRichApproved(design){
       const card=makeElement("div","rich-photo-slot"),head=makeElement("h3","",slot.label),input=makeElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.dataset.richPhoto=slot.id;input.setAttribute("aria-label","Upload "+slot.label);
       const buttons=makeElement("div","rich-photo-actions"),restore=makeElement("button","secondary-button","Restore demo"),remove=makeElement("button","secondary-button","Remove photo");restore.type=remove.type="button";buttons.append(restore,remove);
       const ranges=[slider(slot,p,"Size","scale",60,180),slider(slot,p,"Left / Right","x",-180,180),slider(slot,p,"Up / Down","y",-180,180)];
+      p.ranges=ranges;
       const setPhoto=(src,bgSrc=src)=>{node.setAttribute("href",src);if(bg)bg.setAttribute("href",bgSrc||src)};
       const resetPhoto=()=>{p.scale=100;p.x=p.y=0;applyPhotoTransform(p);for(const [i,key] of ["scale","x","y"].entries()){ranges[i].input.value=String(p[key]);ranges[i].out.textContent=String(p[key])+(key==="scale"?"%":"");}};
       restore.onclick=()=>{if(busy)return;pendingUploads.delete(slot.id);input.value="";setPhoto(p.original,p.bgOriginal);resetPhoto();schedule()};
@@ -232,7 +236,24 @@ export async function startRichApproved(design){
   download.onclick=()=>void runDownload("png");
   zoom.onclick=()=>{if(!ready||busy||pendingUploads.size||!controller)return;controller.copyToModal();$("universalModal").classList.add("open");$("universalModal").setAttribute("aria-hidden","false");};
   $("universalModalClose").onclick=()=>{$("universalModal").classList.remove("open");$("universalModal").setAttribute("aria-hidden","true");};
-  reset.onclick=()=>{if(busy)return;replaceDraft();showToast("New poster ready.")};
+  reset.onclick=()=>{if(busy)return;draftUI?.detach();replaceDraft();showToast("New poster ready.")};
   setTemplateMenu();replaceDraft();
+  draftUI=mountDraftEditor({anchor:toolbar,scope:"rich:"+design.billingModule+":"+design.id,label:()=>design.name+(fieldEls.size?" · "+[...fieldEls.values()][0].textContent:""),template:()=>design.id,
+    canSave:()=>ready&&!busy&&!pendingUploads.size,
+    capture:()=>({fields:Object.fromEntries([...fieldEls].map(([id,node])=>[id,node.textContent])),photos:[...photoStates].map(([id,p])=>({id,src:p.node.getAttribute("href")===p.original?null:p.node.getAttribute("href"),bg:p.bg&&p.bg.getAttribute("href")!==p.bgOriginal?p.bg.getAttribute("href"):null,scale:p.scale,x:p.x,y:p.y})),format:controller?.format||"social"}),
+    restore:(data,id)=>{
+      if(id!==design.id||!data.fields||!Array.isArray(data.photos)||data.photos.length!==design.photos.length)throw Error("Saved design is unavailable");
+      const allowed=s=>s===null||typeof s==="string"&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+      if(design.fields.some(f=>typeof data.fields[f.id]!=="string"||data.fields[f.id].length>160))throw Error("Saved text is invalid");
+      const map=new Map(data.photos.map(p=>[p.id,p]));
+      if(design.photos.some(({id})=>{const p=map.get(id);return !p||!allowed(p.src)||!allowed(p.bg)||![p.scale,p.x,p.y].every(Number.isFinite)||p.scale<60||p.scale>180||Math.abs(p.x)>180||Math.abs(p.y)>180}))throw Error("Saved photo is invalid");
+      for(const f of design.fields){fieldEls.get(f.id).textContent=data.fields[f.id];fields.querySelector('[data-rich-field="'+f.id+'"]').value=data.fields[f.id]}
+      for(const [id,p] of photoStates){const saved=map.get(id);p.node.setAttribute("href",saved.src??p.original);if(p.bg)p.bg.setAttribute("href",saved.bg??p.bgOriginal);p.scale=saved.scale;p.x=saved.x;p.y=saved.y;applyPhotoTransform(p);
+        for(const [i,key] of ["scale","x","y"].entries()){p.ranges[i].input.value=String(p[key]);p.ranges[i].out.textContent=String(p[key])+(key==="scale"?"%":"")}
+      }
+      if(controller)restoreDraftFormat(toolbar,data.format);else pendingDraftFormat=data.format; schedule();
+    },
+    clear:()=>{replaceDraft();showToast("Previous saved design closed.")}
+  });
   window.mdcTrack?.("module_view",{selected_module:design.billingModule,template:design.id});
 }

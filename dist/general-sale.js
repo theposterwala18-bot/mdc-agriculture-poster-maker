@@ -1,3 +1,4 @@
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 
 const canvas = document.getElementById("gsPosterCanvas");
@@ -10,6 +11,7 @@ const H = 1350;
 const FOOTER_Y = 1228;
 const FONT = '"Noto Sans Gurmukhi", "Raavi", Arial, sans-serif';
 let exportController;
+let draftUI;
 
 const templates = [
   { id: 1, name: "Fresh Natural", note: "soft botanical product campaign", layout: "natural", bg: "natural", base: "#f8f5df", dark: "#174629", accent: "#f4a51c", price: "#f5c43f", look: "split" },
@@ -1399,6 +1401,7 @@ function downloadPoster() {
 }
 
 function resetApp() {
+  draftUI?.detach();
   state = cloneDefaults();
   searchContinue = null;
   document.getElementById("gsSmartText").value = "";
@@ -1558,3 +1561,16 @@ renderPoster();
 if (document.fonts?.ready) {
   document.fonts.ready.then(renderPoster);
 }
+
+const draftAnchor=document.querySelector(".gs-preview-panel .toolbar-actions");
+draftUI=mountDraftEditor({anchor:draftAnchor,scope:"general-sale",label:()=>"Item Sale · "+state.productName,template:()=>state.templateId,
+ capture:()=>({state,format:exportController.format}),
+ restore:(data,id)=>{
+  const next=matchingState(data.state,cloneDefaults());
+  if(String(next.templateId)!==id||!templates.some(t=>t.id===next.templateId))throw Error("Saved template is unavailable");
+
+  if(next.onlineSourceUrl){try{if(new URL(next.onlineSourceUrl).protocol!=="https:")throw Error()}catch{next.onlineSourceUrl=""}}
+  state=next;updateFormFields();renderPoster();restoreDraftFormat(draftAnchor,data.format);
+ },
+ clear:resetApp
+});

@@ -1,3 +1,4 @@
+import {publicGalleryTemplates} from "./catalog-v9-core.js?v=5";
 // Share public template routes only, never the user's edited text, photos, order,
 // login state, or current URL. All sharing destinations require an explicit click.
 const origin="https://theposterwala.in";
@@ -17,10 +18,16 @@ export function publicDesignUrl(href){
  if(u.searchParams.has("template")&&u.searchParams.has("rich"))throw Error("Ambiguous design identifier");
  return u.href;
 }
+const publicByRoute=new Map(publicGalleryTemplates.map(t=>[publicDesignUrl(t.href),t]));
+export function publicShareUrl(href){
+ const editor=publicDesignUrl(href),template=publicByRoute.get(editor);
+ if(!template||!/^[a-z0-9][a-z0-9_-]*$/i.test(template.id))throw Error("Unknown public design");
+ return origin+"/share/"+template.id+".html";
+}
 export function shareOptions(href,name,ios=false){
- const url=publicDesignUrl(href), title=String(name)+" · The Poster Wala";
+ const editorUrl=publicDesignUrl(href),url=publicShareUrl(href),title=String(name)+" · The Poster Wala";
  const message=title+"\n"+url;
- return {url,title,message,whatsapp:"https://wa.me/?text="+encodeURIComponent(message),
+ return {url,editorUrl,title,message,whatsapp:"https://wa.me/?text="+encodeURIComponent(message),
  facebook:"https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url),
  sms:"sms:"+(ios?"&":"?")+"body="+encodeURIComponent(message),
  email:"mailto:?subject="+encodeURIComponent(title)+"&body="+encodeURIComponent(message)};
@@ -66,7 +73,7 @@ function showDesignShare(design,trigger){
 }
 export function createDesignShareButton(design){
  // Validate at creation, before rendering any potentially unsafe share route.
- publicDesignUrl(design.href);
+ publicShareUrl(design.href);
  const button=el("button","tpw-design-share-button");button.type="button";
  button.setAttribute("aria-label","Share "+design.name);
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");svg.setAttribute("width","17");svg.setAttribute("height","17");

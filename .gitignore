@@ -8,3 +8,7 @@ dist/assets/catalog-v9-art/
 
 # Owner-approved rich artwork reconstructed by verified asset pack
 dist/assets/rich-approved/
+
+# Generated static sharing pages and preview images
+dist/share/
+dist/.share-build-*/

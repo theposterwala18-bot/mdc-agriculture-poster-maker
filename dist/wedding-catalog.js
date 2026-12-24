@@ -1,4 +1,5 @@
-import {createDesignShareButton} from "./design-share.js?v=1";
+import {matchesCatalogSearch} from "./catalog-smart-search.js?v=1";
+import {createDesignShareButton} from "./design-share.js?v=2";
 import {onWeddingPriceUpdate} from "./wedding-live-price.js?v=1";
 import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=11";
 const $=id=>document.getElementById(id), count=$("catalog-count"), query=$("query"), list=$("catalog-results");
@@ -12,8 +13,8 @@ for(const [id,l] of Object.entries(labels)){
 }
 function render(){
  list.replaceChildren();
- const q=query.value.trim().toLocaleLowerCase();
- const cards=Object.entries(styles).filter(([id,p])=>{const l=traditionLabels[traditionFor(id)];return (selected==="all"||traditionFor(id)===selected)&&(`${p.title} ${p.pa} ${p.hint} ${l.title} ${l.main} ${l.pre} ${l.post} ${l.pa}`).toLocaleLowerCase().includes(q);});
+ const q=query.value;
+ const cards=Object.entries(styles).filter(([id,p])=>{const l=traditionLabels[traditionFor(id)];return (selected==="all"||traditionFor(id)===selected)&&matchesCatalogSearch(q,[p.title,p.pa,p.hint,l.title,l.main,l.pre,l.post,l.pa,"wedding video",traditionFor(id)]);});
  cards.sort((a,b)=>(b[1].newest??0)-(a[1].newest??0));
  for(const [id,p] of cards){
   const h=document.createElement("article");h.className="catalog-card";h.dataset.style=id;

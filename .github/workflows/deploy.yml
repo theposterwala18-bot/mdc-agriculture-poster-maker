@@ -24,6 +24,12 @@ jobs:
       - name: Verify and unpack V9 gallery thumbnails
         run: node scripts/unpack-gallery-v9.mjs
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow==11.3.0
+      - run: node scripts/generate-share-pages.mjs
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

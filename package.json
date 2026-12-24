@@ -6,7 +6,9 @@
     "dev": "vite dist --host 0.0.0.0 --port 4173",
     "build": "vite build --config vite.config.mjs",
     "prebuild": "node scripts/unpack-gallery-v9.mjs",
-    "predev": "node scripts/unpack-gallery-v9.mjs"
+    "predev": "node scripts/unpack-gallery-v9.mjs",
+    "postbuild": "node -e \"const fs=require('fs');if(fs.existsSync('dist/share'))fs.cpSync('dist/share','preview-build/share',{recursive:true})\"",
+    "share:generate": "node scripts/unpack-gallery-v9.mjs && node scripts/generate-share-pages.mjs"
   },
   "devDependencies": {
     "vite": "8.0.13"

@@ -15,7 +15,7 @@ test("Only seven 24 Dec approved IDs added; preserved featured, newest order, re
  assert.deepEqual(latest.slice(0,7).map(x=>x.id),ids);
  assert.equal(latest.length,58);assert.equal(homeFeatured(cur).length,18);
  for(const row of approvedGalleryV95){
-  const d=richApprovedV95.find(x=>x.id===row.id),u=new URL(shareOptions(row.href,row.name).url);
+  const d=richApprovedV95.find(x=>x.id===row.id),u=new URL(shareOptions(row.href,row.name).editorUrl);
   assert.equal(u.searchParams.get("rich"),row.id);assert.equal(d.billingModule,billing[row.cat]);
   assert.equal(u.searchParams.get("module"),d.billingModule);assert.equal(row.thumb,d.thumb.replace("./",""));
   assert(templateIds[row.cat].includes(row.id));

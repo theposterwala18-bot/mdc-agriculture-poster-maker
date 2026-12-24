@@ -1,6 +1,7 @@
-import {galleryTemplates} from "./catalog-v9-data.js?v=2";
+import {createDesignShareButton} from "./design-share.js?v=1";
+import {galleryTemplates} from "./catalog-v9-data.js?v=3";
 import {GALLERY_ENDPOINT} from "./catalog-v9-endpoint.js?v=2";
-import {categories,browseCategories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,clone,isPublicTemplate,publicGalleryTemplates,publicCategoryCover} from "./catalog-v9-core.js?v=3";
+import {categories,browseCategories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,clone,isPublicTemplate,publicGalleryTemplates,publicCategoryCover} from "./catalog-v9-core.js?v=4";
 import {startGalleryMotion,stopGalleryMotion} from "./catalog-v9-motion.js?v=1";
 const $=id=>document.getElementById(id);
 const root=$("catalogV9");
@@ -17,12 +18,13 @@ if(root){
    const link=el("a","v9-video-edit",t.name+" · Edit");link.href=t.href;link.setAttribute("aria-label","Edit "+t.name);
    const button=el("button","v9-video-preview","▶ Preview");button.type="button";button.setAttribute("aria-pressed","false");button.onclick=()=>startGalleryMotion(t.styleId,preview,button);
    if(matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion: reduce)").matches){holder.addEventListener("mouseenter",()=>startGalleryMotion(t.styleId,preview,button));holder.addEventListener("mouseleave",stopGalleryMotion)}
-   n.append(holder,link,button);return n;
+   n.append(holder,link,button,createDesignShareButton(t));return n;
   }
-  const n=el("a","v9-card");n.href=t.href;n.dataset.templateId=t.id;n.setAttribute("aria-label","Edit "+t.name);
-  n.append(img(t),el("strong","",t.name),el("small","",title(t)));
-  if(curation.featured[t.cat]?.includes(t.id))n.append(el("span","v9-tag","★ Featured"));else if(t.batch)n.append(el("span","v9-tag","✦ New"));
-  return n;
+  const n=el("article","v9-card v9-static-design");n.dataset.templateId=t.id;
+  const link=el("a","v9-card-link");link.href=t.href;link.setAttribute("aria-label","Edit "+t.name);
+  link.append(img(t),el("strong","",t.name),el("small","",title(t)));
+  if(curation.featured[t.cat]?.includes(t.id))link.append(el("span","v9-tag","★ Featured"));else if(t.batch)link.append(el("span","v9-tag","✦ New"));
+  n.append(link,createDesignShareButton(t));return n;
  }
  function choose(cat,scroll=true){state.cat=cat;state.sort=cat==="all"?"featured":"all";state.query="";state.faith="all";$("v9Search").value="";render();if(scroll)$("catalogV9").scrollIntoView({block:"start"});}
  function categoryCard(cat,label,pa){

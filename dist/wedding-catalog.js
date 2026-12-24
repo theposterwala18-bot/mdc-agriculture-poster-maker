@@ -1,3 +1,4 @@
+import {createDesignShareButton} from "./design-share.js?v=1";
 import {onWeddingPriceUpdate} from "./wedding-live-price.js?v=1";
 import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=11";
 const $=id=>document.getElementById(id), count=$("catalog-count"), query=$("query"), list=$("catalog-results");
@@ -20,7 +21,7 @@ function render(){
   const body=document.createElement("div"), tag=document.createElement("strong"), title=document.createElement("h2"), hint=document.createElement("p"),link=document.createElement("a"),price=document.createElement("p");
   const family=traditionFor(id);tag.textContent=(p.newest?"NEW · ":"")+labels[family].title;title.textContent=p.title;
   hint.className="muted";hint.textContent=p.hint;link.textContent="Preview & Edit";link.href="./wedding-video.html?style="+encodeURIComponent(id);
-  link.setAttribute("aria-label","Preview and edit "+p.title);price.className="catalog-price";price.textContent=hdPrice(p)+" per HD video";body.append(tag,title,hint,price,link);h.append(img,body);list.append(h);
+  link.setAttribute("aria-label","Preview and edit "+p.title);price.className="catalog-price";price.textContent=hdPrice(p)+" per HD video";body.append(tag,title,hint,price,link,createDesignShareButton({name:p.title,href:"wedding-video.html?style="+encodeURIComponent(id)}));h.append(img,body);list.append(h);
  }
  count.textContent=cards.length===0?"No designs match. Try another search or tradition.":`${cards.length} ${cards.length===1?"design":"designs"} ready to preview`;
 }

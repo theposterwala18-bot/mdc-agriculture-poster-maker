@@ -19,7 +19,7 @@ const vc=fs.readFileSync("dist/wedding-collection.js","utf8");const video=vm.run
 test("every one of 302 gallery routes points at an actual template/style in its native editor, not a default fallback",()=>{
  const byCat={wedding:weddingTemplates,birthday:[...generic,...premiumDesigns.filter(t=>t.cat==="birthday")],bhog,path:pathInvitations,sale,agri,notice:[...announcementExamples,...premiumDesigns.filter(t=>t.cat==="notice")]};
  const sets={};for(const [cat,list] of Object.entries(byCat))sets[cat]=new Set(list.map(t=>t.id));
- for(const t of galleryTemplates.filter(t=>!t.id.startsWith("tpw-20261223-rich-"))){
+ for(const t of galleryTemplates.filter(t=>!/^tpw-202612(?:23|24)-rich-/.test(t.id))){
   const u=new URL(t.href,"https://theposterwala.in"),id=Number(u.searchParams.get("template"));
   if(t.cat==="video")assert(Object.hasOwn(video,u.searchParams.get("style")),t.id);
   else assert(sets[t.cat].has(id),t.id+" native template "+id+" missing");

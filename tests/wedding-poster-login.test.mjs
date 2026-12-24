@@ -93,10 +93,10 @@ for (const [page, script, version] of posterPages) {
     assert.ok(html.includes('auth.js?v=5.6.8'));
     if (page === 'universal-poster.html') {
       const [entry, rich] = await Promise.all([read('universal-poster-entry.js'), read('rich-approved-adapter.js')]);
-      assert.ok(html.includes('universal-poster-entry.js?v=1'));
+      assert.ok(html.includes('universal-poster-entry.js?v=2'));
       assert.ok(entry.includes(script + '?v=' + version));
       assert.match(entry, /!params\.has\("rich"\)/);
-      assert.ok(entry.includes('rich-approved-adapter.js?v=1'));
+      assert.ok(entry.includes('rich-approved-adapter.js?v=2'));
       assert.ok(rich.includes('poster-export.js?v=5.9.2'));
       assert.match(rich, /createPosterExportController\(/);
       assert.match(rich, /controller\.downloadPNG\(/);

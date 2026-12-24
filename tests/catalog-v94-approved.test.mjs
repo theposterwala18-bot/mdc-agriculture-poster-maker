@@ -15,8 +15,8 @@ const billing={wedding:"wedding",birthday:"general-invite",bhog:"death-bhog.html
 const clone=o=>JSON.parse(JSON.stringify(o));
 test("Only the 24 expressly approved designs, stable order, actual billing IDs and thumbnail routes",()=>{
  assert.deepEqual(approved.map(t=>t.id),approvedSuffixes.map(x=>"tpw-20261223-rich-"+x));
- assert.equal(new Set(galleryTemplates.map(t=>t.id)).size,326);
- assert.deepEqual(richApproved.map(t=>t.id),approved.map(t=>t.id));
+ assert.equal(new Set(galleryTemplates.map(t=>t.id)).size,333);
+ assert.deepEqual(richApproved.filter(t=>t.id.startsWith("tpw-20261223-rich-")).map(t=>t.id),approved.map(t=>t.id));
  for(const t of approved){
   const u=new URL(t.href,"https://theposterwala.in");
   assert.equal(u.pathname,"/universal-poster.html");
@@ -30,8 +30,8 @@ test("Only the 24 expressly approved designs, stable order, actual billing IDs a
   assert.equal(u.searchParams.has("template"),false);
  }
  const c=normalizeCuration(null),latest=orderedTemplates({cat:"all",sort:"latest"},c);
- assert.equal(latest.length,51);
- assert.deepEqual(latest.slice(0,24).map(t=>t.id),approved.map(t=>t.id));
+ assert.equal(latest.length,58);
+ assert.deepEqual(latest.slice(7,31).map(t=>t.id),approved.map(t=>t.id));
 });
 test("Revision-1 saved preferences and default 18 featured designs remain unchanged; Worker extends allowlist without schema migration",()=>{
  const current={...clone(initialGalleryCuration),revision:1};

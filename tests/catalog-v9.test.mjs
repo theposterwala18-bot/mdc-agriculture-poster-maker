@@ -12,10 +12,10 @@ test("every gallery entry has unique stable ID, actual local art and existing mo
   assert(!ids.has(t.id),t.id);ids.add(t.id);assert(fs.statSync(path.join(root,t.thumb)).size>0,t.thumb);
   const u=new URL(t.href,"https://theposterwala.in/");assert.equal(u.origin,"https://theposterwala.in");assert(fs.existsSync(path.join(root,u.pathname)),t.href);
   if(t.cat==="video"){assert(u.searchParams.get("style"));assert.equal(u.pathname,"/wedding-video.html");}
-  else if(t.id.startsWith("tpw-20261223-rich-")){assert.equal(u.pathname,"/universal-poster.html");assert.equal(u.searchParams.get("rich"),t.id);assert(u.searchParams.get("module"));}
+  else if(/^tpw-202612(?:23|24)-rich-/.test(t.id)){assert.equal(u.pathname,"/universal-poster.html");assert.equal(u.searchParams.get("rich"),t.id);assert(u.searchParams.get("module"));}
   else assert(Number.isInteger(Number(u.searchParams.get("template")))&&Number(u.searchParams.get("template"))>0,t.href);
  }
- assert.equal(ids.size,326);
+ assert.equal(ids.size,333);
 });
 test("Featured covers, module order and home shelf are independent of Latest",()=>{
  assert.equal(initial.cover.wedding,"w502");assert.equal(initial.cover.birthday,"v8-royal-gold");assert.equal(homeFeatured(initial).length,18);

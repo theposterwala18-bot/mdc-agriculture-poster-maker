@@ -8,6 +8,7 @@ on:
       - 'tests/**'
       - 'gallery-packs/**'
       - 'scripts/unpack-gallery-v9.mjs'
+      - 'scripts/generate-share*'
       - '.github/workflows/verify-v9-gallery.yml'
   workflow_dispatch:
 permissions:
@@ -21,4 +22,9 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/unpack-gallery-v9.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow==11.3.0
+      - run: node scripts/generate-share-pages.mjs
       - run: node --test tests/*.test.mjs

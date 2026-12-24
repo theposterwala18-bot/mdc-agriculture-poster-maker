@@ -1,3 +1,4 @@
+import {matchesCatalogSearch,templateSearchFields,normalizeSearch} from "./catalog-smart-search.js?v=1";
 import {galleryTemplates} from "./catalog-v9-data.js?v=3";
 import {initialGalleryCuration} from "./catalog-v9-default.js";
 export const categories=[
@@ -33,8 +34,8 @@ export function normalizeCuration(value){
  return out;
 }
 export function orderedTemplates(state,curation,all=galleryTemplates){
- const q=String(state.query||"").trim().toLowerCase();
- const rows=all.filter(t=>isPublicTemplate(t)&&(state.cat==="all"?state.sort==="latest"||t.cat!=="video":state.cat===t.cat)&&(!state.faith||state.faith==="all"||t.faith===state.faith)&&(!q||[t.name,t.terms,t.cat,t.faith,browseCategories.find(c=>c[0]===t.cat)?.[1],browseCategories.find(c=>c[0]===t.cat)?.[2]].join(" ").toLowerCase().includes(q)));
+ const q=normalizeSearch(state.query);
+ const rows=all.filter(t=>isPublicTemplate(t)&&(state.cat==="all"?state.sort==="latest"||Boolean(q)||t.cat!=="video":state.cat===t.cat)&&(!state.faith||state.faith==="all"||t.faith===state.faith)&&(!q||matchesCatalogSearch(state.query,templateSearchFields(t,browseCategories.find(c=>c[0]===t.cat)))));
  const rank=t=>{const i=curation.featured[t.cat]?.indexOf(t.id)??-1;return i<0?10000:i};
  if(state.sort==="latest")return rows.filter(t=>!!t.batch).sort((a,b)=>String(b.batch).localeCompare(String(a.batch)));
  if(state.sort==="featured"&&!q)return rows.filter(t=>rank(t)<10000).sort((a,b)=>rank(a)-rank(b));

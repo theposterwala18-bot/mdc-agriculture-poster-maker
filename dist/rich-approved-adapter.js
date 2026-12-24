@@ -1,4 +1,4 @@
-import {richApproved} from "./rich-approved-data.js?v=1";
+import {richApproved} from "./rich-approved-data.js?v=2";
 import {createPosterExportController} from "./poster-export.js?v=5.9.2";
 const W=1080,H=1620;
 const $=id=>document.getElementById(id);

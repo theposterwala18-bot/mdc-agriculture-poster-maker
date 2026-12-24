@@ -7,8 +7,8 @@ test("Retire only the 75 reviewed old wedding frames from public browsing, not t
  const hidden=galleryTemplates.filter(t=>!isPublicTemplate(t));
  assert.equal(hidden.length,75);
  assert(hidden.every(t=>t.cat==="wedding"&&t.faith==="classic"&&byId.get(t.id)?.href===t.href&&new URL(t.href,"https://theposterwala.in").searchParams.get("template")===t.id.slice(1)));
- assert.equal(galleryTemplates.length,326);
- assert.equal(publicGalleryTemplates.length,251);
+ assert.equal(galleryTemplates.length,333);
+ assert.equal(publicGalleryTemplates.length,258);
  const c=normalizeCuration(null);
  const rows=orderedTemplates({cat:"wedding",sort:"all"},c);
  assert.equal(rows.length,65);

@@ -1,0 +1,18 @@
+{
+  "count": 14,
+  "sha256": "08b8c2bbfaf95e8e65b193a2a41603a6c09460494c9b27f6c3ec261645954c0c",
+  "parts": [
+    {
+      "file": "rich-v95-00.part",
+      "sha256": "0f7d52a1fc4aaeef0ed6aead0a5e33ab6f04d6883fc23496885736b84ebb5e1e"
+    },
+    {
+      "file": "rich-v95-01.part",
+      "sha256": "7c50def68c82a6ff3fa7697d688a3773791b27b6f620f384eaaa4bcdd52e2cc3"
+    },
+    {
+      "file": "rich-v95-02.part",
+      "sha256": "6bd1c8966d3f325c25f92f3fb90c94bc7f453ab96732beceaefba792a6ce9e82"
+    }
+  ]
+}

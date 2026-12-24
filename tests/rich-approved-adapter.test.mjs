@@ -8,8 +8,9 @@ const expected=[
 'bhog-pearl-memorial','path-pearl-jaal','path-sage-folio','sale-couture-drop','sale-electric-blue','sale-warm-table','sale-monochrome-market','sale-violet-studio',
 'agri-fieldpro','agri-sunset-harvest','agri-graphite-specs','notice-red-carpet','notice-champagne-gala','notice-midnight-gold','notice-ironline-gym','notice-saffron-kitchen',
 'missing-clear-alert','animal-pet-home','animal-green-farm'].map(x=>'tpw-20261223-rich-'+x);
-test('rich editor contains exactly the explicitly approved 24 stable IDs',()=>{
-  assert.deepEqual(richApproved.map(x=>x.id),expected);assert.equal(byRichId.size,24);
+const newIds=["tpw-20261224-rich-path-amrit-dawn","tpw-20261224-rich-notice-olive-atelier","tpw-20261224-rich-notice-rose-quartz","tpw-20261224-rich-notice-fresh-care","tpw-20261224-rich-bhog-quiet-sky","tpw-20261224-rich-sale-grid-luxe","tpw-20261224-rich-sale-sonic-slice"];
+test('rich editor contains exactly the explicitly approved 31 stable IDs',()=>{
+  assert.deepEqual(richApproved.map(x=>x.id),[...newIds,...expected]);assert.equal(byRichId.size,31);
   for(const t of richApproved){
     const mapped={'agri-sale':'index.html',death:'death-bhog.html','general-sale':'general-sale.html'}[t.nativeModule]||t.nativeModule;
     assert.equal(t.billingModule,mapped);
@@ -26,7 +27,7 @@ test('legacy dispatch retains original editor and invalid rich query never reach
   assert.match(entry,/if\(!params.has\("rich"\)\)\{\s*await import\("\.\/universal-poster\.js\?v=5\.13\.0"\)/);
   assert.match(entry,/params.getAll\("module"\).length!==1\|\|params.get\("module"\)!==design.billingModule/);
   assert.match(entry,/document.body.dataset.richState="error"/);
-  assert.match(html,/src="universal-poster-entry.js\?v=1"/);
+  assert.match(html,/src="universal-poster-entry.js\?v=2"/);
   assert.doesNotMatch(html,/src="universal-poster.js/);
 });
 test('approved editor uses only existing gated PNG/PDF controller and blocks stale renders',()=>{

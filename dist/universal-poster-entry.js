@@ -19,12 +19,12 @@ if(!params.has("rich")){
     document.body.dataset.richState="error";
   };
   try{
-    const {byRichId}=await import("./rich-approved-data.js?v=1");
+    const {byRichId}=await import("./rich-approved-data.js?v=2");
     const design=byRichId.get(params.get("rich"));
     if(!design||params.getAll("rich").length!==1||params.getAll("module").length!==1||params.get("module")!==design.billingModule){
       fail("This approved design and its module do not match. Open it from the template gallery.");
     }else{
-      const {startRichApproved}=await import("./rich-approved-adapter.js?v=1");
+      const {startRichApproved}=await import("./rich-approved-adapter.js?v=2");
       await startRichApproved(design);
     }
   }catch(error){console.error("Rich design initialization failed",error);fail("The design did not load. Refresh or return to Templates.");}

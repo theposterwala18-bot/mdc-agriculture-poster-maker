@@ -24,10 +24,10 @@ test('rich editor contains exactly the explicitly approved 31 stable IDs',()=>{
 });
 test('legacy dispatch retains original editor and invalid rich query never reaches adapter',()=>{
   const entry=read('universal-poster-entry.js'),html=read('universal-poster.html');
-  assert.match(entry,/if\(!params.has\("rich"\)\)\{\s*await import\("\.\/universal-poster\.js\?v=5\.13\.0"\)/);
+  assert.match(entry,/if\(!params.has\("rich"\)\)\{\s*await import\("\.\/universal-poster\.js\?v=5\.13\.2"\)/);
   assert.match(entry,/params.getAll\("module"\).length!==1\|\|params.get\("module"\)!==design.billingModule/);
   assert.match(entry,/document.body.dataset.richState="error"/);
-  assert.match(html,/src="universal-poster-entry.js\?v=2"/);
+  assert.match(html,/src="universal-poster-entry.js\?v=4"/);
   assert.doesNotMatch(html,/src="universal-poster.js/);
 });
 test('approved editor uses only existing gated PNG/PDF controller and blocks stale renders',()=>{

@@ -1,5 +1,6 @@
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
-import { createModuleBackgroundController } from "./module-background.js?v=5.8.0";
+import { createModuleBackgroundController } from "./module-background.js?v=5.8.1";
 
 const canvas = document.getElementById("bhogPosterCanvas");
 const ctx = canvas.getContext("2d");
@@ -10,6 +11,7 @@ const W = 1080;
 const H = 1620;
 const FONT = '"Noto Sans Gurmukhi", "Raavi", sans-serif';
 let exportController;
+let draftUI;
 let backgroundController;
 
 function installStableTextAlignment(context) {
@@ -1463,6 +1465,7 @@ function downloadPoster() {
 }
 
 function resetApp() {
+  draftUI?.detach();
   state = cloneDefaults();
   backgroundController?.reset();
   document.getElementById("bhogSmartText").value = "";
@@ -1575,3 +1578,15 @@ exportController = createPosterExportController({
 });
 renderPoster();
 if (document.fonts?.ready) document.fonts.ready.then(renderPoster);
+
+const draftAnchor=document.querySelector(".bhog-preview-panel .toolbar-actions");
+draftUI=mountDraftEditor({anchor:draftAnchor,scope:"death",label:()=>"Death / Bhog · "+state.personName,template:()=>state.templateId,
+ capture:()=>({state,background:backgroundController.snapshotDraft(),format:exportController.format}),
+ restore:(data,id)=>{
+  const next=matchingState(data.state,cloneDefaults());
+  if(String(next.templateId)!==id||!templates.some(t=>t.id===next.templateId))throw Error("Saved template is unavailable");
+  backgroundController.restoreDraft(data.background);
+  state=next;updateFormFields();renderPoster();restoreDraftFormat(draftAnchor,data.format);
+ },
+ clear:resetApp
+});

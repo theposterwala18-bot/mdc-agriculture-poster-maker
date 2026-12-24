@@ -177,6 +177,17 @@ export function createModuleBackgroundController(options) {
 
   return {
     getCustomImage() { return state.customImage; },
+    snapshotDraft() { return {style:state.style,seed:state.seed,customImage:state.customImage,credit:state.credit,source:state.source}; },
+    restoreDraft(saved) {
+      if(!saved||!Number.isFinite(saved.seed)||typeof saved.style!=="string"||
+        ![...section.querySelectorAll("[data-module-bg]")].some(b=>b.dataset.moduleBg===saved.style)||
+        (saved.customImage!==null&&!(saved.customImage instanceof HTMLImageElement)))throw Error("Invalid saved background");
+      state.style=saved.style;state.seed=saved.seed;state.customImage=saved.customImage;
+      resetResults();state.credit=String(saved.credit||"");state.source=String(saved.source||"");
+      const credit=byId("SelectedCredit");credit.textContent=state.credit?"Selected image: "+state.credit:"";
+      try{const u=new URL(state.source);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.textContent=" — Source";a.target="_blank";a.rel="noopener noreferrer";credit.append(a)}}catch{}
+      refreshPicker();
+    },
     apply(context, width, height) {
       if (!state.customImage && state.style === "original") return;
       const snapshot = document.createElement("canvas"); snapshot.width = width; snapshot.height = height; snapshot.getContext("2d").drawImage(context.canvas, 0, 0);

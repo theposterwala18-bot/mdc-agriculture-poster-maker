@@ -62,7 +62,13 @@ export function installWeddingPngLayers(anchor,render){
  el("wedRemove").addEventListener("click",()=>{if(selected<0)return;layers.splice(selected,1);selected=Math.min(selected,layers.length-1);sync()});
  function swap(target){if(selected<0||target<0||target>=layers.length)return;[layers[selected],layers[target]]=[layers[target],layers[selected]];selected=target;sync()}
  el("wedUp").addEventListener("click",()=>swap(selected+1));el("wedDown").addEventListener("click",()=>swap(selected-1));
- return {draw(ctx,W,H){
+ return {
+ snapshotDraft(){return layers.map(l=>({...l}));},
+ restoreDraft(saved){
+  if(!Array.isArray(saved)||saved.length>8||saved.some(l=>!l||!(l.image instanceof HTMLImageElement)||typeof l.name!=="string"||![l.x,l.y,l.size,l.opacity].every(Number.isFinite)||l.x<0||l.x>1080||l.y<0||l.y>1620||l.size<5||l.size>110||l.opacity<15||l.opacity>100))throw Error("Invalid saved PNG layers");
+  layers.splice(0,layers.length,...saved);selected=layers.length-1;sync();
+ },
+ draw(ctx,W,H){
   for(const l of layers){const w=W*l.size/100,h=H*l.size/100;const scale=Math.min(w/l.image.naturalWidth,h/l.image.naturalHeight);const width=l.image.naturalWidth*scale,height=l.image.naturalHeight*scale;ctx.save();ctx.globalAlpha=l.opacity/100;ctx.drawImage(l.image,l.x-width/2,l.y-height/2,width,height);ctx.restore()}
  },reset(){layers.length=0;selected=-1;sync()}};
 }

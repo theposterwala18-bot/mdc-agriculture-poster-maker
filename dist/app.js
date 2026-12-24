@@ -1,6 +1,7 @@
+import {mountDraftEditor,matchingState,restoreDraftFormat,mountSavedDesignsHome} from "./saved-designs.js?v=1";
 import { modulePreviewMarkup } from "./module-thumbnails.js?v=2";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
-import { createModuleBackgroundController } from "./module-background.js?v=5.8.0";
+import { createModuleBackgroundController } from "./module-background.js?v=5.8.1";
 
 const canvas = document.getElementById("posterCanvas");
 const ctx = canvas.getContext("2d");
@@ -11,6 +12,7 @@ const W = 1080;
 const H = 1620;
 const FONT = '"Noto Sans Gurmukhi", "Raavi", sans-serif';
 let exportController;
+let draftUI;
 let backgroundController;
 
 function installStableTextAlignment(context) {
@@ -254,6 +256,7 @@ function openModule(moduleId) {
 }
 
 function showModuleHub() {
+  draftUI?.detach();
   document.getElementById("workspaceBackButton").hidden=true;
   document.getElementById("posterWorkspace").classList.add("is-hidden");
   document.getElementById("moduleHub").classList.remove("is-hidden");
@@ -1700,6 +1703,7 @@ function downloadPoster() {
 }
 
 function resetApp() {
+  draftUI?.detach();
   state = cloneDefaults();
   backgroundController?.reset();
   document.getElementById("smartText").value = "";
@@ -1865,3 +1869,18 @@ if(galleryQuery.get("module")==="agri-sale"){
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(renderPoster);
 }
+
+const agriDraftAnchor=document.querySelector(".preview-panel .toolbar-actions");
+draftUI=mountDraftEditor({anchor:agriDraftAnchor,scope:"agri-sale",label:()=>"Agri Sale · "+state.title,template:()=>state.templateId,
+ canSave:()=>!state.items.some(i=>i.processing),
+ capture:()=>({state:{...state,items:state.items.map(i=>({...i,processing:false,sourceFile:i.sourceFile||null}))},background:backgroundController.snapshotDraft(),format:exportController.format}),
+ restore:(data,id)=>{
+  const model=cloneDefaults();model.items[0].sourceFile=null;model.items[0].processing=false;
+  const next=matchingState(data.state,model);
+  if(String(next.templateId)!==id||!templates.some(t=>t.id===next.templateId)||!Object.hasOwn(themes,next.theme)||!Number.isInteger(next.featuredItemIndex)||next.featuredItemIndex<0||next.featuredItemIndex>=next.items.length)throw Error("Saved template is unavailable");
+  backgroundController.restoreDraft(data.background);state=next;
+  updateFormFields();renderItemEditors();renderContactEditors();renderPoster();restoreDraftFormat(agriDraftAnchor,data.format);
+ },
+ clear:resetApp
+});
+mountSavedDesignsHome(document.querySelector(".compact-gallery-toolbar"));

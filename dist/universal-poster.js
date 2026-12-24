@@ -1,3 +1,4 @@
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
 import {premiumDesigns} from "./premium-v9-data.js?v=1";
 import {renderPremiumV9,premiumAsset} from "./premium-v9-render.js?v=1";
 import { pathInvitations, pathArtStatus, drawPathInvitation } from "./path-invitations.js?v=1";
@@ -7,9 +8,9 @@ import {announcementExamples,drawAnnouncementExample} from "./ref-announcement.j
 import {richPosterStatus} from "./wedding-rich-posters.js?v=2";
 import { referenceWeddingSvg } from "./wedding-reference-library.js";
 import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js?v=rich2";
-import { installWeddingPngLayers } from "./wedding-png-layers.js?v=1.1.0";
+import { installWeddingPngLayers } from "./wedding-png-layers.js?v=1.1.1";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
-import { createModuleBackgroundController } from "./module-background.js?v=5.8.0";
+import { createModuleBackgroundController } from "./module-background.js?v=5.8.1";
 
 const canvas = document.getElementById("universalCanvas");
 const ctx = canvas.getContext("2d");
@@ -19,6 +20,7 @@ const W = 1080;
 const H = 1620;
 const FONT = '"Noto Sans Gurmukhi", "Raavi", sans-serif';
 let exportController;
+let draftUI;
 let backgroundController;
 
 function field(key, label, value, aliases = [], type = "text", wide = false) {
@@ -631,7 +633,7 @@ function downloadPoster() {
   }
   renderPoster();exportController.downloadPNG();
 }
-function resetPoster() { state = makeState(); weddingPngEditor?.reset(); backgroundController?.reset(); localStorage.removeItem(`mdc-draft-${moduleId}`); renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); syncPremiumControls();renderPoster(); showToast("ਨਵਾਂ poster ready ਹੈ।"); }
+function resetPoster() { draftUI?.detach(); state = makeState(); weddingPngEditor?.reset(); backgroundController?.reset(); localStorage.removeItem(`mdc-draft-${moduleId}`); renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); syncPremiumControls();renderPoster(); showToast("ਨਵਾਂ poster ready ਹੈ।"); }
 function syncRanges() { [["primaryScale", Math.round(state.primaryScale * 100), "primaryScaleValue", "%"], ["primaryX", state.primaryX, "primaryXValue", ""], ["primaryY", state.primaryY, "primaryYValue", ""], ["universalLogoScale", Math.round(state.logoScale * 100), "universalLogoScaleValue", "%"]].forEach(([id, value, output, suffix]) => { document.getElementById(id).value = value; document.getElementById(output).textContent = `${value}${suffix}`; }); }
 
 function initialize() {
@@ -682,3 +684,20 @@ exportController = createPosterExportController({
 applyGallerySelection();
 initialize();
 if (document.fonts?.ready) document.fonts.ready.then(renderPoster);
+
+const universalDraftAnchor=document.querySelector(".universal-preview .toolbar-actions");
+draftUI=mountDraftEditor({anchor:universalDraftAnchor,scope:"universal:"+moduleId,label:()=>config.name.replace(" Poster Maker","")+" · "+state.title,template:()=>state.templateId,
+ capture:()=>({state,background:backgroundController.snapshotDraft(),layers:weddingPngEditor?.snapshotDraft()||[],language:weddingLang,filter:weddingFilter,format:exportController.format}),
+ restore:(data,id)=>{
+  const next=matchingState(data.state,makeState());
+  if(String(next.templateId)!==id||!templates.some(t=>t.id===next.templateId&&(moduleId==="wedding"?weddingTemplates.includes(t):!weddingTemplates.includes(t)&&(!t.modules||t.modules.includes(moduleId)))))throw Error("Saved template is unavailable");
+  if(moduleId==="wedding"&&(!weddingTemplates.some(t=>t.id===next.templateId)||!weddingLanguages.some(([lang])=>lang===data.language)||!Object.hasOwn(ceremonyHeadings,next.weddingTradition)))throw Error("Saved wedding design is unavailable");
+  backgroundController.restoreDraft(data.background);
+  if(moduleId==="wedding"){
+   weddingLang=data.language;weddingFilter=weddingCategories.some(([cat])=>cat===data.filter)?data.filter:"all";
+   weddingPngEditor.restoreDraft(data.layers);document.getElementById("weddingLanguage").value=weddingLang;document.getElementById("weddingCategory").value=weddingFilter;document.getElementById("weddingTradition").value=next.weddingTradition;
+  }
+  state=next;renderFields();updateTemplateButton();renderTemplateMenu();updatePhotoCards();syncRanges();syncPremiumControls();renderPoster();restoreDraftFormat(universalDraftAnchor,data.format);
+ },
+ clear:resetPoster
+});

@@ -4,7 +4,7 @@ import {readFileSync as read} from 'node:fs';
 import {HD_MODELS} from '../dist/portrait-hd-models.js';
 const get=p=>read('dist/'+p,'utf8');
 test('all creative photo upload editors opt in; original document workflows do not',()=>{
- for(const p of ['index','universal-poster','general-sale','death-bhog','wedding-video','resume-maker','passport-photo','image-format-converter'])assert.match(get(p+'.html'),/photo-cutout-controls\.js\?v=2/);
+ for(const p of ['index','universal-poster','general-sale','death-bhog','wedding-video','resume-maker','passport-photo','image-format-converter'])assert.match(get(p+'.html'),/photo-cutout-controls\.js\?v=3/);
  for(const p of ['aadhaar-print','card-page-maker','pdf-tools','pdf-text-editor','custom-service'])assert.doesNotMatch(get(p+'.html'),/photo-cutout-controls\.js/);
  assert.match(get('tools.html'),/href="cutout-studio.html"/);assert.match(get('smart-image-studio.html'),/id="studioCutout"/);
  assert.match(get('photo-cutout-controls.js'),/input\.dispatchEvent\(new Event\("change"/);

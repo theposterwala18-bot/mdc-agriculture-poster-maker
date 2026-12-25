@@ -14,17 +14,18 @@ export function requestMask(mode,obj,onStatus=()=>{},signal){
   const end=(fn,arg)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener("abort",abort);worker?.terminate();current=null;fn(arg)};
   const abort=()=>end(reject,Error("Cancelled."));
   if(signal?.aborted){abort();return}
-  try{worker=new Worker(new URL("./portrait-hd-worker.js?v=1",import.meta.url))}catch(e){end(reject,e);return}
+  try{worker=new Worker(new URL("./portrait-hd-worker.js?v=2",import.meta.url))}catch(e){end(reject,e);return}
   current=worker;signal?.addEventListener("abort",abort,{once:true});
   timer=setTimeout(()=>end(reject,Error("AI took too long. Try Mobile quality or use the original photo.")),240000);
   worker.onerror=()=>end(reject,Error("AI could not load. Check your connection or use the original photo."));
-  worker.onmessage=({data})=>{if(data.status)onStatus(data.status);else if(data.error)end(reject,Error(data.error));else if(data.result)end(resolve,data)};
+  worker.onmessage=({data})=>{if(data.status)onStatus(data.status,data.progress);else if(data.error)end(reject,Error(data.error));else if(data.result)end(resolve,data)};
   worker.postMessage({mode,width:obj.w,height:obj.h,rgba:obj.rgba},[obj.rgba.buffer]);
  });
 }
 export async function cutoutPhoto(file,mode,onStatus,signal,maxBytes=8000000){
  const image=await decodePhoto(file);if(signal?.aborted)throw Error("Cancelled.");
  const r=await requestMask(mode,hdInput(image,mode),onStatus,signal);
+ onStatus?.("Finishing photo…",94);
  const mask=makeCanvas(r.width,r.height);ctx(mask).putImageData(new ImageData(r.result,r.width,r.height),0,0);
  // Limit editor memory without cropping; fit within upload limits (original retained on disk).
  let scale=Math.min(1,2048/Math.max(image.naturalWidth,image.naturalHeight));

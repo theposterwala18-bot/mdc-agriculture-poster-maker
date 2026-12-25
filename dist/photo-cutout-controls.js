@@ -1,4 +1,4 @@
-import {openCutout} from "./photo-cutout-dialog.js?v=2";
+import {openCutout} from "./photo-cutout-dialog.js?v=3";
 const rules={
  "index.html":"#leftLogoInput,#rightLogoInput,#itemsEditor input[data-item-file],input[id$=BackgroundInput]",
  "universal-poster.html":"#primaryPhotoInput,#secondaryPhotoInput,#universalLogoInput,[data-rich-photo],#weddingPngFile,input[id$=BackgroundInput]",

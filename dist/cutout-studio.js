@@ -1,10 +1,11 @@
 import {HD_MODELS,defaultHD} from "./portrait-hd-models.js?v=1";
+import {preparePhoto,PHOTO_ACCEPT} from "./photo-input-prep.js?v=1";
 import {hdInput,requestMask} from "./photo-cutout-engine.js?v=1";
 import {targetSize,encodeLargePng} from "./cutout-png.js?v=1";
 const $=id=>document.getElementById(id);
 const state={original:null,source:null,mask:null,modified:false,busy:false,name:"photo",strokes:[],stroke:null,download:null,display:null,background:null};
 const read=id=>$(id).value;
-$("model").value=defaultHD();
+$("model").value=defaultHD();$("photo").accept=PHOTO_ACCEPT;$("backFile").accept=PHOTO_ACCEPT;
 function flag(text,bad=false){$("status").textContent=text;$("status").classList.toggle("error",bad);}
 function lock(b){
  state.busy=b;
@@ -18,13 +19,12 @@ function clearDownload(){
 function canvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 function context(c){const ctx=c.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error("This device cannot allocate the image preview.");return ctx;}
 function fromPixels(w,h,rgba){const c=canvas(w,h);context(c).putImageData(new ImageData(rgba,w,h),0,0);return c;}
-function load(file){
- if(!file||file.size<1||file.size>20*1024*1024)throw Error("Choose a photo under 20 MB.");
- if(!/\.(jpe?g|webp|png)$/i.test(file.name)&&!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error("Choose JPG, PNG or WebP.");
+async function load(file){
+ const p=await preparePhoto(file,{maxEdge:10000,maxPixels:24_000_000,maxBytes:20*1024*1024,resizeEdge:4096,resizePixels:12_000_000,onStatus:flag});
  return new Promise((resolve,reject)=>{
-  const url=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{if(im.naturalWidth*im.naturalHeight>24_000_000){URL.revokeObjectURL(url);reject(Error("Choose a photo under 24 megapixels."));}else resolve({im,url,w:im.naturalWidth,h:im.naturalHeight});};
-  im.onerror=()=>{URL.revokeObjectURL(url);reject(Error("This image could not be opened."));};im.src=url;
+  const url=URL.createObjectURL(p.file),im=new Image();
+  im.onload=()=>resolve({im,url,w:im.naturalWidth,h:im.naturalHeight,optimized:p.optimized});
+  im.onerror=()=>{URL.revokeObjectURL(url);reject(Error("This prepared photo could not be opened."));};im.src=url;
  });
 }
 function input(mode){
@@ -103,15 +103,15 @@ function render(){
 }
 $("photo").onchange=async e=>{
  const f=e.target.files?.[0];if(!f||state.busy)return;
- lock(true);
+ clearDownload();lock(true);
  try{
   const photo=await load(f);
   clearDownload();if(state.original?.url)URL.revokeObjectURL(state.original.url);
-  state.original=photo;state.source=photo;state.name=f.name.replace(/\.[^.]+$/,"").replace(/[^\p{L}\p{N}_. -]/gu,"_").slice(0,70)||"photo";
+  state.original=photo;state.source=photo;$("resolution").querySelector('option[value="0"]').textContent=photo.optimized?"Prepared photo dimensions":"Original dimensions";state.name=f.name.replace(/\.[^.]+$/,"").replace(/[^\p{L}\p{N}_. -]/gu,"_").slice(0,70)||"photo";
   state.mask=null;state.strokes=[];state.stroke=null;$("refine").hidden=true;
   $("original").src=photo.url;$("original").hidden=false;
-  render();flag("Photo ready. Edit it or choose an export size.");
- }catch(err){flag(err.message,true);}
+  render();flag(photo.optimized?("Photo optimized automatically to "+photo.w+" × "+photo.h+" px. Original file unchanged."): "Photo ready. Edit it or choose an export size.");
+ }catch(err){flag(err.message+(state.source?" Previous photo kept.":""),true);}
  finally{lock(false);e.target.value="";}
 };
 $("cut").onclick=async()=>{

@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="universal-poster.css?v=5.13.0" />
+    <link rel="stylesheet" href="universal-poster.css?v=5.13.1" />
     <link rel="stylesheet" href="wedding-studio.css?v=1.0.0" />
     <link rel="stylesheet" href="wedding-rich-posters.css?v=2" />
     <link rel="stylesheet" href="wedding-png-layers.css?v=1.1.0" />
@@ -111,6 +111,7 @@
               <button class="secondary-button" id="removeUniversalLogo" type="button">Logo ਹਟਾਓ</button>
             </div>
             <div class="universal-image-controls">
+              <div class="tpw-placement-mode"><label for="primaryPlacementMode">Photo Position</label><select id="primaryPlacementMode"><option value="default">Default · Template Fit</option><option value="manual">Manual · Free Position</option></select><button class="secondary-button" id="resetPrimaryPlacement" type="button">Reset Position</button><p id="primaryPlacementHint" hidden>Place the main photo anywhere, including beyond the poster edges. Zoom 10–1000%. Photo stays above the design. · ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਸੈਟ ਕਰੋ।</p></div>
               <label class="range-control"><span>ਮੁੱਖ Photo Size <output id="primaryScaleValue">100%</output></span><input id="primaryScale" type="range" min="60" max="180" value="100" /></label>
               <label class="range-control"><span>Photo Left / Right <output id="primaryXValue">0</output></span><input id="primaryX" type="range" min="-180" max="180" value="0" /></label>
               <label class="range-control"><span>Photo Up / Down <output id="primaryYValue">0</output></span><input id="primaryY" type="range" min="-180" max="180" value="0" /></label>
@@ -146,7 +147,7 @@
     <script type="module" src="analytics-config.js"></script>
     <script type="module" src="analytics.js"></script>
     <script type="module" src="public-counter.js?v=owner-only-1"></script>
-    <script type="module" src="universal-poster-entry.js?v=5"></script>
+    <script type="module" src="universal-poster-entry.js?v=6"></script>
     <script src="./site-notice.js?v=1.0.0" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
 <script type="module" src="./photo-cutout-controls.js?v=3"></script>

@@ -1,3 +1,4 @@
+import {queueManualPhoto} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 import { illustratedWeddingSets } from "./wedding-faith-static-catalog.js?v=1";
 // Original illustrated artwork with editable canvas type. Wedding module only.
@@ -146,7 +147,8 @@ export function drawRichWeddingPoster(ctx,state,t,customBackground,refresh,drawP
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,p.soft);grad.addColorStop(.55,"#fffaf0");grad.addColorStop(1,p.accent+"42");
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
  }
- if(state.primaryPhoto?.naturalWidth&&hasPhotoAlpha(state.primaryPhoto)){
+ if(queueManualPhoto(ctx,state.primaryPhoto,306,1055,468,455)){/* Manual layer is painted last. */}
+ else if(state.primaryPhoto?.naturalWidth&&hasPhotoAlpha(state.primaryPhoto)){
   drawTransparentPhoto(ctx,state.primaryPhoto,306,1055,468,455,Number(state.primaryScale)||1,Number(state.primaryX)||0,Number(state.primaryY)||0);
  }else if(state.primaryPhoto?.naturalWidth){
   const plate=ctx.createRadialGradient(540,1316,145,540,1316,370);

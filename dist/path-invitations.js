@@ -1,3 +1,4 @@
+import {queueManualPhoto} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 const soft="#fff9ed";
 const entries=[
@@ -75,6 +76,7 @@ function cover(ctx,im,x,y,w,h,zoom=1,dx=0,dy=0){
 }
 function medallion(ctx,im,x,y,w,h,line,zoom=1,dx=0,dy=0){
  if(!im?.naturalWidth)return;
+ if(queueManualPhoto(ctx,im,x,y,w,h))return;
  if(hasPhotoAlpha(im)){drawTransparentPhoto(ctx,im,x,y,w,h,zoom,dx,dy);return;}
  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,Math.min(22,w/6));ctx.clip();cover(ctx,im,x,y,w,h,zoom,dx,dy);ctx.restore();
  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,Math.min(22,w/6));ctx.lineWidth=4;ctx.strokeStyle=line;ctx.stroke();ctx.restore();

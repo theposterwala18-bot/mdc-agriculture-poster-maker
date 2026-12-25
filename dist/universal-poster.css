@@ -79,3 +79,12 @@
 
 /* V9 special templates: HTML hidden controls are intentionally unavailable only on these layouts. */
 #secondaryPhotoCard[hidden],#universalLogoCard[hidden],#removeSecondaryPhoto[hidden],#removeUniversalLogo[hidden],[data-premium-v9-hide][hidden],.module-media-tools[hidden],details[hidden]{display:none!important}
+
+/* Compact, accessible positioning mode, matched to editor theme. */
+.tpw-placement-mode{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end}
+.tpw-placement-mode label{grid-column:1/-1;font-size:13px;font-weight:750}
+.tpw-placement-mode select,.tpw-placement-mode button{min-height:44px;min-width:0;max-width:100%;font-size:13px}
+.tpw-placement-mode select{width:100%;border:1px solid #bd94aa;border-radius:9px;color:#64143b;background:#fff;padding:8px}
+.tpw-placement-mode p{grid-column:1/-1;margin:0;font-size:12px;color:#745366}
+.tpw-placement-mode p[hidden]{display:none!important}
+@media(max-width:400px){.tpw-placement-mode{grid-template-columns:1fr}.tpw-placement-mode button{width:100%}}

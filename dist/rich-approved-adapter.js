@@ -1,3 +1,4 @@
+import {validPlacement,MANUAL_LIMITS,DEFAULT_LIMITS} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha} from "./photo-alpha.js?v=1";
 import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=2";
 import {richApproved} from "./rich-approved-data.js?v=2";
@@ -112,7 +113,7 @@ export async function startRichApproved(design){
     if(pdf)pdf.disabled=block;
     if(size)size.disabled=block;
     reset.disabled=busy;
-    for(const input of panel.querySelectorAll("input,textarea,button"))if(input!==reset)input.disabled=busy;
+    for(const input of panel.querySelectorAll("input,textarea,button,select"))if(input!==reset)input.disabled=busy;
     document.body.dataset.richState=renderError?"error":busy?"exporting":block?"loading":"ready";
   }
   function fieldWidth(node){
@@ -167,16 +168,18 @@ export async function startRichApproved(design){
     }
   }
   function applyPhotoTransform(p){
-    const s=p.scale/100,b=p.base;
-    const w=b.w*s,h=b.h*s;
-    p.node.setAttribute("x",String(b.x+(b.w-w)/2+p.x));
-    p.node.setAttribute("y",String(b.y+(b.h-h)/2+p.y));
-    p.node.setAttribute("width",String(w));p.node.setAttribute("height",String(h));
+    p.refreshAppearance?.();
+    const manual=p.mode==="manual",scale=manual?p.manualScale:p.scale,x=manual?p.manualX:p.x,y=manual?p.manualY:p.y;
+    const b=p.base,s=scale/100,w=b.w*s,h=b.h*s,node=manual?p.overlay:p.node;
+    node.setAttribute("x",String(b.x+(b.w-w)/2+x));
+    node.setAttribute("y",String(b.y+(b.h-h)/2+y));
+    node.setAttribute("width",String(w));node.setAttribute("height",String(h));
   }
+  const manualKey=key=>"manual"+key[0].toUpperCase()+key.slice(1);
   function slider(slot,p,label,key,min,max){
     const l=makeElement("label","rich-photo-slider"),line=makeElement("span"),out=makeElement("output","",String(p[key])+(key==="scale"?"%":""));line.append(makeElement("span","",label),out);
     const input=makeElement("input");input.type="range";input.min=String(min);input.max=String(max);input.value=String(p[key]);input.setAttribute("aria-label",slot.label+" "+label);
-    input.oninput=()=>{if(busy)return;p[key]=clamp(Number(input.value),min,max);out.textContent=String(p[key])+(key==="scale"?"%":"");applyPhotoTransform(p);schedule()};
+    input.oninput=()=>{if(busy)return;const manual=p.mode==="manual",k=manual?manualKey(key):key,[lo,hi]=(manual?MANUAL_LIMITS:DEFAULT_LIMITS)[key];p[k]=clamp(Number(input.value),lo,hi);p.syncRanges();applyPhotoTransform(p);schedule()};
     l.append(line,input);return {el:l,input,out};
   }
   function buildPhotos(){
@@ -184,7 +187,7 @@ export async function startRichApproved(design){
     for(const slot of design.photos){
       const node=artwork.querySelector('[data-photo="'+slot.id+'"]'),bg=artwork.querySelector('[data-photo-bg="'+slot.id+'"]');
       const base={x:+node.getAttribute("x"),y:+node.getAttribute("y"),w:+node.getAttribute("width"),h:+node.getAttribute("height")};
-      const p={node,bg,base,original:node.getAttribute("href"),bgOriginal:bg?.getAttribute("href"),scale:100,x:0,y:0};photoStates.set(slot.id,p);
+      const p={node,bg,base,original:node.getAttribute("href"),bgOriginal:bg?.getAttribute("href"),scale:100,x:0,y:0,mode:"default",manualScale:100,manualX:0,manualY:0};photoStates.set(slot.id,p);
       const card=makeElement("div","rich-photo-slot"),head=makeElement("h3","",slot.label),input=makeElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.dataset.richPhoto=slot.id;input.setAttribute("aria-label","Upload "+slot.label);
       const buttons=makeElement("div","rich-photo-actions"),restore=makeElement("button","secondary-button","Restore demo"),remove=makeElement("button","secondary-button","Remove photo");restore.type=remove.type="button";buttons.append(restore,remove);
       const ranges=[slider(slot,p,"Size","scale",60,180),slider(slot,p,"Left / Right","x",-180,180),slider(slot,p,"Up / Down","y",-180,180)];
@@ -199,17 +202,33 @@ export async function startRichApproved(design){
       const frameNodes=[node.previousElementSibling,node.nextElementSibling].filter(el=>sameGeometry(el,clip));
       if(design.id==="tpw-20261223-rich-bhog-pearl-memorial"&&node.previousElementSibling?.localName==="circle")frameNodes.push(node.previousElementSibling);
       if(design.id==="tpw-20261223-rich-bday-pink-keepsake"&&node.previousElementSibling?.localName==="rect")frameNodes.push(node.previousElementSibling);
-      const initial={clip:node.getAttribute("clip-path"),aspect:node.getAttribute("preserveAspectRatio"),bgDisplay:bg?.getAttribute("display"),frames:frameNodes.map(el=>[el,el.getAttribute("display")])};
+      const initial={display:node.getAttribute("display"),clip:node.getAttribute("clip-path"),aspect:node.getAttribute("preserveAspectRatio"),bgDisplay:bg?.getAttribute("display"),frames:frameNodes.map(el=>[el,el.getAttribute("display")])};
       const attr=(el,k,v)=>{if(v==null)el.removeAttribute(k);else el.setAttribute(k,v)};
+      const overlay=document.createElementNS("http://www.w3.org/2000/svg","image");overlay.setAttribute("preserveAspectRatio","xMidYMid meet");overlay.setAttribute("display","none");artwork.append(overlay);p.overlay=overlay;p.alpha=false;
+      const refreshAppearance=()=>{
+        const manual=p.mode==="manual",free=manual||p.alpha;
+        attr(node,"display",manual?"none":initial.display);
+        attr(overlay,"display",manual?null:"none");
+        if(manual)overlay.setAttribute("href",node.getAttribute("href"));else overlay.removeAttribute("href");
+        if(bg)attr(bg,"display",free?"none":initial.bgDisplay);
+        attr(node,"clip-path",free?null:initial.clip);
+        attr(node,"preserveAspectRatio",free?"xMidYMid meet":initial.aspect);
+        for(const [el,display] of initial.frames)attr(el,"display",free?"none":display);
+      };
+      p.refreshAppearance=refreshAppearance;
       const setPhoto=(src,bgSrc=src,alpha=false)=>{
-        node.setAttribute("href",src);
-        if(bg){bg.setAttribute("href",bgSrc||src);attr(bg,"display",alpha?"none":initial.bgDisplay)}
-        attr(node,"clip-path",alpha?null:initial.clip);
-        attr(node,"preserveAspectRatio",alpha?"xMidYMid meet":initial.aspect);
-        for(const [el,display] of initial.frames)attr(el,"display",alpha?"none":display);
+        node.setAttribute("href",src);p.alpha=alpha;
+        if(bg)bg.setAttribute("href",bgSrc||src);
+        refreshAppearance();
       };
       p.setPhoto=setPhoto;
-      const resetPhoto=()=>{p.scale=100;p.x=p.y=0;applyPhotoTransform(p);for(const [i,key] of ["scale","x","y"].entries()){ranges[i].input.value=String(p[key]);ranges[i].out.textContent=String(p[key])+(key==="scale"?"%":"");}};
+      const modeRow=makeElement("div","tpw-placement-mode"),modeLabel=makeElement("label","","Photo Position"),modeSelect=makeElement("select"),modeReset=makeElement("button","secondary-button","Reset Position"),hint=makeElement("p","","Place anywhere, beyond the edges too. Zoom 10–1000%. Photo stays above the design.");
+      modeSelect.id="rich-position-"+slot.id;modeLabel.htmlFor=modeSelect.id;modeSelect.add(new Option("Default · Template Fit","default"));modeSelect.add(new Option("Manual · Free Position","manual"));modeReset.type="button";modeRow.append(modeLabel,modeSelect,modeReset,hint);
+      p.syncRanges=()=>{const manual=p.mode==="manual";modeSelect.value=p.mode;hint.hidden=!manual;for(const [i,key] of ["scale","x","y"].entries()){const range=ranges[i],k=manual?manualKey(key):key,[lo,hi]=(manual?MANUAL_LIMITS:DEFAULT_LIMITS)[key];range.input.min=lo;range.input.max=hi;range.input.value=String(p[k]);range.out.textContent=String(p[k])+(key==="scale"?"%":"")}};
+      const resetPhoto=()=>{p.scale=100;p.x=p.y=0;p.manualScale=100;p.manualX=p.manualY=0;p.syncRanges();applyPhotoTransform(p)};
+      modeSelect.onchange=()=>{if(busy)return;p.mode=modeSelect.value==="manual"?"manual":"default";p.syncRanges();applyPhotoTransform(p);schedule()};
+      modeReset.onclick=()=>{if(busy)return;if(p.mode==="manual"){p.manualScale=100;p.manualX=p.manualY=0}else{p.scale=100;p.x=p.y=0}p.syncRanges();applyPhotoTransform(p);schedule()};
+      p.syncRanges();
       restore.onclick=()=>{if(busy)return;pendingUploads.delete(slot.id);input.value="";setPhoto(p.original,p.bgOriginal);resetPhoto();schedule()};
       remove.onclick=()=>{if(busy)return;pendingUploads.delete(slot.id);input.value="";setPhoto(transparent);resetPhoto();schedule()};
       input.onchange=async()=>{
@@ -219,7 +238,7 @@ export async function startRichApproved(design){
         catch(error){if(pendingUploads.get(slot.id)!==token)return;input.value="";showToast(error.message||"Photo could not be read");}
         finally{if(pendingUploads.get(slot.id)===token){pendingUploads.delete(slot.id);schedule();}}
       };
-      card.append(head,input,buttons,...ranges.map(r=>r.el));photoGrid.append(card);
+      card.append(head,input,buttons,modeRow,...ranges.map(r=>r.el));photoGrid.append(card);
     }
   }
   function buildFields(){
@@ -260,13 +279,13 @@ export async function startRichApproved(design){
   setTemplateMenu();replaceDraft();
   draftUI=mountDraftEditor({anchor:toolbar,scope:"rich:"+design.billingModule+":"+design.id,label:()=>design.name+(fieldEls.size?" · "+[...fieldEls.values()][0].textContent:""),template:()=>design.id,
     canSave:()=>ready&&!busy&&!pendingUploads.size,
-    capture:()=>({fields:Object.fromEntries([...fieldEls].map(([id,node])=>[id,node.textContent])),photos:[...photoStates].map(([id,p])=>({id,src:p.node.getAttribute("href")===p.original?null:p.node.getAttribute("href"),bg:p.bg&&p.bg.getAttribute("href")!==p.bgOriginal?p.bg.getAttribute("href"):null,scale:p.scale,x:p.x,y:p.y})),format:controller?.format||"social"}),
+    capture:()=>({fields:Object.fromEntries([...fieldEls].map(([id,node])=>[id,node.textContent])),photos:[...photoStates].map(([id,p])=>({id,src:p.node.getAttribute("href")===p.original?null:p.node.getAttribute("href"),bg:p.bg&&p.bg.getAttribute("href")!==p.bgOriginal?p.bg.getAttribute("href"):null,scale:p.scale,x:p.x,y:p.y,mode:p.mode,manualScale:p.manualScale,manualX:p.manualX,manualY:p.manualY})),format:controller?.format||"social"}),
     restore:async(data,id,stillCurrent=()=>true)=>{
       if(id!==design.id||!data.fields||!Array.isArray(data.photos)||data.photos.length!==design.photos.length)throw Error("Saved design is unavailable");
       const allowed=s=>s===null||s===transparent||typeof s==="string"&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
       if(design.fields.some(f=>typeof data.fields[f.id]!=="string"||data.fields[f.id].length>160))throw Error("Saved text is invalid");
       const map=new Map(data.photos.map(p=>[p.id,p]));
-      if(design.photos.some(({id})=>{const p=map.get(id);return !p||!allowed(p.src)||!allowed(p.bg)||![p.scale,p.x,p.y].every(Number.isFinite)||p.scale<60||p.scale>180||Math.abs(p.x)>180||Math.abs(p.y)>180}))throw Error("Saved photo is invalid");
+      if(design.photos.some(({id})=>{const p=map.get(id);return !p||!allowed(p.src)||!allowed(p.bg)||![p.scale,p.x,p.y].every(Number.isFinite)||!validPlacement("default",p.scale,p.x,p.y)||!["default","manual"].includes(p.mode??"default")||!validPlacement("manual",p.manualScale??100,p.manualX??0,p.manualY??0)}))throw Error("Saved photo is invalid");
       // Read saved cutout pixels first; no partial mutation on invalid/resumed file.
       const alphaById=new Map(await Promise.all([...photoStates].map(async([id,p])=>{
         const saved=map.get(id);return [id,saved.src!=null&&hasPhotoAlpha(await decodeImage(saved.src))];
@@ -274,8 +293,7 @@ export async function startRichApproved(design){
       if(!stillCurrent())throw Error("Design not restored because the editor or account changed.");
       for(const f of design.fields){fieldEls.get(f.id).textContent=data.fields[f.id];fields.querySelector('[data-rich-field="'+f.id+'"]').value=data.fields[f.id]}
       for(const [id,p] of photoStates){const saved=map.get(id),src=saved.src??p.original;
-        const alpha=alphaById.get(id);p.setPhoto(src,saved.bg??p.bgOriginal,alpha);p.scale=saved.scale;p.x=saved.x;p.y=saved.y;applyPhotoTransform(p);
-        for(const [i,key] of ["scale","x","y"].entries()){p.ranges[i].input.value=String(p[key]);p.ranges[i].out.textContent=String(p[key])+(key==="scale"?"%":"")}
+        const alpha=alphaById.get(id);p.setPhoto(src,saved.bg??p.bgOriginal,alpha);p.scale=saved.scale;p.x=saved.x;p.y=saved.y;p.mode=saved.mode??"default";p.manualScale=saved.manualScale??100;p.manualX=saved.manualX??0;p.manualY=saved.manualY??0;p.syncRanges();applyPhotoTransform(p);
       }
       if(controller)restoreDraftFormat(toolbar,data.format);else pendingDraftFormat=data.format; schedule();
     },

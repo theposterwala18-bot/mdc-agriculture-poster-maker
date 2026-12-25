@@ -1,7 +1,10 @@
+import {HD_MODELS,defaultHD} from "./portrait-hd-models.js?v=1";
+import {hdInput,requestMask} from "./photo-cutout-engine.js?v=1";
 import {targetSize,encodeLargePng} from "./cutout-png.js?v=1";
 const $=id=>document.getElementById(id);
 const state={original:null,source:null,mask:null,modified:false,busy:false,name:"photo",strokes:[],stroke:null,download:null,display:null,background:null};
 const read=id=>$(id).value;
+$("model").value=defaultHD();
 function flag(text,bad=false){$("status").textContent=text;$("status").classList.toggle("error",bad);}
 function lock(b){
  state.busy=b;
@@ -26,6 +29,7 @@ function load(file){
 }
 function input(mode){
  const {source:s}=state;
+ if(HD_MODELS[mode])return hdInput(s.im,mode);
  if(mode==="sr"&&(Math.max(s.w,s.h)>384||Math.min(s.w,s.h)<8))throw Error("For AI 2×, choose a photo between 8 and 384 px per side. 4K/16K export still works without AI 2×.");
  const w=mode==="sr"?Math.ceil(s.w/8)*8:512,h=mode==="sr"?Math.ceil(s.h/8)*8:512;
  // Letterbox portrait inference to preserve face proportions. General model uses a square input.
@@ -42,6 +46,7 @@ function input(mode){
  return {w,h,x,y,rw,rh,rgba:ctx.getImageData(0,0,w,h).data};
 }
 function predict(mode,obj){
+ if(HD_MODELS[mode])return requestMask(mode,obj,flag);
  return new Promise((resolve,reject)=>{
   const worker=new Worker("./cutout-worker.js?v=1");
   const end=(fn,arg)=>{clearTimeout(timer);worker.terminate();fn(arg);};

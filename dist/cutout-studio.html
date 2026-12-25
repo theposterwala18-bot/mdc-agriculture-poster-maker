@@ -10,8 +10,8 @@
 <label class="file">JPG, PNG or WebP<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <p class="muted">Your photos stay in the browser. AI model files are downloaded separately on first use.</p>
 <h2>2. Edit (optional)</h2>
-<label for="model">AI cutout model</label><select id="model"><option value="portrait">Portraits · 26 MB model</option><option value="general">People and products · 193 MB model</option></select>
-<p id="modelhint" class="muted">Portraits is the smaller download for phones. The general model needs more memory.</p>
+<label for="model">AI cutout model</label><select id="model"><option value="hd512">Portrait HD · Mobile (92 MB)</option><option value="hd768">Portrait HD · Balanced (95 MB)</option><option value="hd1024">Portrait HD · Maximum (99 MB)</option><option value="product">Product Cutout (193 MB)</option><option value="portrait">Quick Portrait · Low Memory (26 MB)</option><option value="general">Original General model (193 MB)</option></select>
+<p id="modelhint" class="muted">Mobile quality is recommended on phones. Try Quick Portrait if memory is limited; Product Cutout for objects.</p>
 <div class="actions"><button class="primary" id="cut" type="button" disabled>Remove Background</button><button id="ai" type="button" disabled>AI Upscale 2×</button></div>
 <p class="muted">AI 2× is a separate 54 MB model for photos up to 384 px per side. It isn’t needed for 4K or 16K export.</p>
 <div id="refine" hidden>
@@ -39,5 +39,5 @@
 <div class="actions"><button class="primary" id="export" type="button" disabled>Prepare PNG</button><a id="save" class="save" hidden>Save PNG</a></div>
 </div>
 </section></div>
-<footer>AI: <a href="https://huggingface.co/Xenova/modnet">MODNet</a> · <a href="https://huggingface.co/h143N/birefnet-lite-512-chunked">BiRefNet Lite</a> · <a href="https://huggingface.co/Xenova/swin2SR-classical-sr-x2-64">Swin2SR</a>. Results vary by photo and device.</footer>
-</main><script type="module" src="./cutout-studio.js?v=1"></script></body></html>
+<footer>AI: <a href="https://github.com/ZhengPeng7/BiRefNet">BiRefNet Portrait HD (MIT)</a> · <a href="https://huggingface.co/Xenova/modnet">MODNet</a> · <a href="https://huggingface.co/h143N/birefnet-lite-512-chunked">BiRefNet Lite</a> · <a href="https://huggingface.co/Xenova/swin2SR-classical-sr-x2-64">Swin2SR</a>. Results vary by photo and device.</footer>
+</main><script type="module" src="./cutout-studio.js?v=2"></script></body></html>

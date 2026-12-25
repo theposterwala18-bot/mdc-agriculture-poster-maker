@@ -151,7 +151,7 @@ for(const field of document.querySelectorAll("[data-photo-stage]")){
    url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
    if(photoEpoch[key]!==version)return;
    if(!img.naturalWidth||img.naturalWidth*img.naturalHeight>36_000_000)throw Error("Choose a smaller photo.");
-   img.dataset.photoName=file.name;
+   img.dataset.photoName=file.name;img.dataset.photoMime=file.type;
    photoSet(id)[stage]=img;
   }catch(e){
    if(photoEpoch[key]!==version)return;
@@ -345,7 +345,8 @@ async function captureApprovedDraft(){
   const tmp=document.createElement('canvas'),scale=Math.min(1,1920/Math.max(image.naturalWidth,image.naturalHeight));
   tmp.width=Math.max(1,Math.round(image.naturalWidth*scale));tmp.height=Math.max(1,Math.round(image.naturalHeight*scale));
   tmp.getContext('2d').drawImage(image,0,0,tmp.width,tmp.height);
-  const blob=await new Promise(ok=>tmp.toBlob(ok,'image/jpeg',.88));if(!blob)throw Error("This photo could not be prepared.");
+  const preserveAlpha=/image\/(png|webp)/i.test(image.dataset.photoMime||'')||/\.(png|webp)$/i.test(image.dataset.photoName||'');
+  const blob=await new Promise(ok=>tmp.toBlob(ok,preserveAlpha?'image/png':'image/jpeg',.88));if(!blob)throw Error("This photo could not be prepared.");
   photos[key]=blob;
  }
  delete state.photos;let choice,clip;

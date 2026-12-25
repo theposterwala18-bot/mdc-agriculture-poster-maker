@@ -1,0 +1,16 @@
+/* Scoped controls; preserve editor and site theme. */
+button.tpw-photo-cutout{display:block!important;width:100%;max-width:100%;min-height:44px;height:auto!important;white-space:normal;line-height:1.25;box-sizing:border-box;padding:8px 12px;margin:5px 0 8px;border:1px solid #b68ca2;border-radius:10px;background:#fff3f7;color:#64143b;font-size:13px;font-weight:700;cursor:pointer;grid-column:1/-1}
+button.tpw-photo-cutout[hidden]{display:none!important}button.tpw-photo-cutout:disabled{opacity:.5;cursor:not-allowed}
+.tpw-cutout-dialog{box-sizing:border-box;width:min(94vw,650px);max-width:94vw;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #d5a9c1;border-radius:18px;background:#fff9fb;color:#301326;padding:18px;box-shadow:0 25px 90px #2a102e60;font:inherit}
+.tpw-cutout-dialog::backdrop{background:#201122a8}.tpw-cutout-dialog *{box-sizing:border-box}
+.tpw-cutout-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.tpw-cutout-head strong{font-size:20px;color:#64143b}.tpw-cutout-head small{display:block;color:#745366;font-size:12px;margin-top:4px}
+.tpw-cutout-copy,.tpw-cutout-status{font-size:13px;color:#59384b;margin:10px 0}.tpw-cutout-status.bad{color:#a21c34}
+.tpw-cutout-field{display:grid;gap:5px;margin:9px 0;font-size:13px;font-weight:700;color:#381b2e}.tpw-cutout-field input,.tpw-cutout-field select{width:100%;min-height:44px;border:1px solid #c8a8bb;background:white;border-radius:9px;padding:8px;color:#301326;font:inherit}
+.tpw-cutout-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tpw-cutout-pair figure{margin:0;min-width:0}.tpw-cutout-pair figcaption{font-weight:700;font-size:12px;padding:4px 0}
+.tpw-cutout-pair img{display:block;width:100%;height:clamp(100px,27vh,240px);object-fit:contain;border:1px solid #d2bec8;border-radius:8px;background:repeating-conic-gradient(#d3d3d3 0 25%,#fff 0 50%) 0/18px 18px}.tpw-cutout-pair img[hidden]{display:none}
+.tpw-cutout-dialog button{min-height:44px;border-radius:9px;padding:8px 11px;border:1px solid #a97692;background:white;color:#64143b;font-weight:700;font-size:13px;cursor:pointer;white-space:normal}.tpw-cutout-dialog button[data-run],.tpw-cutout-dialog button[data-apply]{background:#64143b;color:#fff}.tpw-cutout-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.tpw-cutout-actions{display:flex;flex-wrap:wrap;gap:8px}.tpw-cutout-actions button{flex:1 1 140px}.tpw-cutout-close{flex:none;min-width:44px}@media(max-width:400px){.tpw-cutout-dialog{padding:11px}.tpw-cutout-head strong{font-size:17px}.tpw-cutout-actions button{flex-basis:100%}}
+
+.tpw-cutout-slot{min-width:0;display:grid;align-content:start;gap:3px}.tpw-cutout-slot[hidden]{display:none!important}.tpw-cutout-slot>.tpw-photo-cutout{margin:0}
+/* The three native agricultural photo modes share one comfortable tap size. */
+body .photo-tools button.photo-mode{min-height:44px;height:auto!important}

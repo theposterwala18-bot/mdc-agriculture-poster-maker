@@ -498,6 +498,21 @@ async function removeAccurateBackground(item) {
 async function setItemMode(index, mode) {
   const item = state.items[index];
   if (!item) return;
+  if (mode === "cutout") {
+    if (!item.originalImage) { showToast("ਪਹਿਲਾਂ ਇਸ ਸੰਦ ਦੀ ਆਪਣੀ photo upload ਕਰੋ।"); return; }
+    try {
+      const {openCutout}=await import("./photo-cutout-dialog.js?v=1");
+      const {decodePhoto}=await import("./photo-cutout-engine.js?v=1");
+      openCutout({file:item.sourceFile||null,product:true,apply:async (processed,original)=>{
+        if (!state.items.includes(item)) throw Error("Photo slot changed.");
+        const next=await decodePhoto(processed),source=await decodePhoto(original);
+        if (!state.items.includes(item)) throw Error("Photo slot changed.");
+        item.originalImage=source;item.image=source;item.sourceFile=original;item.processedImage=processed===original?null:next;item.mode=processed===original?"original":"cutout";
+        renderItemEditors();renderPoster();showToast("AI background remove ਹੋ ਗਿਆ।");
+      }});
+    } catch { showToast("AI tool could not load. Your original photo is unchanged."); }
+    return;
+  }
   if (mode === "original") {
     item.mode = mode;
     renderItemEditors();

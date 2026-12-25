@@ -13,7 +13,7 @@ test("Only seven 24 Dec approved IDs added; preserved featured, newest order, re
  assert.deepEqual(richApprovedV95.map(x=>x.id),ids);
  const cur=normalizeCuration(null),latest=orderedTemplates({cat:"all",sort:"latest"},cur);
  assert.deepEqual(latest.slice(0,7).map(x=>x.id),ids);
- assert.equal(latest.length,58);assert.equal(homeFeatured(cur).length,18);
+ assert.equal(latest.length,58);assert.equal(homeFeatured(cur).length,17);
  for(const row of approvedGalleryV95){
   const d=richApprovedV95.find(x=>x.id===row.id),u=new URL(shareOptions(row.href,row.name).editorUrl);
   assert.equal(u.searchParams.get("rich"),row.id);assert.equal(d.billingModule,billing[row.cat]);

@@ -18,9 +18,9 @@ test("every gallery entry has unique stable ID, actual local art and existing mo
  assert.equal(ids.size,333);
 });
 test("Featured covers, module order and home shelf are independent of Latest",()=>{
- assert.equal(initial.cover.wedding,"w502");assert.equal(initial.cover.birthday,"v8-royal-gold");assert.equal(homeFeatured(initial).length,18);
+ assert.equal(initial.cover.wedding,"w502");assert.equal(initial.cover.birthday,"v8-champagne");assert.equal(homeFeatured(initial).length,17);
  for(const [cat] of categories){
-  assert(initial.featured[cat].length<=20&&initial.featured[cat].length>=1);assert(initial.featured[cat].includes(initial.cover[cat]));
+  assert(initial.featured[cat].length<=20);assert.equal(byId.get(initial.cover[cat]).cat,cat);
   for(const id of initial.featured[cat])assert.equal(byId.get(id).cat,cat);
  }
  const c=clone(initial),newId="birthday-golden-cake";assert(changeFeatured(c,"birthday",newId,"toggle"));assert(changeFeatured(c,"birthday",newId,"cover"));assert.equal(c.cover.birthday,newId);
@@ -31,14 +31,14 @@ test("Featured covers, module order and home shelf are independent of Latest",()
  assert.equal(orderedTemplates({cat:"birthday",sort:"latest"},c,rows)[0].id,"future-birthday");
  assert(!orderedTemplates({cat:"birthday",sort:"featured"},c,rows).some(t=>t.id==="future-birthday"));
 });
-test("Owner choices cannot move nonexistent or cross-category IDs; min one and max twenty",()=>{
+test("Owner choices cannot move nonexistent or cross-category IDs; zero through twenty selected",()=>{
  const c=clone(initial);assert(!changeFeatured(c,"birthday","w502","cover"));assert(!changeFeatured(c,"birthday","BOGUS","toggle"));
  for(const t of galleryTemplates.filter(t=>t.cat==="birthday"&&!c.featured.birthday.includes(t.id)))changeFeatured(c,"birthday",t.id,"toggle");
  assert.equal(c.featured.birthday.length,20);
  const old=c.featured.birthday[1];assert(changeFeatured(c,"birthday",old,"up"));assert.equal(c.featured.birthday[0],old);
  while(c.featured.birthday.length>1)assert(changeFeatured(c,"birthday",c.featured.birthday[0],"toggle"));
- assert(!changeFeatured(c,"birthday",c.featured.birthday[0],"toggle"));
- assert(c.featured.birthday.includes(c.cover.birthday));
+ assert(changeFeatured(c,"birthday",c.featured.birthday[0],"toggle"));
+ assert.equal(c.featured.birthday.length,0);assert.equal(byId.get(c.cover.birthday).cat,"birthday");
 });
 test("Native new universal templates map to same payment modules and sample artwork is shipped",()=>{
  assert.equal(premiumDesigns.length,19);

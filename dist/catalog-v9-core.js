@@ -1,14 +1,12 @@
 import {matchesCatalogSearch,templateSearchFields,normalizeSearch} from "./catalog-smart-search.js?v=1";
 import {galleryTemplates} from "./catalog-v9-data.js?v=3";
-import {initialGalleryCuration} from "./catalog-v9-default.js";
+import {initialGalleryCuration,upgradeLegacyCuration} from "./catalog-v9-default.js?v=2";
 export const categories=[
  ["wedding","Wedding","ਵਿਆਹ"],["birthday","Birthday","ਜਨਮ ਦਿਨ"],["bhog","Death / Bhog","ਭੋਗ / ਅੰਤਿਮ ਅਰਦਾਸ"],["path","Akhand Path / Sukhmani Sahib","ਖੁਸ਼ੀ / ਅਖੰਡ ਪਾਠ"],["sale","General Item Sale","ਜਨਰਲ ਆਈਟਮ ਸੇਲ"],["agri","Agri Implement Sale","ਖੇਤੀਬਾੜੀ ਸੰਦ"],["notice","Public Notice","ਜਨਤਕ ਸੂਚਨਾ"],["video","Wedding Video","ਵੀਡੀਓ ਸੱਦਾ"]
-];
-// Additional modules are visible for filters/search but never persisted as
-// new curation keys. Keep the existing eight-category Worker schema intact.
-export const browseCategories=[...categories,
+,
  ["missing","Missing Person","ਗੁੰਮਸ਼ੁਦਾ ਵਿਅਕਤੀ"],["animal-sale","Dog / Animal Sale","ਪਸ਼ੂ / ਜਾਨਵਰ ਸੇਲ"]
 ];
+export const browseCategories=categories;
 export const byId=new Map(galleryTemplates.map(t=>[t.id,t]));
 // The old wedding families are near-identical plain frames. Keep their stable
 // IDs, editor routes, and existing owner curation intact, but retire them from
@@ -26,12 +24,21 @@ export function publicCategoryCover(c,cat){
 }
 export const clone=v=>JSON.parse(JSON.stringify(v));
 export function normalizeCuration(value){
+ if(value?.featured&&!value.homeLimits)value=upgradeLegacyCuration(value);
  const out=clone(initialGalleryCuration);out.revision=Number.isInteger(value?.revision)&&value.revision>=0?value.revision:0;
  for(const [cat] of categories){
-  const rows=Array.isArray(value?.featured?.[cat])?[...new Set(value.featured[cat])].filter(id=>byId.get(id)?.cat===cat).slice(0,20):[];
-  if(rows.length){out.featured[cat]=rows;out.cover[cat]=rows.includes(value.cover?.[cat])?value.cover[cat]:rows[0]}
+  if(Array.isArray(value?.featured?.[cat]))out.featured[cat]=[...new Set(value.featured[cat])].filter(id=>byId.get(id)?.cat===cat).slice(0,20);
+  if(byId.get(value?.cover?.[cat])?.cat===cat)out.cover[cat]=value.cover[cat];
+  if(Number.isInteger(value?.homeLimits?.[cat])&&value.homeLimits[cat]>=0&&value.homeLimits[cat]<=10)out.homeLimits[cat]=value.homeLimits[cat];
  }
  return out;
+}
+export function setHomeLimit(c,cat,n){
+ if(!Object.hasOwn(c.homeLimits,cat)||!Number.isInteger(n)||n<0||n>10)return false;
+ c.homeLimits[cat]=n;return true;
+}
+export function homeModuleFeatured(c,cat){
+ return (c.featured[cat]||[]).map(id=>byId.get(id)).filter(isPublicTemplate).slice(0,c.homeLimits[cat]??0);
 }
 export function orderedTemplates(state,curation,all=galleryTemplates){
  const q=normalizeSearch(state.query);
@@ -41,18 +48,22 @@ export function orderedTemplates(state,curation,all=galleryTemplates){
  if(state.sort==="featured"&&!q)return rows.filter(t=>rank(t)<10000).sort((a,b)=>rank(a)-rank(b));
  return rows.sort((a,b)=>rank(a)-rank(b));
 }
-export function changeFeatured(c,cat,id,action){
+export function changeFeatured(c,cat,id,action,position){
  if(byId.get(id)?.cat!==cat)return false;
  const list=c.featured[cat];if(!Array.isArray(list))return false;const i=list.indexOf(id);
  if(action==="toggle"){
-  if(i>=0){if(list.length===1)return false;list.splice(i,1);if(c.cover[cat]===id)c.cover[cat]=list[0];return true}
+  if(i>=0){list.splice(i,1);return true}
   if(list.length>=20||!isPublicTemplate(byId.get(id)))return false;list.push(id);return true;
  }
- if(action==="cover"){if(i<0||!isPublicTemplate(byId.get(id)))return false;c.cover[cat]=id;return true}
+ if(action==="cover"){if(!isPublicTemplate(byId.get(id)))return false;c.cover[cat]=id;return true}
+ if(action==="position"){
+  if(!Number.isInteger(position)||position<0||position>list.length||position===i)return false;
+  if(i<0){if(list.length>=20||!isPublicTemplate(byId.get(id)))return false;list.splice(position,0,id);return true}
+  if(position>=list.length)return false;list.splice(i,1);list.splice(position,0,id);return true;
+ }
  const delta=action==="up"?-1:action==="down"?1:0,to=i+delta;
  if(!delta||i<0||to<0||to>=list.length)return false;[list[i],list[to]]=[list[to],list[i]];return true
 }
 export function homeFeatured(c){
- const budget={wedding:4,birthday:3,bhog:3,path:2,sale:3,agri:2,notice:1};
- return Object.entries(budget).flatMap(([cat,n])=>c.featured[cat].map(id=>byId.get(id)).filter(isPublicTemplate).slice(0,n));
+ return categories.flatMap(([cat])=>homeModuleFeatured(c,cat));
 }

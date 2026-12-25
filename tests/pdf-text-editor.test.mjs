@@ -11,7 +11,7 @@ test('PDF editor has all referenced controls',async()=>{
 });
 test('Editor uses local browser render and flattened modified pages, preserves untouched pages',async()=>{
  const js=await read('pdf-text-editor.js');
- for(const token of ['pdfjsLib','getTextContent','drawPatch','copyPages(original','dest.embedJpg','source.render','page.render','readJson']) {
+ for(const token of ['pdfjsLib','getTextContent','drawPatch','copyPages(original','dest.embedPng','page.render']) {
   if(token==='source.render'||token==='readJson')continue;
   assert.ok(js.includes(token),token);
  }

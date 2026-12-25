@@ -1,8 +1,10 @@
 import {HD_MODELS,defaultHD} from "./portrait-hd-models.js?v=1";
 import {preparePhoto,PHOTO_ACCEPT} from "./photo-input-prep.js?v=1";
-import {hdInput,requestMask} from "./photo-cutout-engine.js?v=1";
+import {hdInput,requestMask} from "./photo-cutout-engine.js?v=2";
 import {targetSize,encodeLargePng} from "./cutout-png.js?v=1";
+import {processingProgress,progressPhase,friendlyProcessingError} from "./photo-processing-progress.js?v=1";
 const $=id=>document.getElementById(id);
+const progress=processingProgress($("status"));
 const state={original:null,source:null,mask:null,modified:false,busy:false,name:"photo",strokes:[],stroke:null,download:null,display:null,background:null};
 const read=id=>$(id).value;
 $("model").value=defaultHD();$("photo").accept=PHOTO_ACCEPT;$("backFile").accept=PHOTO_ACCEPT;
@@ -45,15 +47,16 @@ function input(mode){
  }
  return {w,h,x,y,rw,rh,rgba:ctx.getImageData(0,0,w,h).data};
 }
+function reportProgress(message,n){const step=progressPhase(message,n);progress.step(step.value,step.label)}
 function predict(mode,obj){
- if(HD_MODELS[mode])return requestMask(mode,obj,flag);
+ if(HD_MODELS[mode])return requestMask(mode,obj,reportProgress);
  return new Promise((resolve,reject)=>{
-  const worker=new Worker("./cutout-worker.js?v=1");
+  const worker=new Worker("./cutout-worker.js?v=2");
   const end=(fn,arg)=>{clearTimeout(timer);worker.terminate();fn(arg);};
   const timer=setTimeout(()=>end(reject,Error("AI processing took too long. Try the smaller Portrait model or export without AI.")),180000);
   worker.onerror=()=>end(reject,Error("The AI engine did not load. Try reloading the page or use export without AI."));
   worker.onmessage=({data})=>{
-   if(data.status)flag(data.status);
+   if(data.status)reportProgress(data.status,data.progress);
    else if(data.error)end(reject,Error(data.error));
    else if(data.result)end(resolve,data);
   };
@@ -103,7 +106,7 @@ function render(){
 }
 $("photo").onchange=async e=>{
  const f=e.target.files?.[0];if(!f||state.busy)return;
- clearDownload();lock(true);
+ progress.reset();clearDownload();lock(true);
  try{
   const photo=await load(f);
   clearDownload();if(state.original?.url)URL.revokeObjectURL(state.original.url);
@@ -115,28 +118,28 @@ $("photo").onchange=async e=>{
  finally{lock(false);e.target.value="";}
 };
 $("cut").onclick=async()=>{
- lock(true);clearDownload();flag("Preparing the cutout model…");
+ lock(true);clearDownload();progress.start();flag("Please keep this page open.");
  try{
   const mode=read("model"),obj=input(mode),r=await predict(mode,obj),full=fromPixels(r.width,r.height,r.result);
   const m=canvas(obj.rw,obj.rh),c=context(m);c.drawImage(full,obj.x,obj.y,obj.rw,obj.rh,0,0,obj.rw,obj.rh);
-  state.mask=m;state.strokes=[];state.stroke=null;$("refine").hidden=false;
-  render();flag("Cutout ready. Check the edges before exporting.");
- }catch(e){flag(e.message,true);}finally{lock(false);}
+  progress.step(94,"Finishing photo…");state.mask=m;state.strokes=[];state.stroke=null;$("refine").hidden=false;
+  render();progress.complete();flag("Cutout ready. Check the edges before exporting.");
+ }catch(e){progress.reset();flag(friendlyProcessingError(e.message),true);}finally{lock(false);}
 };
 $("ai").onclick=async()=>{
- lock(true);clearDownload();flag("Preparing AI 2×…");
+ lock(true);clearDownload();progress.start();flag("Please keep this page open.");
  try{
   const obj=input("sr"),r=await predict("sr",obj),image=fromPixels(r.width,r.height,r.result);
   const width=obj.rw*2,height=obj.rh*2,up=canvas(width,height),ctx=context(up);
   ctx.drawImage(image,0,0);ctx.globalCompositeOperation="destination-in";
   ctx.drawImage(state.source.im,0,0,width,height);
   state.source={im:up,w:width,h:height};state.mask=null;state.strokes=[];$("refine").hidden=true;
-  render();flag(`AI 2× ready: ${width} × ${height} px. Larger export settings resize this result.`);
- }catch(e){flag(e.message,true);}finally{lock(false);}
+  progress.step(94,"Finishing photo…");render();progress.complete();flag(`AI 2× ready: ${width} × ${height} px. Larger export settings resize this result.`);
+ }catch(e){progress.reset();flag(friendlyProcessingError(e.message),true);}finally{lock(false);}
 };
 for(const id of ["resolution","background","color","brush","square"]){
  $(id).onchange=()=>{
-  $("colorRow").hidden=read("background")!=="solid";$("imageRow").hidden=read("background")!=="image";
+  progress.reset();$("colorRow").hidden=read("background")!=="solid";$("imageRow").hidden=read("background")!=="image";
   clearDownload();if(state.source)render();
  };
 }
@@ -172,7 +175,7 @@ for(const type of ["pointerup","pointercancel"]){
 function formatPng(c){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(Error("This device could not prepare the PNG.")),"image/png"));}
 $("export").onclick=async()=>{
  if(!state.source||state.busy)return;
- lock(true);clearDownload();
+ progress.reset();lock(true);clearDownload();
  try{
   if(read("background")==="image"&&!state.background)throw Error("Choose a background photo first.");
   const d=dimensions(),mask=brushMask();flag("Preparing PNG…");

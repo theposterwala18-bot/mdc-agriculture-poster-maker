@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Cutout Studio | The Poster Wala</title><meta name="description" content="Remove backgrounds, refine edges and resize photos to 4K, 8K or 16K on your device.">
-<link rel="icon" href="assets/app-icon.svg"><link rel="stylesheet" href="./cutout-studio.css?v=1.1.0"><link rel="stylesheet" href="./site-brand-v93.css?v=1">
+<link rel="icon" href="assets/app-icon.svg"><link rel="stylesheet" href="./cutout-studio.css?v=1.1.0"><link rel="stylesheet" href="./site-brand-v93.css?v=1"><link rel="stylesheet" href="./photo-cutout-controls.css?v=2">
 </head><body>
 <header><a href="./">← The Poster Wala</a><small>PHOTO TOOLS</small></header>
 <main><section class="intro"><p class="eyebrow">PRIVATE PHOTO EDITING</p><h1>AI Cutout Studio</h1><p>Remove backgrounds, touch up edges and export your photos at the size you need.</p><p lang="pa">ਬੈਕਗ੍ਰਾਊਂਡ ਹਟਾਓ ਜਾਂ ਫੋਟੋ 4K / 16K ਸਾਈਜ਼ ਵਿੱਚ ਸੰਭਾਲੋ।</p></section>
@@ -8,12 +8,12 @@
 <section class="panel controls">
 <h2>1. Choose a photo</h2>
 <label class="file">JPG, PNG, WebP or HEIC<input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,.hif"></label>
-<p class="muted">Your photos stay in the browser. Large camera photos are optimized automatically. AI model files are downloaded separately on first use.</p>
+<p class="muted">Your photos stay in the browser. Large camera photos are optimized automatically. First use may take longer on a slower connection.</p>
 <h2>2. Edit (optional)</h2>
-<label for="model">AI cutout model</label><select id="model"><option value="hd512">Portrait HD · Mobile (92 MB)</option><option value="hd768">Portrait HD · Balanced (95 MB)</option><option value="hd1024">Portrait HD · Maximum (99 MB)</option><option value="product">Product Cutout (193 MB)</option><option value="portrait">Quick Portrait · Low Memory (26 MB)</option><option value="general">Original General model (193 MB)</option></select>
+<label for="model">Cutout quality</label><select id="model"><option value="hd512">Portrait HD · Mobile (92 MB)</option><option value="hd768">Portrait HD · Balanced (95 MB)</option><option value="hd1024">Portrait HD · Maximum (99 MB)</option><option value="product">Product Cutout (193 MB)</option><option value="portrait">Quick Portrait · Low Memory (26 MB)</option><option value="general">General Cutout (193 MB)</option></select>
 <p id="modelhint" class="muted">Mobile quality is recommended on phones. Try Quick Portrait if memory is limited; Product Cutout for objects.</p>
 <div class="actions"><button class="primary" id="cut" type="button" disabled>Remove Background</button><button id="ai" type="button" disabled>AI Upscale 2×</button></div>
-<p class="muted">AI 2× is a separate 54 MB model for photos up to 384 px per side. It isn’t needed for 4K or 16K export.</p>
+<p class="muted">AI 2× requires 54 MB on first use for photos up to 384 px per side. It isn’t needed for 4K or 16K export.</p>
 <div id="refine" hidden>
 <label for="brush">Refine edges</label><select id="brush"><option value="">Brush off</option><option value="erase">Erase</option><option value="restore">Restore original</option></select>
 <label for="radius">Brush size</label><input id="radius" type="range" min="5" max="90" value="24">
@@ -40,4 +40,4 @@
 </div>
 </section></div>
 <footer>AI: <a href="https://github.com/ZhengPeng7/BiRefNet">BiRefNet Portrait HD (MIT)</a> · <a href="https://huggingface.co/Xenova/modnet">MODNet</a> · <a href="https://huggingface.co/h143N/birefnet-lite-512-chunked">BiRefNet Lite</a> · <a href="https://huggingface.co/Xenova/swin2SR-classical-sr-x2-64">Swin2SR</a>. Results vary by photo and device.</footer>
-</main><script type="module" src="./cutout-studio.js?v=3"></script></body></html>
+</main><script type="module" src="./cutout-studio.js?v=4"></script></body></html>

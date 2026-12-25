@@ -9,8 +9,22 @@ button.tpw-photo-cutout[hidden]{display:none!important}button.tpw-photo-cutout:d
 .tpw-cutout-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tpw-cutout-pair figure{margin:0;min-width:0}.tpw-cutout-pair figcaption{font-weight:700;font-size:12px;padding:4px 0}
 .tpw-cutout-pair img{display:block;width:100%;height:clamp(100px,27vh,240px);object-fit:contain;border:1px solid #d2bec8;border-radius:8px;background:repeating-conic-gradient(#d3d3d3 0 25%,#fff 0 50%) 0/18px 18px}.tpw-cutout-pair img[hidden]{display:none}
 .tpw-cutout-dialog button{min-height:44px;border-radius:9px;padding:8px 11px;border:1px solid #a97692;background:white;color:#64143b;font-weight:700;font-size:13px;cursor:pointer;white-space:normal}.tpw-cutout-dialog button[data-run],.tpw-cutout-dialog button[data-apply]{background:#64143b;color:#fff}.tpw-cutout-dialog button:disabled{opacity:.45;cursor:not-allowed}
-.tpw-cutout-actions{display:flex;flex-wrap:wrap;gap:8px}.tpw-cutout-actions button{flex:1 1 140px}.tpw-cutout-close{flex:none;min-width:44px}@media(max-width:400px){.tpw-cutout-dialog{padding:11px}.tpw-cutout-head strong{font-size:17px}.tpw-cutout-actions button{flex-basis:100%}}
+.tpw-cutout-actions{display:flex;flex-wrap:wrap;gap:8px}.tpw-cutout-actions button{flex:1 1 140px}.tpw-cutout-close{flex:none;min-width:44px}@media(max-width:400px){.tpw-cutout-dialog{padding:11px}.tpw-cutout-head strong{font-size:17px}.tpw-cutout-actions button{flex:1 1 calc(50% - 4px);min-width:0}.tpw-cutout-pair img{height:clamp(100px,23vh,190px)}}
 
 .tpw-cutout-slot{min-width:0;display:grid;align-content:start;gap:3px}.tpw-cutout-slot[hidden]{display:none!important}.tpw-cutout-slot>.tpw-photo-cutout{margin:0}
 /* The three native agricultural photo modes share one comfortable tap size. */
 body .photo-tools button.photo-mode{min-height:44px;height:auto!important}
+
+/* Shared, theme-matched processing feedback; elapsed time is real, percentages are stages. */
+.tpw-processing[hidden]{display:none!important}
+.tpw-processing{display:grid;gap:7px;margin:12px 0;padding:11px 12px;border:1px solid #e4c6d5;border-radius:11px;background:#fff4f8;color:#64143b;font:inherit}
+.tpw-processing-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.tpw-processing-title strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tpw-processing progress{display:block;width:100%;height:9px;appearance:none;-webkit-appearance:none;border:0;border-radius:20px;overflow:hidden;background:#ebd4e0;accent-color:#8b1249}
+.tpw-processing progress::-webkit-progress-bar{background:#ebd4e0;border-radius:20px}
+.tpw-processing progress::-webkit-progress-value{background:linear-gradient(90deg,#64143b,#b63e78);border-radius:20px;transition:width .25s ease}
+.tpw-processing progress::-moz-progress-bar{background:#8b1249;border-radius:20px}
+.tpw-processing small{font-size:11px;color:#745366;font-variant-numeric:tabular-nums}
+.tpw-processing.running .tpw-processing-title span::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border-radius:50%;background:#b63e78;animation:tpw-process-pulse 1.5s ease-in-out infinite}
+@keyframes tpw-process-pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.tpw-processing.running .tpw-processing-title span::after{animation:none}.tpw-processing progress::-webkit-progress-value{transition:none}}

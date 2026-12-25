@@ -207,7 +207,7 @@ async function process(){
 $("studioFiles").addEventListener("change",e=>loadFiles(e.target.files));
 $("studioCutout").onclick=async()=>{
  if(state.busy)return;
- let openCutout;try{({openCutout}=await import("./photo-cutout-dialog.js?v=2"))}catch{message("AI tool could not load. Original photos kept.",true);return}
+ let openCutout;try{({openCutout}=await import("./photo-cutout-dialog.js?v=3"))}catch{message("AI tool could not load. Original photos kept.",true);return}
  const source=state.files.length===1?state.files[0]:null;
  openCutout({file:source,apply:async (file,original,selectedFile)=>{
   if(state.busy)throw Error("Please wait until processing finishes.");

@@ -9,3 +9,67 @@
 .tpw-draft-home[hidden],.tpw-draft-home-button[hidden]{display:none!important}
 .tpw-draft-home-button{max-width:100%;min-width:0;white-space:normal;flex:0 1 auto}
 @media(max-width:420px){.tpw-draft-home-button{flex:0 1 auto}.tpw-draft-row span{flex:1 1 100%}.tpw-draft-row .tpw-draft-button{flex:1 1 135px}.tpw-draft-remove{flex:0 0 auto}}
+
+/* Shared poster preview layout. The save action must never squeeze the title
+   or the export controls. Size against the available preview column, not
+   only the viewport (the left editor also occupies desktop space). */
+.workspace .preview-panel{min-width:0;container-name:tpw-preview;container-type:inline-size}
+.preview-panel .preview-toolbar{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px;padding:15px 18px;flex:0 0 auto}
+.preview-panel .preview-toolbar>div:first-child{min-width:0;max-width:100%;grid-column:1/-1}
+.preview-panel .preview-toolbar .eyebrow{margin:0;white-space:normal;word-break:normal;overflow-wrap:normal}
+.preview-panel .preview-toolbar h2{margin:4px 0 0;line-height:1.25;word-break:normal;overflow-wrap:break-word}
+.preview-panel .preview-toolbar .toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;min-width:0;width:100%;grid-column:1/-1}
+.preview-panel .preview-toolbar .toolbar-actions>*{min-width:0;max-width:100%;width:100%;grid-column:auto;box-sizing:border-box}
+.preview-panel .preview-toolbar .toolbar-actions>button{min-height:46px;padding:9px 12px;line-height:1.25;white-space:normal;word-break:normal;overflow-wrap:break-word}
+.preview-panel .preview-toolbar .poster-size-control{grid-column:1/-1;min-width:0;line-height:1.25}
+.preview-panel .preview-toolbar .poster-size-control select{min-height:46px;min-width:0;width:100%}
+.preview-panel .preview-toolbar .pdf-download-button{grid-column:1/-1}
+.preview-panel .preview-toolbar .tpw-draft-editor{grid-column:1/-1;margin:0;padding:8px 10px;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.preview-panel .preview-toolbar .tpw-draft-editor .tpw-draft-button{min-height:44px;white-space:nowrap;flex:0 0 auto}
+.preview-panel .preview-toolbar .tpw-draft-editor .tpw-draft-note{min-width:0;flex:1 1 155px;line-height:1.35;overflow-wrap:break-word}
+.preview-panel .preview-toolbar .tpw-local-recovery{grid-column:1/-1;min-width:0;max-width:100%;margin:0}
+.preview-panel .preview-note{flex:0 0 auto}
+
+/* Wider preview columns: title and Save Design share the first row,
+   with the complete export toolbar on the second. All labels stay readable. */
+@container tpw-preview (min-width:600px){
+ .preview-panel .preview-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;column-gap:14px;row-gap:11px}
+ .preview-panel .preview-toolbar>div:first-child{grid-column:1;grid-row:1}
+ .preview-panel .preview-toolbar .tpw-draft-editor{grid-column:2;grid-row:1}
+ .preview-panel .preview-toolbar .toolbar-actions{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:end}
+ .preview-panel .preview-toolbar .toolbar-actions>*{width:auto}
+ .preview-panel .preview-toolbar .poster-size-control{flex:1 1 195px;min-width:0}
+ .preview-panel .preview-toolbar .toolbar-actions>button{flex:0 1 auto;min-width:108px}
+ .preview-panel .preview-toolbar .tpw-local-recovery{grid-row:3}
+}
+
+/* Fit the actual rendered poster into the remaining panel height, rather
+   than cropping the bottom using an estimate based on the old toolbar. */
+@media(min-width:981px) and (min-height:640px){
+ .workspace .preview-panel{height:calc(100dvh - 116px);max-height:none}
+ .workspace .preview-panel .poster-stage{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
+ .workspace .preview-panel .poster-stage .format-preview-canvas{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain}
+ .workspace .preview-panel .tpw-local-recovery:not([hidden]){max-height:130px;overflow:auto}
+}
+/* Bhog and Sale used a second, incompatible two-column breakpoint.
+   Use the same tablet stack as the other editors without sideways scrolling. */
+@media(max-width:980px){
+ .workspace:is(.gs-workspace,.bhog-workspace){grid-template-columns:minmax(0,1fr);width:min(700px,100%)}
+ .workspace :is(.gs-preview-panel,.bhog-preview-panel){position:static;order:-1;height:auto;max-height:none;display:block}
+ .workspace :is(.gs-preview-panel,.bhog-preview-panel) .poster-stage{min-height:0;overflow:visible}
+ .workspace :is(.gs-preview-panel,.bhog-preview-panel) .poster-stage .format-preview-canvas{max-height:none!important;width:min(100%,540px)!important;height:auto!important}
+}
+@media(min-width:901px) and (max-height:639px){
+ .workspace .preview-panel{position:static;height:auto;max-height:none}
+ .workspace .preview-panel .poster-stage{min-height:0;overflow:visible}
+ .workspace .preview-panel .poster-stage .format-preview-canvas{max-height:none!important;width:min(100%,540px)!important;height:auto!important}
+}
+@media(max-width:480px){
+ .preview-panel .preview-toolbar{padding:12px;gap:9px}
+ .preview-panel .preview-toolbar .toolbar-actions>button{padding:8px 9px}
+}
+
+/* Poster size selector changes the intrinsic canvas dimensions.
+   All preview/zoom views must keep that exact proportion. */
+.preview-panel .format-preview-canvas{aspect-ratio:auto!important;object-fit:contain}
+.modal canvas{aspect-ratio:auto!important;max-width:min(88vw,760px)!important;max-height:88dvh!important;width:auto!important;height:auto!important;object-fit:contain}

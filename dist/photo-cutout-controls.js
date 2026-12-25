@@ -1,4 +1,4 @@
-import {openCutout} from "./photo-cutout-dialog.js?v=1";
+import {openCutout} from "./photo-cutout-dialog.js?v=2";
 const rules={
  "index.html":"#leftLogoInput,#rightLogoInput,#itemsEditor input[data-item-file],input[id$=BackgroundInput]",
  "universal-poster.html":"#primaryPhotoInput,#secondaryPhotoInput,#universalLogoInput,[data-rich-photo],#weddingPngFile,input[id$=BackgroundInput]",
@@ -24,14 +24,14 @@ function add(input){
  b.onclick=()=>{
   if(input.disabled||!input.isConnected)return;
   const stored=originals.get(input),current=input.files?.[0],existing=(!input.multiple||input.id==="formatFiles"&&input.files.length===1)?(stored&&stored.output===current?stored.source:current):null, product=/product|logo/i.test(input.id), maxBytes=input.id==="cvPhoto"?5*1024*1024:8000000;
-  openCutout({file:existing,product,maxBytes,apply:async (file,source)=>{
+  openCutout({file:existing,product,maxBytes,apply:async (file,source,selectedFile)=>{
    if(!input.isConnected||input.disabled)throw Error("Photo slot changed. Open Remove Background again.");
    // Use existing editor upload handlers, never bypass its normal validation or payment.
    if(file.size>maxBytes||input.id==="weddingPngFile"&&!/image\/(png|webp)/.test(file.type))throw Error("Use the cutout PNG or choose a compatible original photo.");
    const dt=new DataTransfer();
    if(input.id==="formatFiles"){
     const before=Array.from(input.files||[]);const index=before.indexOf(current);
-    if(before.length===1&&index===0&&existing===source)before[0]=file;
+    if(before.length===1&&index===0&&existing===selectedFile)before[0]=file;
     else{if(before.length>=15)throw Error("Maximum 15 files. Remove a file before adding the cutout.");before.push(file)}
     for(const f of before)dt.items.add(f);
    }else dt.items.add(file);input.files=dt.files;originals.set(input,{source,output:input.files[0]});input.dispatchEvent(new Event("change",{bubbles:true}));

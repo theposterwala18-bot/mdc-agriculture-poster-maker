@@ -506,7 +506,7 @@ async function setItemMode(index, mode) {
   if (mode === "cutout") {
     if (!item.originalImage) { showToast("ਪਹਿਲਾਂ ਇਸ ਸੰਦ ਦੀ ਆਪਣੀ photo upload ਕਰੋ।"); return; }
     try {
-      const {openCutout}=await import("./photo-cutout-dialog.js?v=1");
+      const {openCutout}=await import("./photo-cutout-dialog.js?v=2");
       const {decodePhoto}=await import("./photo-cutout-engine.js?v=1");
       openCutout({file:item.sourceFile||null,product:true,apply:async (processed,original)=>{
         if (!state.items.includes(item)) throw Error("Photo slot changed.");

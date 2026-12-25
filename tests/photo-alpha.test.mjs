@@ -29,6 +29,7 @@ test('photo-slot and snapshot paths share alpha logic; native document tools unt
  assert.match(read('wedding-device-media.js'),/decodeSnapshotPhoto\(k,file\)/);
  assert.match(read('photo-alpha.js'),/img\.dataset\.photoName=key/);
  assert.match(read('photo-alpha.js'),/preserveAlpha=hasPhotoAlpha\(image\)/);
- assert.match(read('rich-approved-adapter.js'),/attr\(bg,"display",alpha\?"none"/);
+ assert.match(read('rich-approved-adapter.js'),/free=manual\|\|p.alpha/);
+ assert.match(read('rich-approved-adapter.js'),/attr\(bg,"display",free\?"none"/);
  assert.match(read('app.js'),/item\.bgCustom/);
 });

@@ -1,14 +1,15 @@
+import {beginManualPhoto,queueManualPhoto,finishManualPhoto,validPlacement,MANUAL_LIMITS,DEFAULT_LIMITS} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=2";
 import {premiumDesigns} from "./premium-v9-data.js?v=1";
-import {renderPremiumV9,premiumAsset} from "./premium-v9-render.js?v=2";
-import { pathInvitations, pathArtStatus, drawPathInvitation } from "./path-invitations.js?v=2";
-import {missingExamples,drawMissingExample} from "./ref-missing.js?v=2";
-import {protestExamples,drawProtestExample} from "./ref-protest.js?v=2";
-import {announcementExamples,drawAnnouncementExample} from "./ref-announcement.js?v=2";
-import {richPosterStatus} from "./wedding-rich-posters.js?v=3";
+import {renderPremiumV9,premiumAsset} from "./premium-v9-render.js?v=3";
+import { pathInvitations, pathArtStatus, drawPathInvitation } from "./path-invitations.js?v=3";
+import {missingExamples,drawMissingExample} from "./ref-missing.js?v=3";
+import {protestExamples,drawProtestExample} from "./ref-protest.js?v=3";
+import {announcementExamples,drawAnnouncementExample} from "./ref-announcement.js?v=3";
+import {richPosterStatus} from "./wedding-rich-posters.js?v=4";
 import { referenceWeddingSvg } from "./wedding-reference-library.js";
-import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js?v=rich3";
+import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js?v=rich4";
 import { installWeddingPngLayers } from "./wedding-png-layers.js?v=1.1.1";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 import { createModuleBackgroundController } from "./module-background.js?v=5.8.1";
@@ -273,7 +274,7 @@ function makeState() {
   }
   const initialReference=referenceGroups[moduleId]?.templates[0];
   if(initialReference)Object.assign(values,initialReference.defaults);
-  return { ...values, weddingTradition: "sikh", templateId: moduleId==="wedding" ? preferredWeddingTemplateId() : (initialReference?.id??5), primaryPhoto: null, secondaryPhoto: null, logo: null, primaryScale: 1, primaryX: 0, primaryY: 0, logoScale: 1 };
+  return { ...values, weddingTradition: "sikh", templateId: moduleId==="wedding" ? preferredWeddingTemplateId() : (initialReference?.id??5), primaryPhoto: null, secondaryPhoto: null, logo: null, primaryScale: 1, primaryX: 0, primaryY: 0, logoScale: 1, primaryMode:"default", manualScale:1, manualX:0, manualY:0 };
 }
 
 function installStableTextAlignment(context) {
@@ -330,12 +331,14 @@ function drawText(text, x, y, maxWidth, options = {}) {
 }
 function drawCover(image, x, y, width, height, scale = 1, offsetX = 0, offsetY = 0) {
   if (!image?.naturalWidth) return;
+  if(queueManualPhoto(ctx,image,x,y,width,height))return;
   if(hasPhotoAlpha(image)){drawTransparentPhoto(ctx,image,x,y,width,height,scale,offsetX,offsetY);return;}
   const base = Math.max(width / image.naturalWidth, height / image.naturalHeight) * scale;
   const drawW = image.naturalWidth * base; const drawH = image.naturalHeight * base;
   ctx.drawImage(image, x + (width - drawW) / 2 + offsetX, y + (height - drawH) / 2 + offsetY, drawW, drawH);
 }
 function drawPhoto(image, x, y, width, height, options = {}) {
+  if(queueManualPhoto(ctx,image,x,y,width,height))return;
   if(hasPhotoAlpha(image)){drawTransparentPhoto(ctx,image,x,y,width,height,image===state.primaryPhoto?state.primaryScale:1,image===state.primaryPhoto?state.primaryX:0,image===state.primaryPhoto?state.primaryY:0);return;}
   ctx.save(); roundedPath(ctx, x, y, width, height, options.radius ?? 28); ctx.clip(); ctx.fillStyle = options.placeholder || config.palette.soft; ctx.fillRect(x, y, width, height);
   if (image) drawCover(image, x, y, width, height, image === state.primaryPhoto ? state.primaryScale : 1, image === state.primaryPhoto ? state.primaryX : 0, image === state.primaryPhoto ? state.primaryY : 0);
@@ -460,6 +463,7 @@ function drawRoyalJagran() {
 }
 function renderPoster() {
   ctx.clearRect(0, 0, W, H);
+  beginManualPhoto(ctx,state);
   const premium=premiumDesigns.find(t=>t.id===Number(state.templateId)&&t.modules.includes(moduleId));
   const group=referenceGroups[moduleId];
   const reference=group?.templates.find(t=>t.id===Number(state.templateId));
@@ -474,6 +478,7 @@ function renderPoster() {
   else if (state.templateId === 4) drawElegantPortrait();
   else drawPremiumEditorial();
   if (!premium && !((moduleId === "wedding" || reference?.pathArt) && backgroundController?.getCustomImage())) backgroundController?.apply(ctx, W, H);
+  finishManualPhoto(ctx);
   if (document.getElementById("universalModal").classList.contains("open")) exportController?.copyToModal();
   exportController?.refreshPreview();
 }
@@ -638,7 +643,19 @@ function downloadPoster() {
   renderPoster();exportController.downloadPNG();
 }
 function resetPoster() { draftUI?.detach(); state = makeState(); weddingPngEditor?.reset(); backgroundController?.reset(); localStorage.removeItem(`mdc-draft-${moduleId}`); renderFields(); updateTemplateButton(); renderTemplateMenu(); updatePhotoCards(); syncRanges(); syncPremiumControls();renderPoster(); showToast("ਨਵਾਂ poster ready ਹੈ।"); }
-function syncRanges() { [["primaryScale", Math.round(state.primaryScale * 100), "primaryScaleValue", "%"], ["primaryX", state.primaryX, "primaryXValue", ""], ["primaryY", state.primaryY, "primaryYValue", ""], ["universalLogoScale", Math.round(state.logoScale * 100), "universalLogoScaleValue", "%"]].forEach(([id, value, output, suffix]) => { document.getElementById(id).value = value; document.getElementById(output).textContent = `${value}${suffix}`; }); }
+function syncRanges() {
+  const manual=state.primaryMode==="manual",mode=document.getElementById("primaryPlacementMode");
+  mode.value=state.primaryMode;document.getElementById("primaryPlacementHint").hidden=!manual;
+  const limits=manual?MANUAL_LIMITS:DEFAULT_LIMITS;
+  const values=manual?[Math.round(state.manualScale*100),state.manualX,state.manualY]:[Math.round(state.primaryScale*100),state.primaryX,state.primaryY];
+  ["primaryScale","primaryX","primaryY"].forEach((id,i)=>{
+    const el=document.getElementById(id),[min,max]=limits[["scale","x","y"][i]];
+    el.min=min;el.max=max;el.value=values[i];
+    document.getElementById(id+"Value").textContent=values[i]+(i===0?"%":"");
+  });
+  document.getElementById("universalLogoScale").value=Math.round(state.logoScale*100);
+  document.getElementById("universalLogoScaleValue").textContent=Math.round(state.logoScale*100)+"%";
+}
 
 function initialize() {
   if (!backgroundController) {
@@ -669,7 +686,16 @@ document.getElementById("primaryPhotoInput").addEventListener("change", () => ha
 document.getElementById("secondaryPhotoInput").addEventListener("change", () => handleUpload("secondaryPhotoInput", "secondaryPhoto"));
 document.getElementById("universalLogoInput").addEventListener("change", () => handleUpload("universalLogoInput", "logo"));
 [["removePrimaryPhoto", "primaryPhoto"], ["removeSecondaryPhoto", "secondaryPhoto"], ["removeUniversalLogo", "logo"]].forEach(([id, key]) => document.getElementById(id).addEventListener("click", () => { state[key] = null; updatePhotoCards(); renderPoster(); showToast("Photo ਹਟਾ ਦਿੱਤੀ।"); }));
-[["primaryScale", "primaryScale", 100, "primaryScaleValue", "%"], ["primaryX", "primaryX", 1, "primaryXValue", ""], ["primaryY", "primaryY", 1, "primaryYValue", ""], ["universalLogoScale", "logoScale", 100, "universalLogoScaleValue", "%"]].forEach(([id, key, divisor, output, suffix]) => document.getElementById(id).addEventListener("input", (event) => { state[key] = Number(event.target.value) / divisor; document.getElementById(output).textContent = `${event.target.value}${suffix}`; renderPoster(); }));
+document.getElementById("primaryPlacementMode").addEventListener("change",e=>{state.primaryMode=e.target.value==="manual"?"manual":"default";syncRanges();renderPoster()});
+document.getElementById("resetPrimaryPlacement").addEventListener("click",()=>{
+ if(state.primaryMode==="manual"){state.manualScale=1;state.manualX=state.manualY=0}
+ else{state.primaryScale=1;state.primaryX=state.primaryY=0}
+ syncRanges();renderPoster();
+});
+[["primaryScale","primaryScale","manualScale",100],["primaryX","primaryX","manualX",1],["primaryY","primaryY","manualY",1]].forEach(([id,normal,manual,divisor])=>document.getElementById(id).addEventListener("input",e=>{
+ state[state.primaryMode==="manual"?manual:normal]=Number(e.target.value)/divisor;syncRanges();renderPoster()
+}));
+document.getElementById("universalLogoScale").addEventListener("input",e=>{state.logoScale=Number(e.target.value)/100;syncRanges();renderPoster()});
 document.getElementById("universalResetButton").addEventListener("click", resetPoster);
 document.getElementById("universalDownloadButton").addEventListener("click", downloadPoster);
 document.getElementById("universalZoomButton").addEventListener("click", () => { renderPoster(); exportController.copyToModal(); document.getElementById("universalModal").classList.add("open"); document.getElementById("universalModal").setAttribute("aria-hidden", "false"); });
@@ -693,7 +719,8 @@ const universalDraftAnchor=document.querySelector(".universal-preview .toolbar-a
 draftUI=mountDraftEditor({anchor:universalDraftAnchor,scope:"universal:"+moduleId,label:()=>config.name.replace(" Poster Maker","")+" · "+state.title,template:()=>state.templateId,
  capture:()=>({state,background:backgroundController.snapshotDraft(),layers:weddingPngEditor?.snapshotDraft()||[],language:weddingLang,filter:weddingFilter,format:exportController.format}),
  restore:(data,id)=>{
-  const next=matchingState(data.state,makeState());
+  const next=matchingState({primaryMode:"default",manualScale:1,manualX:0,manualY:0,...data.state},makeState());
+  if(!["default","manual"].includes(next.primaryMode)||!validPlacement("manual",next.manualScale*100,next.manualX,next.manualY))throw Error("Saved photo placement is invalid");
   if(String(next.templateId)!==id||!templates.some(t=>t.id===next.templateId&&(moduleId==="wedding"?weddingTemplates.includes(t):!weddingTemplates.includes(t)&&(!t.modules||t.modules.includes(moduleId)))))throw Error("Saved template is unavailable");
   if(moduleId==="wedding"&&(!weddingTemplates.some(t=>t.id===next.templateId)||!weddingLanguages.some(([lang])=>lang===data.language)||!Object.hasOwn(ceremonyHeadings,next.weddingTradition)))throw Error("Saved wedding design is unavailable");
   backgroundController.restoreDraft(data.background);

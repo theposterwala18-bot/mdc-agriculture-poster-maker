@@ -1,3 +1,4 @@
+import {queueManualPhoto} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Five original editable civic-notice styles. No organizations, dates or photographs are built into the art.
 const rows=[
@@ -64,6 +65,7 @@ const tail=s=>[str(s.footer),str(s.contact)].filter(Boolean).join(" • ");
 const imgW=i=>i?.naturalWidth||i?.width||0,imgH=i=>i?.naturalHeight||i?.height||0;
 function asset(c,i,x,y,w,d,options={}){
  const iw=imgW(i),ih=imgH(i);if(!iw||!ih)return false;
+ if(queueManualPhoto(c,i,x,y,w,d))return true;
  const {contain=false,zoom=1,dx=0,dy=0,r=0}=options;
  if(hasPhotoAlpha(i)){drawTransparentPhoto(c,i,x,y,w,d,Math.max(.25,Number(zoom)||1),Number(dx)||0,Number(dy)||0);return true;}
  const k=(contain?Math.min:Math.max)(w/iw,d/ih)*Math.max(.25,Number(zoom)||1);
@@ -280,6 +282,7 @@ function photos(c,s,p,kind,y,h){
  for(let i=0;i<2;i++){
   const x=63+i*486,w=468;
   const image=i?s.secondaryPhoto:s.primaryPhoto;
+  if(queueManualPhoto(c,image,x,y,w,h))continue;
   if(hasPhotoAlpha(image)){asset(c,image,x,y,w,h,i?{}:{zoom:s.primaryScale,dx:s.primaryX,dy:s.primaryY});continue;}
   c.save();box(c,x,y,w,h,17,null);c.clip();
   const opt=i?{}:{zoom:s.primaryScale,dx:s.primaryX,dy:s.primaryY};

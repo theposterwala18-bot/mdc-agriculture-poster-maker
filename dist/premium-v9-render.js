@@ -1,3 +1,4 @@
+import {queueManualPhoto} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 function renderV8(cv,t,f,opt={}){
  const ctx=cv.getContext('2d'),W=720,H=1080,[bg,metal,ink]=t.scheme,accent=opt.accent||metal;
@@ -14,6 +15,7 @@ function renderV8(cv,t,f,opt={}){
   ctx.fillText(s,x,y,max);
  }
  function photo(x,y,w,h,kind='rect'){
+  if(queueManualPhoto(ctx,im,x,y,w,h))return;
   if(opt.photo?.naturalWidth&&hasPhotoAlpha(im)){drawTransparentPhoto(ctx,im,x,y,w,h,Math.max(.6,opt.photoScale||1),opt.photoX||0,opt.photoY||0);return;}
   ctx.save();ctx.beginPath();
   if(kind==='arch'){ctx.moveTo(x,y+h);ctx.lineTo(x,y+w/2);ctx.arc(x+w/2,y+w/2,w/2,Math.PI,0);ctx.lineTo(x+w,y+h);ctx.closePath()}
@@ -87,7 +89,8 @@ function renderPremiumBirthday(cv,t,f,opt){
  ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(228,268);ctx.lineTo(492,268);ctx.stroke();
  fit(t.title,224,46,510,"Noto Sans Gurmukhi",700);
  let nameY=hasPhoto?595:421;
- if(hasPhoto&&hasPhotoAlpha(opt.photo)){drawTransparentPhoto(ctx,opt.photo,244,300,232,250,Math.max(.6,opt.photoScale||1),opt.photoX||0,opt.photoY||0)}
+ if(queueManualPhoto(ctx,opt.photo,244,300,232,250)){/* Manual layer is painted last. */}
+ else if(hasPhoto&&hasPhotoAlpha(opt.photo)){drawTransparentPhoto(ctx,opt.photo,244,300,232,250,Math.max(.6,opt.photoScale||1),opt.photoX||0,opt.photoY||0)}
  else if(hasPhoto){ctx.save();ctx.beginPath();ctx.ellipse(360,425,116,125,0,0,Math.PI*2);ctx.clip();const ph=opt.photo,scale=Math.max(232/ph.naturalWidth,250/ph.naturalHeight)*Math.max(.6,opt.photoScale||1);ctx.drawImage(ph,360-ph.naturalWidth*scale/2+(opt.photoX||0),425-ph.naturalHeight*scale/2+(opt.photoY||0),ph.naturalWidth*scale,ph.naturalHeight*scale);ctx.restore();ctx.strokeStyle=accent;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(360,425,116,125,0,0,Math.PI*2);ctx.stroke()}
  else{ctx.fillStyle=accent;ctx.beginPath();ctx.arc(360,338,7,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(300,338);ctx.lineTo(342,338);ctx.moveTo(378,338);ctx.lineTo(420,338);ctx.stroke()}
  fit(f.name,nameY,hasPhoto?63:82,510,"Noto Sans Gurmukhi",700);

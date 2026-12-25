@@ -1,3 +1,4 @@
+import {queueManualPhoto} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Original vector design based on the owner's visual reference. No reference photo, names, or telephone numbers embedded.
 export const missingExamples=[{
@@ -36,13 +37,14 @@ export function drawMissingExample(ctx,s,t){
  if(s.logo?.naturalWidth)fit(s.logo,921,78,96,96,"#fffdf9",13); else alertSign(970,125);
  type(s.heading,540,128,{w:722,h:148,sz:89,color:"#fff",rows:2});
  const photoBG="#e7edf2";
- fit(s.primaryPhoto,48,252,474,705,photoBG,25,Math.max(.25,Number(s.primaryScale)||1),Number(s.primaryX)||0,Number(s.primaryY)||0,false);
+ const manual=queueManualPhoto(ctx,s.primaryPhoto,48,252,474,705);
+ if(!manual)fit(s.primaryPhoto,48,252,474,705,photoBG,25,Math.max(.25,Number(s.primaryScale)||1),Number(s.primaryX)||0,Number(s.primaryY)||0,false);
  if(!s.primaryPhoto?.naturalWidth){
   rect(214,436,145,115,"#bdd0dc",22);ctx.fillStyle="#8ba6b9";ctx.beginPath();ctx.arc(286,478,23,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(286,527,42,24,0,0,Math.PI*2);ctx.fill();
   type("ਵਿਅਕਤੀ ਦੀ ਫੋਟੋ ਇੱਥੇ ਜੋੜੋ",285,600,{w:375,sz:27,rows:2});
  }
  if(s.secondaryPhoto?.naturalWidth){if(!hasPhotoAlpha(s.secondaryPhoto))rect(342,747,168,195,"#fff",18);fit(s.secondaryPhoto,350,755,152,179,photoBG,12);}
- if(!hasPhotoAlpha(s.primaryPhoto))rect(48,252,474,705,"#ffffff00",25,p.accent);
+ if(!manual&&!hasPhotoAlpha(s.primaryPhoto))rect(48,252,474,705,"#ffffff00",25,p.accent);
  rect(544,252,488,135,p.gold,22);
  type(s.highlight,788,318,{w:445,h:115,sz:43,color:p.dark,rows:2});
  type(s.title,788,470,{w:446,h:140,sz:60,color:p.accent,rows:2});

@@ -81,7 +81,7 @@ test('access must allow the output; PDF follows the same sign-in gate',async () 
 });
 
 const posterPages = [
-  ['index.html','app.js','5.10.2'],
+  ['index.html','app.js','5.10.3'],
   ['universal-poster.html','universal-poster.js','5.13.2'],
   ['general-sale.html','general-sale.js','5.10.2'],
   ['death-bhog.html','death-bhog.js','5.10.2']

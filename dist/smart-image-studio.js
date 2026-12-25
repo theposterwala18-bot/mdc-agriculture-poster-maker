@@ -162,7 +162,7 @@ async function process(){
  if(state.mode==="compress" && (!Number.isFinite(options.kb)||options.kb<10||options.kb>10240)){
   message("Target size must be 10 to 10240 KB.",true);return;
  }
- state.busy=true;$("processBtn").disabled=true;$("studioFiles").disabled=true;
+ state.busy=true;$("processBtn").disabled=true;$("studioFiles").disabled=true;$("studioCutout").disabled=true;
  emptyResults();
  const tbody=$("resultRows");tbody.replaceChildren();
  let errorCount=0,oversized=0;
@@ -202,9 +202,21 @@ async function process(){
   }catch(e){message(summary+" ZIP unavailable: "+e.message,true)}
  }
  if(state.results.length)message(summary,Boolean(errorCount||oversized));
- state.busy=false;$("processBtn").disabled=false;$("studioFiles").disabled=false;
+ state.busy=false;$("processBtn").disabled=false;$("studioFiles").disabled=false;$("studioCutout").disabled=false;
 }
 $("studioFiles").addEventListener("change",e=>loadFiles(e.target.files));
+$("studioCutout").onclick=async()=>{
+ if(state.busy)return;
+ let openCutout;try{({openCutout}=await import("./photo-cutout-dialog.js?v=1"))}catch{message("AI tool could not load. Original photos kept.",true);return}
+ const source=state.files.length===1?state.files[0]:null;
+ openCutout({file:source,apply:async (file,original)=>{
+  if(state.busy)throw Error("Please wait until processing finishes.");
+  const next=[...state.files];
+  if(next.length===1&&next[0]===original)next[0]=file;
+  else{if(next.length>=20)throw Error("Maximum 20 photos. Clear some photos before adding.");next.push(file)}
+  loadFiles(next);
+ }});
+};
 for(const btn of document.querySelectorAll("[data-mode]"))btn.addEventListener("click",()=>{if(!state.busy)setMode(btn.dataset.mode)});
 $("preset").addEventListener("change",()=>{$("customRow").hidden=$("preset").value!=="custom"});
 for(const id of ["brightness","contrast","saturation","sharpness"]){

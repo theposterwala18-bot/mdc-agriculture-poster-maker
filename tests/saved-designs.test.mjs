@@ -43,7 +43,7 @@ test('bad or excessive draft payload fails closed and cannot replace active edit
 });
 test('shared draft hooks cover the five static editor entry points, no checkout or auth code changes required',async()=>{
  for(const script of ['app.js','general-sale.js','death-bhog.js','universal-poster.js','rich-approved-adapter.js']){
-  const src=await read(script);assert.match(src,/mountDraftEditor\(/);assert.match(src,/capture:\(\)=>/);assert.match(src,/restore:\(data,id\)=>/);assert.match(src,/controller|Controller/);
+  const src=await read(script);assert.match(src,/mountDraftEditor\(/);assert.match(src,/capture:\(\)=>/);assert.match(src,/restore:(?:async)?\(data,id(?:,stillCurrent=\(\)=>true)?\)=>/);assert.match(src,/controller|Controller/);
  }
  const home=await read('app.js');assert.match(home,/mountSavedDesignsHome\(document.querySelector/);
  const draft=await read('saved-designs.js');assert.doesNotMatch(draft,/fetch\(|Razorpay|downloadPNG\(|downloadPDF\(|getIdToken\(/);

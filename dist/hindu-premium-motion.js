@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 const W=720,H=1280,TAU=Math.PI*2;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 const smooth=x=>{const p=clamp(x);return p*p*(3-2*p);};
@@ -18,6 +19,7 @@ function glow(c,x,y,r,color){
 function paint(c,img,key,p,t,index){
  c.fillStyle=p.bg;c.fillRect(0,0,W,H);
  if(!img?.width)return;
+ if(img.dataset?.photoName&&hasPhotoAlpha(img)){drawTransparentPhoto(c,img,50,50,620,1180);return;}
  const offsets={river:[1,0],pearls:[0,1],jasmine:[-.35,-.5],alpana:[0,-1],loom:[1,1],leaves:[-1,0],brass:[-.5,.9],lotus:[.55,-.5],prism:[-1,-1]};
  const [dx,dy]=offsets[p.motion]||[0,0];
  const zs={cover:1,jaggo:.98,main:1.01,reception:1.04,intro:1.03,brand:1.09};

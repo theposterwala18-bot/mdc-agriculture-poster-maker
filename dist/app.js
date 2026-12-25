@@ -1,4 +1,5 @@
-import {mountDraftEditor,matchingState,restoreDraftFormat,mountSavedDesignsHome} from "./saved-designs.js?v=1";
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
+import {mountDraftEditor,matchingState,restoreDraftFormat,mountSavedDesignsHome} from "./saved-designs.js?v=2";
 import { modulePreviewMarkup } from "./module-thumbnails.js?v=2";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 import { createModuleBackgroundController } from "./module-background.js?v=5.8.1";
@@ -166,10 +167,10 @@ const defaultState = {
   venue: "ਦੀ ਮੋਹਰ ਸਿੰਘ ਵਾਲਾ ਐਮ.ਪੀ.ਸੀ.ਏ.ਐਸ.ਐਸ ਲਿਮਿਟਡ, ਮੋਹਰ ਸਿੰਘ ਵਾਲਾ",
   conditions: "ਹਰ ਬੋਲੀਕਾਰ ਨੂੰ ਬੋਲੀ ਵਿੱਚ ਹਿੱਸਾ ਲੈਣ ਤੋਂ ਪਹਿਲਾਂ 5000/- ਰੁਪਏ ਸਕਿਉਰਿਟੀ ਵਜੋਂ ਜਮ੍ਹਾਂ ਕਰਵਾਉਣੇ ਲਾਜ਼ਮੀ ਹੋਣਗੇ।\nਨਿਲਾਮੀ ਖੁੱਲ੍ਹੀ ਬੋਲੀ ਰਾਹੀਂ ਕੀਤੀ ਜਾਵੇਗੀ।\nਹਰ ਸ਼ਰਤ ਮੌਕੇ ’ਤੇ ਦੱਸੀ ਜਾਵੇਗੀ।\nਕਿਸੇ ਵੀ ਜਾਂ ਸਾਰੀਆਂ ਬੋਲੀਆਂ ਨੂੰ ਰੱਦ ਕਰਨ ਦਾ ਪੂਰਾ ਅਧਿਕਾਰ ਸਭਾ ਕਮੇਟੀ ਕੋਲ ਹੋਵੇਗਾ।",
   items: [
-    { name: "ਐਮ ਬੀ ਪਲੌ ਹਲ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#ffffff", scale: 1 },
-    { name: "ਰੋਟਾਵੇਟਰ 7 ਫੁੱਟ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#fff4dc", scale: 1 },
-    { name: "ਸੀਡ ਡਰਿੱਲ 11 ਪੈਰੀ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#e7f2e8", scale: 1 },
-    { name: "ਤਵੀਆਂ 14 ਤਵੇ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#edf3f8", scale: 1 }
+    { name: "ਐਮ ਬੀ ਪਲੌ ਹਲ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#ffffff", bgCustom: false, scale: 1 },
+    { name: "ਰੋਟਾਵੇਟਰ 7 ਫੁੱਟ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#fff4dc", bgCustom: false, scale: 1 },
+    { name: "ਸੀਡ ਡਰਿੱਲ 11 ਪੈਰੀ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#e7f2e8", bgCustom: false, scale: 1 },
+    { name: "ਤਵੀਆਂ 14 ਤਵੇ", qty: "1 ਨਗ", image: null, originalImage: null, processedImage: null, mode: "original", bg: "#edf3f8", bgCustom: false, scale: 1 }
   ],
   contacts: [
     { name: "ਦਰਸ਼ਨ ਸਿੰਘ", role: "ਪ੍ਰਧਾਨ", phone: "78145 23492" },
@@ -368,10 +369,14 @@ function drawContain(context, image, x, y, width, height, sizeMultiplier = 1) {
 
 function drawItemArtwork(context, item, index, x, y, width, height) {
   const imageScale = Math.max(.55, Math.min(1.6, Number(item.scale) || 1));
+  const selected=item.mode==="original"?(item.originalImage||item.image):(item.processedImage||item.originalImage||item.image);
+  if(hasPhotoAlpha(selected)&&item.mode!=="3d"&&!item.bgCustom){
+    drawTransparentPhoto(context,selected,x,y,width,height,imageScale);return;
+  }
   context.save();
   roundedPath(context, x, y, width, height, 10);
   context.clip();
-  context.fillStyle = item.mode === "original" ? "#ffffff" : (item.bg || "#ffffff");
+  context.fillStyle = item.mode === "original"&&!item.bgCustom ? "#ffffff" : (item.bg || "#ffffff");
   context.fillRect(x, y, width, height);
 
   const image = item.mode === "original"
@@ -615,6 +620,7 @@ function drawPosterBackground(theme) {
 }
 
 function drawSideLogo(context, image, centerX, centerY, size, theme) {
+  if(hasPhotoAlpha(image)){drawTransparentPhoto(context,image,centerX-size/2,centerY-size/2,size,size);return;}
   context.save();
   context.beginPath();
   context.arc(centerX, centerY, size / 2, 0, Math.PI * 2);
@@ -1441,6 +1447,7 @@ function renderItemEditors() {
     input.addEventListener("input", () => {
       const index = Number(input.dataset.itemBg);
       state.items[index].bg = input.value;
+      state.items[index].bgCustom = true;
       const preview = document.getElementById(`itemPreview${index}`);
       if (preview) preview.style.background = input.value;
       renderPoster();
@@ -1477,6 +1484,7 @@ function addItem() {
     sourceFile: null,
     mode: "original",
     bg: "#ffffff",
+    bgCustom: false,
     scale: 1
   });
   renderItemEditors();
@@ -1891,7 +1899,10 @@ draftUI=mountDraftEditor({anchor:agriDraftAnchor,scope:"agri-sale",label:()=>"Ag
  capture:()=>({state:{...state,items:state.items.map(i=>({...i,processing:false,sourceFile:i.sourceFile||null}))},background:backgroundController.snapshotDraft(),format:exportController.format}),
  restore:(data,id)=>{
   const model=cloneDefaults();model.items[0].sourceFile=null;model.items[0].processing=false;
-  const next=matchingState(data.state,model);
+  // v9.9 and earlier drafts had no explicit background-color flag.
+  const legacy=data?.state;
+  const migrated={...legacy,items:Array.isArray(legacy?.items)?legacy.items.map((item,i)=>({...item,bgCustom:Object.hasOwn(item,"bgCustom")?item.bgCustom:item.bg!==(model.items[i]?.bg||"#ffffff")})):legacy?.items};
+  const next=matchingState(migrated,model);
   if(String(next.templateId)!==id||!templates.some(t=>t.id===next.templateId)||!Object.hasOwn(themes,next.theme)||!Number.isInteger(next.featuredItemIndex)||next.featuredItemIndex<0||next.featuredItemIndex>=next.items.length)throw Error("Saved template is unavailable");
   backgroundController.restoreDraft(data.background);state=next;
   updateFormFields();renderItemEditors();renderContactEditors();renderPoster();restoreDraftFormat(agriDraftAnchor,data.format);

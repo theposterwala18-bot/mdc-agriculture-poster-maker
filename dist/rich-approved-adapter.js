@@ -1,4 +1,5 @@
-import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
+import {hasPhotoAlpha} from "./photo-alpha.js?v=1";
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=2";
 import {richApproved} from "./rich-approved-data.js?v=2";
 import {createPosterExportController} from "./poster-export.js?v=5.9.2";
 const W=1080,H=1620;
@@ -51,7 +52,7 @@ async function fileImage(file){
     const ratio=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
     const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
     canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
-    return canvas.toDataURL(file.type==="image/jpeg"?"image/jpeg":"image/png",.94);
+    return {src:canvas.toDataURL(file.type==="image/jpeg"?"image/jpeg":"image/png",.94),alpha:hasPhotoAlpha(img)};
   }finally{URL.revokeObjectURL(u);}
 }
 function makeElement(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -188,14 +189,33 @@ export async function startRichApproved(design){
       const buttons=makeElement("div","rich-photo-actions"),restore=makeElement("button","secondary-button","Restore demo"),remove=makeElement("button","secondary-button","Remove photo");restore.type=remove.type="button";buttons.append(restore,remove);
       const ranges=[slider(slot,p,"Size","scale",60,180),slider(slot,p,"Left / Right","x",-180,180),slider(slot,p,"Up / Down","y",-180,180)];
       p.ranges=ranges;
-      const setPhoto=(src,bgSrc=src)=>{node.setAttribute("href",src);if(bg)bg.setAttribute("href",bgSrc||src)};
+      // Identify only photo-slot framing by exact clip geometry (not unrelated
+      // decorations), plus the two known polaroid/memorial backing plates.
+      const clipId=node.getAttribute("clip-path")?.match(/^url\(#([\w-]+)\)$/)?.[1];
+      const clip=clipId?artwork.querySelector("#"+clipId)?.firstElementChild:null;
+      const sameGeometry=(shape,ref)=>shape&&ref&&shape.localName===ref.localName&&(
+        ["rect","circle","ellipse","path"].includes(ref.localName)&&
+        ({rect:["x","y","width","height"],circle:["cx","cy","r"],ellipse:["cx","cy","rx","ry"],path:["d"]}[ref.localName]).every(k=>ref.localName==="path"?shape.getAttribute(k)===ref.getAttribute(k):Number(shape.getAttribute(k)||0)===Number(ref.getAttribute(k)||0)));
+      const frameNodes=[node.previousElementSibling,node.nextElementSibling].filter(el=>sameGeometry(el,clip));
+      if(design.id==="tpw-20261223-rich-bhog-pearl-memorial"&&node.previousElementSibling?.localName==="circle")frameNodes.push(node.previousElementSibling);
+      if(design.id==="tpw-20261223-rich-bday-pink-keepsake"&&node.previousElementSibling?.localName==="rect")frameNodes.push(node.previousElementSibling);
+      const initial={clip:node.getAttribute("clip-path"),aspect:node.getAttribute("preserveAspectRatio"),bgDisplay:bg?.getAttribute("display"),frames:frameNodes.map(el=>[el,el.getAttribute("display")])};
+      const attr=(el,k,v)=>{if(v==null)el.removeAttribute(k);else el.setAttribute(k,v)};
+      const setPhoto=(src,bgSrc=src,alpha=false)=>{
+        node.setAttribute("href",src);
+        if(bg){bg.setAttribute("href",bgSrc||src);attr(bg,"display",alpha?"none":initial.bgDisplay)}
+        attr(node,"clip-path",alpha?null:initial.clip);
+        attr(node,"preserveAspectRatio",alpha?"xMidYMid meet":initial.aspect);
+        for(const [el,display] of initial.frames)attr(el,"display",alpha?"none":display);
+      };
+      p.setPhoto=setPhoto;
       const resetPhoto=()=>{p.scale=100;p.x=p.y=0;applyPhotoTransform(p);for(const [i,key] of ["scale","x","y"].entries()){ranges[i].input.value=String(p[key]);ranges[i].out.textContent=String(p[key])+(key==="scale"?"%":"");}};
       restore.onclick=()=>{if(busy)return;pendingUploads.delete(slot.id);input.value="";setPhoto(p.original,p.bgOriginal);resetPhoto();schedule()};
       remove.onclick=()=>{if(busy)return;pendingUploads.delete(slot.id);input.value="";setPhoto(transparent);resetPhoto();schedule()};
       input.onchange=async()=>{
         if(busy||!input.files?.[0])return;
         const token=Symbol(slot.id);pendingUploads.set(slot.id,token);invalidate("Reading your photo…");
-        try{const src=await fileImage(input.files[0]);if(pendingUploads.get(slot.id)!==token)return;setPhoto(src);resetPhoto();}
+        try{const {src,alpha}=await fileImage(input.files[0]);if(pendingUploads.get(slot.id)!==token)return;setPhoto(src,src,alpha);resetPhoto();}
         catch(error){if(pendingUploads.get(slot.id)!==token)return;input.value="";showToast(error.message||"Photo could not be read");}
         finally{if(pendingUploads.get(slot.id)===token){pendingUploads.delete(slot.id);schedule();}}
       };
@@ -241,14 +261,20 @@ export async function startRichApproved(design){
   draftUI=mountDraftEditor({anchor:toolbar,scope:"rich:"+design.billingModule+":"+design.id,label:()=>design.name+(fieldEls.size?" · "+[...fieldEls.values()][0].textContent:""),template:()=>design.id,
     canSave:()=>ready&&!busy&&!pendingUploads.size,
     capture:()=>({fields:Object.fromEntries([...fieldEls].map(([id,node])=>[id,node.textContent])),photos:[...photoStates].map(([id,p])=>({id,src:p.node.getAttribute("href")===p.original?null:p.node.getAttribute("href"),bg:p.bg&&p.bg.getAttribute("href")!==p.bgOriginal?p.bg.getAttribute("href"):null,scale:p.scale,x:p.x,y:p.y})),format:controller?.format||"social"}),
-    restore:(data,id)=>{
+    restore:async(data,id,stillCurrent=()=>true)=>{
       if(id!==design.id||!data.fields||!Array.isArray(data.photos)||data.photos.length!==design.photos.length)throw Error("Saved design is unavailable");
-      const allowed=s=>s===null||typeof s==="string"&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+      const allowed=s=>s===null||s===transparent||typeof s==="string"&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
       if(design.fields.some(f=>typeof data.fields[f.id]!=="string"||data.fields[f.id].length>160))throw Error("Saved text is invalid");
       const map=new Map(data.photos.map(p=>[p.id,p]));
       if(design.photos.some(({id})=>{const p=map.get(id);return !p||!allowed(p.src)||!allowed(p.bg)||![p.scale,p.x,p.y].every(Number.isFinite)||p.scale<60||p.scale>180||Math.abs(p.x)>180||Math.abs(p.y)>180}))throw Error("Saved photo is invalid");
+      // Read saved cutout pixels first; no partial mutation on invalid/resumed file.
+      const alphaById=new Map(await Promise.all([...photoStates].map(async([id,p])=>{
+        const saved=map.get(id);return [id,saved.src!=null&&hasPhotoAlpha(await decodeImage(saved.src))];
+      })));
+      if(!stillCurrent())throw Error("Design not restored because the editor or account changed.");
       for(const f of design.fields){fieldEls.get(f.id).textContent=data.fields[f.id];fields.querySelector('[data-rich-field="'+f.id+'"]').value=data.fields[f.id]}
-      for(const [id,p] of photoStates){const saved=map.get(id);p.node.setAttribute("href",saved.src??p.original);if(p.bg)p.bg.setAttribute("href",saved.bg??p.bgOriginal);p.scale=saved.scale;p.x=saved.x;p.y=saved.y;applyPhotoTransform(p);
+      for(const [id,p] of photoStates){const saved=map.get(id),src=saved.src??p.original;
+        const alpha=alphaById.get(id);p.setPhoto(src,saved.bg??p.bgOriginal,alpha);p.scale=saved.scale;p.x=saved.x;p.y=saved.y;applyPhotoTransform(p);
         for(const [i,key] of ["scale","x","y"].entries()){p.ranges[i].input.value=String(p[key]);p.ranges[i].out.textContent=String(p[key])+(key==="scale"?"%":"")}
       }
       if(controller)restoreDraftFormat(toolbar,data.format);else pendingDraftFormat=data.format; schedule();

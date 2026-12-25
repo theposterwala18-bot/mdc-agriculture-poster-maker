@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Separate pencil, silk, glass, water, paper, print and stage motion vocabularies.
 const W=720,H=1280,T=Math.PI*2;
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -10,7 +11,8 @@ function poly(c,vs,fill,stroke){c.beginPath();c.moveTo(...vs[0]);for(const v of 
 function line(c,vs,stroke){c.beginPath();c.moveTo(...vs[0]);for(const v of vs.slice(1))c.lineTo(...v);c.strokeStyle=stroke;c.stroke();}
 function backdrop(c,img,t,p,slot){
  c.fillStyle=p.bg;c.fillRect(0,0,W,H);
- if(img?.width){
+ if(img?.dataset?.photoName&&hasPhotoAlpha(img)){drawTransparentPhoto(c,img,70,735,580,475);}
+ else if(img?.width){
   const scale=Math.max(W/img.width,H/img.height)*(1.034+.022*Math.sin(t*.18)**2);
   const dx=Math.sin(t*.35)*8*(p.motion==="stage"?1.8:1),dy=Math.cos(t*.29+2)*8;
   c.drawImage(img,(W-img.width*scale)/2+dx,(H-img.height*scale)/2+dy,img.width*scale,img.height*scale);

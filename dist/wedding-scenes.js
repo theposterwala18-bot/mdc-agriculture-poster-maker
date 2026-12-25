@@ -1,7 +1,8 @@
-import {renderSikhPremium} from "./sikh-premium-motion.js?v=1";
-import {renderHinduPremium} from "./hindu-premium-motion.js?v=1";
-import {virsaArt,renderVirsa} from "./virsa-motion.js?v=1";
-import {raunakArt,renderRaunak} from "./raunak-motion.js?v=2";
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
+import {renderSikhPremium} from "./sikh-premium-motion.js?v=2";
+import {renderHinduPremium} from "./hindu-premium-motion.js?v=2";
+import {virsaArt,renderVirsa} from "./virsa-motion.js?v=2";
+import {raunakArt,renderRaunak} from "./raunak-motion.js?v=3";
 import {styles,traditionFor} from "./wedding-collection.js?v=11";
 export const W=720,H=1280;
 export const samples={
@@ -323,6 +324,7 @@ function halo(c,night,t,p){
  }
 }
 function containPhoto(c,img,x,y,w,h,gold){
+ if(hasPhotoAlpha(img)){drawTransparentPhoto(c,img,x,y,w,h);return;}
  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
  const scale=Math.min(w/iw,h/ih),dw=iw*scale,dh=ih*scale;
  const left=x+(w-dw)/2,top=y+(h-dh)/2;

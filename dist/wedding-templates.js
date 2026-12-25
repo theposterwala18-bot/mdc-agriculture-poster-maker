@@ -1,4 +1,5 @@
-import {richWeddingPosters,drawRichWeddingPoster} from "./wedding-rich-posters.js?v=2";
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
+import {richWeddingPosters,drawRichWeddingPoster} from "./wedding-rich-posters.js?v=3";
 import { allReferenceWeddingTemplates, weddingReferenceImage } from "./wedding-reference-library.js";
 // Original, editable vector wedding invitation designs. No reference images or third-party artwork embedded.
 // Isolated to the "wedding" module; payment, export, and other modules remain unchanged.
@@ -124,7 +125,9 @@ export function drawWeddingTemplate(ctx,state,t,customBackground=null,refresh=nu
  fit(state.heading,215,760,27,18,c.dark,650);
  fit(safe(state.highlight)||"WEDDING CELEBRATION",310,730,49,23,c.dark,750);
  line(280,362,800,362,c.gold,3);
- if(state.primaryPhoto instanceof HTMLImageElement){
+ if(state.primaryPhoto instanceof HTMLImageElement&&hasPhotoAlpha(state.primaryPhoto)){
+   drawTransparentPhoto(ctx,state.primaryPhoto,380,405,320,260,Number(state.primaryScale)||1,Number(state.primaryX)||0,Number(state.primaryY)||0);
+ }else if(state.primaryPhoto instanceof HTMLImageElement){
    ctx.save();ctx.beginPath();ctx.ellipse(540,535,160,130,0,0,Math.PI*2);ctx.clip();
    const im=state.primaryPhoto;const scale=Math.max(320/im.width,260/im.height);
    ctx.drawImage(im,540-im.width*scale/2,535-im.height*scale/2,im.width*scale,im.height*scale);

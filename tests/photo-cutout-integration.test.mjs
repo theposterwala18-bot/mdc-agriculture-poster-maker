@@ -15,5 +15,5 @@ test('HD engines are version pinned and checked; old standalone options retained
  const worker=get('portrait-hd-worker.js');assert.match(worker,/crypto\.subtle\.digest/);assert.match(worker,/credentials:"omit"/);assert.match(worker,/wasm\.numThreads=1/);
  const page=get('cutout-studio.html');for(const id of ['hd512','hd768','hd1024','product','portrait','general'])assert.match(page,new RegExp('value="'+id+'"'));
  for(const id of ['brush','undo','resolution','square','background','ai','export'])assert.match(page,new RegExp('id="'+id+'"'));
- assert.match(get('wedding-video.js'),/preserveAlpha\?'image\/png':'image\/jpeg'/);
+ assert.match(get('wedding-video.js'),/snapshotPhotoBlob\(image\)/);assert.match(get('photo-alpha.js'),/preserveAlpha\?'image\/png':'image\/jpeg'/);
 });

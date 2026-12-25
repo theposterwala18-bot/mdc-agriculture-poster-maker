@@ -1,13 +1,14 @@
-import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=2";
 import {premiumDesigns} from "./premium-v9-data.js?v=1";
-import {renderPremiumV9,premiumAsset} from "./premium-v9-render.js?v=1";
-import { pathInvitations, pathArtStatus, drawPathInvitation } from "./path-invitations.js?v=1";
-import {missingExamples,drawMissingExample} from "./ref-missing.js?v=1";
-import {protestExamples,drawProtestExample} from "./ref-protest.js?v=1";
-import {announcementExamples,drawAnnouncementExample} from "./ref-announcement.js?v=1";
-import {richPosterStatus} from "./wedding-rich-posters.js?v=2";
+import {renderPremiumV9,premiumAsset} from "./premium-v9-render.js?v=2";
+import { pathInvitations, pathArtStatus, drawPathInvitation } from "./path-invitations.js?v=2";
+import {missingExamples,drawMissingExample} from "./ref-missing.js?v=2";
+import {protestExamples,drawProtestExample} from "./ref-protest.js?v=2";
+import {announcementExamples,drawAnnouncementExample} from "./ref-announcement.js?v=2";
+import {richPosterStatus} from "./wedding-rich-posters.js?v=3";
 import { referenceWeddingSvg } from "./wedding-reference-library.js";
-import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js?v=rich2";
+import { weddingTemplates, weddingCategories, weddingLanguages, weddingLanguageText, drawWeddingTemplate, preloadWeddingArtwork } from "./wedding-templates.js?v=rich3";
 import { installWeddingPngLayers } from "./wedding-png-layers.js?v=1.1.1";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 import { createModuleBackgroundController } from "./module-background.js?v=5.8.1";
@@ -329,11 +330,13 @@ function drawText(text, x, y, maxWidth, options = {}) {
 }
 function drawCover(image, x, y, width, height, scale = 1, offsetX = 0, offsetY = 0) {
   if (!image?.naturalWidth) return;
+  if(hasPhotoAlpha(image)){drawTransparentPhoto(ctx,image,x,y,width,height,scale,offsetX,offsetY);return;}
   const base = Math.max(width / image.naturalWidth, height / image.naturalHeight) * scale;
   const drawW = image.naturalWidth * base; const drawH = image.naturalHeight * base;
   ctx.drawImage(image, x + (width - drawW) / 2 + offsetX, y + (height - drawH) / 2 + offsetY, drawW, drawH);
 }
 function drawPhoto(image, x, y, width, height, options = {}) {
+  if(hasPhotoAlpha(image)){drawTransparentPhoto(ctx,image,x,y,width,height,image===state.primaryPhoto?state.primaryScale:1,image===state.primaryPhoto?state.primaryX:0,image===state.primaryPhoto?state.primaryY:0);return;}
   ctx.save(); roundedPath(ctx, x, y, width, height, options.radius ?? 28); ctx.clip(); ctx.fillStyle = options.placeholder || config.palette.soft; ctx.fillRect(x, y, width, height);
   if (image) drawCover(image, x, y, width, height, image === state.primaryPhoto ? state.primaryScale : 1, image === state.primaryPhoto ? state.primaryX : 0, image === state.primaryPhoto ? state.primaryY : 0);
   else { ctx.fillStyle = config.palette.accent; ctx.textAlign = "center"; ctx.textBaseline = "middle"; setFont(ctx, Math.min(72, width / 4), 800); ctx.fillText(config.icon, x + width / 2, y + height / 2 - 20); drawText("Photo Upload ਕਰੋ", x + width / 2, y + height / 2 + 48, width - 40, { size: 24, minSize: 17, maxLines: 1, color: config.palette.ink }); }
@@ -341,6 +344,7 @@ function drawPhoto(image, x, y, width, height, options = {}) {
 }
 function drawLogo(x, y, size, dark = false) {
   const actual = size * state.logoScale;
+  if (hasPhotoAlpha(state.logo)) { drawTransparentPhoto(ctx,state.logo,x-actual/2,y-actual/2,actual,actual);return; }
   if (state.logo) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, actual / 2, 0, Math.PI * 2); ctx.clip(); drawCover(state.logo, x - actual / 2, y - actual / 2, actual, actual); ctx.restore(); ctx.strokeStyle = config.palette.gold; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, actual / 2, 0, Math.PI * 2); ctx.stroke(); }
   else { ctx.fillStyle = dark ? "#fff" : config.palette.dark; ctx.textAlign = "center"; ctx.textBaseline = "middle"; setFont(ctx, Math.min(56, actual * .55), 800); ctx.fillText(config.icon, x, y); }
 }

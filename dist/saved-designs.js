@@ -146,7 +146,8 @@ export function mountDraftEditor({anchor,scope,label,template,capture,restore,cl
    if(!row||row.scope!==scope)throw Error('Saved design is not available on this device.');
    const data=await decodeDraft(row.payload);
    if(uidNow()!==uid||editSeq!==seq||version!==epoch)throw Error('Design not restored because the editor or account changed.');
-   restore(data,row.template);restoredUid=uid;needsResume=false;button.textContent='Save Changes';status('Saved design opened · saved details and photos are editable.');
+   const stillCurrent=()=>uidNow()===uid&&editSeq===seq&&version===epoch;
+   await restore(data,row.template,stillCurrent);if(!stillCurrent())throw Error('Design not restored because the editor or account changed.');restoredUid=uid;needsResume=false;button.textContent='Save Changes';status('Saved design opened · saved details and photos are editable.');
   }catch(e){if(version===epoch){status(e.message||'Could not open saved design.');currentId=null;needsResume=false;button.textContent='Save Design';setDraftURL(null)}}
   finally{busy=false;button.disabled=false}
  }

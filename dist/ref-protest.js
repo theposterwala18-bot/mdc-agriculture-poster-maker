@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Five original editable civic-notice styles. No organizations, dates or photographs are built into the art.
 const rows=[
  [621,"Harvest Forum","Green co-op landscape · three numbered issues and a logistics strip",["#173e2a","#356947","#eef2dd","#dca943"],
@@ -64,13 +65,14 @@ const imgW=i=>i?.naturalWidth||i?.width||0,imgH=i=>i?.naturalHeight||i?.height||
 function asset(c,i,x,y,w,d,options={}){
  const iw=imgW(i),ih=imgH(i);if(!iw||!ih)return false;
  const {contain=false,zoom=1,dx=0,dy=0,r=0}=options;
+ if(hasPhotoAlpha(i)){drawTransparentPhoto(c,i,x,y,w,d,Math.max(.25,Number(zoom)||1),Number(dx)||0,Number(dy)||0);return true;}
  const k=(contain?Math.min:Math.max)(w/iw,d/ih)*Math.max(.25,Number(zoom)||1);
  c.save();box(c,x,y,w,d,r,null);c.clip();c.drawImage(i,x+(w-iw*k)/2+(Number(dx)||0),y+(d-ih*k)/2+(Number(dy)||0),iw*k,ih*k);c.restore();
  return true;
 }
 function emblem(c,s,x,y,size,p){
  if(!imgW(s.logo))return false;
- box(c,x-6,y-6,size+12,size+12,15,CREAM,rgba(p.gold,.6),2);
+ if(!hasPhotoAlpha(s.logo))box(c,x-6,y-6,size+12,size+12,15,CREAM,rgba(p.gold,.6),2);
  return asset(c,s.logo,x,y,size,size,{contain:true,zoom:Math.min(Number(s.logoScale)||1,1.12),r:9});
 }
 function field(c,name,value,x,y,w,light,ink,col){
@@ -277,8 +279,9 @@ function decorative(c,x,y,w,d,kind,p,variant=0){
 function photos(c,s,p,kind,y,h){
  for(let i=0;i<2;i++){
   const x=63+i*486,w=468;
-  c.save();box(c,x,y,w,h,17,null);c.clip();
   const image=i?s.secondaryPhoto:s.primaryPhoto;
+  if(hasPhotoAlpha(image)){asset(c,image,x,y,w,h,i?{}:{zoom:s.primaryScale,dx:s.primaryX,dy:s.primaryY});continue;}
+  c.save();box(c,x,y,w,h,17,null);c.clip();
   const opt=i?{}:{zoom:s.primaryScale,dx:s.primaryX,dy:s.primaryY};
   if(!asset(c,image,x,y,w,h,opt))decorative(c,x,y,w,h,kind,p,i);
   c.restore();box(c,x,y,w,h,17,null,p.accent,3);

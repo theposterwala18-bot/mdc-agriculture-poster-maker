@@ -1,3 +1,4 @@
+import {decodeSnapshotPhoto} from "./photo-alpha.js?v=1";
 import {createWeddingRecording,openWeddingAudio} from './wedding-custom-audio.js?v=1';
 export async function trackTypes(blob){
  const n=196608,parts=[await blob.slice(0,n).arrayBuffer()];
@@ -55,8 +56,7 @@ export async function exportMP4(snapshot,{render,schedule,duration,progress}){
  const canvas=hdCanvas(),c=canvas.getContext('2d');
  const state={...snapshot.state,photos:{}};
  for(const [k,file] of Object.entries(snapshot.photos)){
-  const url=URL.createObjectURL(file);
-  try{const img=new Image();img.src=url;await img.decode();state.photos[k]=img;}finally{URL.revokeObjectURL(url);}
+  state.photos[k]=await decodeSnapshotPhoto(k,file);
  }
  let audio;
  if(state.sound){

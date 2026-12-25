@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Original reference-inspired public notices. Text is always supplied by the editor.
 const presets=[
  [631,"Megaphone Service Notice","Red headline, cream date card and navy service panel",
@@ -121,6 +122,7 @@ function lock(c,x,y,s,ink,detail){
 function photo(c,img,x,y,w,h,opt={}){
  const iw=img?.naturalWidth||img?.width,ih=img?.naturalHeight||img?.height;
  if(!iw||!ih)return;
+ if(hasPhotoAlpha(img)){drawTransparentPhoto(c,img,x,y,w,h,Math.max(.45,Math.min(2.6,Number(opt.scale)||1)),Number(opt.dx)||0,Number(opt.dy)||0);return;}
  c.save();round(c,x,y,w,h,opt.r??13);c.clip();
  c.fillStyle="#fffaf0";c.fillRect(x,y,w,h);
  const z=Math.max(.45,Math.min(2.6,Number(opt.scale)||1)),k=Math.max(w/iw,h/ih)*z;

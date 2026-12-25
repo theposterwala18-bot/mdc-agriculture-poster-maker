@@ -1,5 +1,5 @@
 import {openWeddingAudio} from './wedding-custom-audio.js?v=1';
-import {preflight,exportMP4} from './wedding-device-media.js';
+import {preflight,exportMP4} from './wedding-device-media.js?v=2';
 
 const sandbox=Object.freeze({mode:'test',key:/^rzp_test_[A-Za-z0-9]+$/,api:'https://tpw-wedding-razorpay-sandbox.theposterwala18.workers.dev/wedding/device/',db:'tpw-wedding-razorpay-test'});
 const pilot=Object.freeze({mode:'owner-live-5',key:/^rzp_live_[A-Za-z0-9]+$/,api:'https://tpw-wedding-owner-live-pilot.theposterwala18.workers.dev/wedding/device/',db:'tpw-wedding-razorpay-owner-live'});

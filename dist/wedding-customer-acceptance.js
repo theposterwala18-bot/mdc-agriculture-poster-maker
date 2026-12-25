@@ -1,4 +1,4 @@
-import {preflight,exportMP4} from './wedding-device-media.js';
+import {preflight,exportMP4} from './wedding-device-media.js?v=2';
 const API='https://tpw-wedding-customer-acceptance.theposterwala18.workers.dev';
 const WINDOW=3600000, DRAFT_LIFETIME=86400000, PRICE=14900;
 const deadline=(work,message,ms=15000)=>{

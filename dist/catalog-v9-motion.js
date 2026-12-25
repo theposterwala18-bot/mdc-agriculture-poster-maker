@@ -4,7 +4,7 @@ export async function startGalleryMotion(style,canvas,button){
  if(active?.canvas===canvas){stopGalleryMotion();return}
  stopGalleryMotion();const token=++epoch;active={canvas,button};if(button){button.textContent="Loading…";button.setAttribute("aria-pressed","true")}
  try{
-  engine??=Promise.all([import("./wedding-scenes.js?v=19"),import("./wedding-collection.js?v=11")]);
+  engine??=Promise.all([import("./wedding-scenes.js?v=20"),import("./wedding-collection.js?v=11")]);
   const [scene,collection]=await engine;
   const tradition=collection.traditionFor(style),bank=scene.sampleBanks[tradition]||scene.samples,language=tradition==="sikh"?"pa":"en";
   const state={...bank[language],language,style,jaggo:true,reception:true,opening:"auto",photos:{}};

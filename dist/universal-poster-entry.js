@@ -3,7 +3,7 @@
 // a cheaper/different billing route.
 const params=new URLSearchParams(location.search);
 if(!params.has("rich")){
-  await import("./universal-poster.js?v=5.13.2");
+  await import("./universal-poster.js?v=5.13.3");
 }else{
   const fail=(message)=>{
     for(const id of ["universalDownloadButton","universalZoomButton","universalResetButton","universalTemplateButton","universalSmartFillButton"]){
@@ -24,7 +24,7 @@ if(!params.has("rich")){
     if(!design||params.getAll("rich").length!==1||params.getAll("module").length!==1||params.get("module")!==design.billingModule){
       fail("This approved design and its module do not match. Open it from the template gallery.");
     }else{
-      const {startRichApproved}=await import("./rich-approved-adapter.js?v=4");
+      const {startRichApproved}=await import("./rich-approved-adapter.js?v=5");
       await startRichApproved(design);
     }
   }catch(error){console.error("Rich design initialization failed",error);fail("The design did not load. Refresh or return to Templates.");}

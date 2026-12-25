@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Original vector design based on the owner's visual reference. No reference photo, names, or telephone numbers embedded.
 export const missingExamples=[{
  id:611, name:"Urgent Missing Person", note:"Large photo, clear contact and last-seen details",look:"bold",reference:true,modules:["missing"],
@@ -21,6 +22,7 @@ export function drawMissingExample(ctx,s,t){
   a.slice(0,rows).forEach((line,i)=>{if(i===rows-1&&a.length>rows)line+="…";ctx.fillText(line,x,y+(i-(Math.min(a.length,rows)-1)/2)*Math.max(15,n)*1.34,w);});ctx.restore();
  }
  function fit(img,x,y,w,h,bg,r=18,zoom=1,dx=0,dy=0,cover=false){
+  if(hasPhotoAlpha(img)){drawTransparentPhoto(ctx,img,x,y,w,h,zoom,dx,dy);return;}
   rect(x,y,w,h,bg,r);if(!img?.naturalWidth)return;ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();
   const fn=cover?Math.max:Math.min,k=fn(w/img.naturalWidth,h/img.naturalHeight)*zoom;
   ctx.drawImage(img,x+(w-img.naturalWidth*k)/2+dx,y+(h-img.naturalHeight*k)/2+dy,img.naturalWidth*k,img.naturalHeight*k);ctx.restore();
@@ -39,8 +41,8 @@ export function drawMissingExample(ctx,s,t){
   rect(214,436,145,115,"#bdd0dc",22);ctx.fillStyle="#8ba6b9";ctx.beginPath();ctx.arc(286,478,23,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(286,527,42,24,0,0,Math.PI*2);ctx.fill();
   type("ਵਿਅਕਤੀ ਦੀ ਫੋਟੋ ਇੱਥੇ ਜੋੜੋ",285,600,{w:375,sz:27,rows:2});
  }
- if(s.secondaryPhoto?.naturalWidth){rect(342,747,168,195,"#fff",18);fit(s.secondaryPhoto,350,755,152,179,photoBG,12);}
- rect(48,252,474,705,"#ffffff00",25,p.accent);
+ if(s.secondaryPhoto?.naturalWidth){if(!hasPhotoAlpha(s.secondaryPhoto))rect(342,747,168,195,"#fff",18);fit(s.secondaryPhoto,350,755,152,179,photoBG,12);}
+ if(!hasPhotoAlpha(s.primaryPhoto))rect(48,252,474,705,"#ffffff00",25,p.accent);
  rect(544,252,488,135,p.gold,22);
  type(s.highlight,788,318,{w:445,h:115,sz:43,color:p.dark,rows:2});
  type(s.title,788,470,{w:446,h:140,sz:60,color:p.accent,rows:2});

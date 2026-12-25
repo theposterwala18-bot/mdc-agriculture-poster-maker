@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Sikh/Punjabi-specific scene art and hand-painted textile motion.
 const W=720,H=1280,T=Math.PI*2;
 const cap=x=>Math.max(0,Math.min(1,x));
@@ -34,6 +35,7 @@ function emblem(c,x,y,n,col,rot=0,shape="diamond"){
 }
 function drawBackdrop(c,img,t){
  if(!img?.width)return;
+ if(img.dataset?.photoName&&hasPhotoAlpha(img)){drawTransparentPhoto(c,img,76,118,568,475);return;}
  const scale=Math.max(W/img.width,H/img.height)*(1.05+.028*smooth(t/8)),ow=img.width*scale,oh=img.height*scale;
  c.drawImage(img,(W-ow)/2+Math.sin(t*.34)*7,(H-oh)/2+Math.cos(t*.35)*4,ow,oh);
 }

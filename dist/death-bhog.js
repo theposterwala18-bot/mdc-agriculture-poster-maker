@@ -1,4 +1,5 @@
-import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=2";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 import { createModuleBackgroundController } from "./module-background.js?v=5.8.1";
 
@@ -201,6 +202,7 @@ function drawCover(image, x, y, width, height, scale = 1, offsetX = 0, offsetY =
 }
 
 function drawPortrait(x, y, width, height, options = {}) {
+  if(hasPhotoAlpha(state.portrait)){drawTransparentPhoto(ctx,state.portrait,x,y,width,height,state.portraitScale,state.portraitX,state.portraitY);return;}
   ctx.save();
   ctx.beginPath();
   if (options.oval) {
@@ -232,6 +234,7 @@ function drawPortrait(x, y, width, height, options = {}) {
 }
 
 function drawVenueImage(x, y, width, height, border) {
+  if(hasPhotoAlpha(state.venueImage)){drawTransparentPhoto(ctx,state.venueImage,x,y,width,height);return;}
   ctx.save();
   roundedPath(ctx, x, y, width, height, 24);
   ctx.clip();

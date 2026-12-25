@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 import { illustratedWeddingSets } from "./wedding-faith-static-catalog.js?v=1";
 // Original illustrated artwork with editable canvas type. Wedding module only.
 const specs=[
@@ -145,7 +146,9 @@ export function drawRichWeddingPoster(ctx,state,t,customBackground,refresh,drawP
   const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,p.soft);grad.addColorStop(.55,"#fffaf0");grad.addColorStop(1,p.accent+"42");
   ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
  }
- if(state.primaryPhoto?.naturalWidth){
+ if(state.primaryPhoto?.naturalWidth&&hasPhotoAlpha(state.primaryPhoto)){
+  drawTransparentPhoto(ctx,state.primaryPhoto,306,1055,468,455,Number(state.primaryScale)||1,Number(state.primaryX)||0,Number(state.primaryY)||0);
+ }else if(state.primaryPhoto?.naturalWidth){
   const plate=ctx.createRadialGradient(540,1316,145,540,1316,370);
   plate.addColorStop(0,p.soft);plate.addColorStop(.65,p.soft+"ed");plate.addColorStop(1,p.soft+"00");
   ctx.fillStyle=plate;ctx.fillRect(170,982,740,630);
@@ -153,7 +156,9 @@ export function drawRichWeddingPoster(ctx,state,t,customBackground,refresh,drawP
   drawFit(ctx,state.primaryPhoto,306,1055,468,455,Number(state.primaryScale)||1,Number(state.primaryX)||0,Number(state.primaryY)||0);ctx.restore();
   round(ctx,301,1050,478,465,64);ctx.strokeStyle=p.gold;ctx.lineWidth=4;ctx.stroke();
  }
- if(state.secondaryPhoto?.naturalWidth){
+ if(state.secondaryPhoto?.naturalWidth&&hasPhotoAlpha(state.secondaryPhoto)){
+  drawTransparentPhoto(ctx,state.secondaryPhoto,750,1366,203,154);
+ }else if(state.secondaryPhoto?.naturalWidth){
   ctx.save();round(ctx,744,1360,215,166,31);ctx.fillStyle=p.soft;ctx.fill();ctx.clip();drawFit(ctx,state.secondaryPhoto,750,1366,203,154);ctx.restore();
   round(ctx,744,1360,215,166,31);ctx.strokeStyle=p.gold;ctx.lineWidth=3;ctx.stroke();
  }

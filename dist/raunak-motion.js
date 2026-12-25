@@ -1,3 +1,4 @@
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
 // Deterministic in both the interactive preview and the recorded video.
 const W=720,H=1280, TAU=Math.PI*2;
 const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
@@ -35,6 +36,7 @@ function leaf(c,x,y,size,angle,color){
 }
 function cover(c,im,x,y,w,h,time=0){
  if(!im?.width)return;
+ if(im.dataset?.photoName&&hasPhotoAlpha(im)){drawTransparentPhoto(c,im,76,122,568,485);return;}
  const scale=Math.max(w/im.width,h/im.height)*(1.055+.031*smooth(time/6));
  const ow=im.width*scale,oh=im.height*scale;
  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();

@@ -1,4 +1,4 @@
-import {preflight,exportMP4} from './wedding-device-media.js';
+import {preflight,exportMP4} from './wedding-device-media.js?v=2';
 const API='https://tpw-wedding-owner-live-pilot.theposterwala18.workers.dev/wedding/customer';
 const ONE_HOUR=3600000, DRAFT_LIFETIME=86400000;
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n/100);

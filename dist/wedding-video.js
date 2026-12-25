@@ -1,6 +1,7 @@
+import {snapshotPhotoBlob} from "./photo-alpha.js?v=1";
 import {onWeddingPriceUpdate} from "./wedding-live-price.js?v=1";
 import {openWeddingAudio,startWeddingPreview,stopWeddingPreview,clearWeddingSoundCache,clipRange} from "./wedding-custom-audio.js?v=1";
-import {samples,sampleBanks,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=19";
+import {samples,sampleBanks,schedule,duration,sceneAt,checkCopy,render,loadArt} from "./wedding-scenes.js?v=20";
 import {styles,traditionFor,traditionLabels,designThumb,hdPrice} from "./wedding-collection.js?v=11";
 const $=id=>document.getElementById(id);
 const canvas=$("preview"), c=canvas.getContext("2d");
@@ -342,12 +343,7 @@ async function captureApprovedDraft(){
  if(checkCopy(c,state))throw Error("Complete the invitation details and shorten any text that does not fit.");
  const photos={};
  for(const [key,image] of Object.entries(state.photos)){
-  const tmp=document.createElement('canvas'),scale=Math.min(1,1920/Math.max(image.naturalWidth,image.naturalHeight));
-  tmp.width=Math.max(1,Math.round(image.naturalWidth*scale));tmp.height=Math.max(1,Math.round(image.naturalHeight*scale));
-  tmp.getContext('2d').drawImage(image,0,0,tmp.width,tmp.height);
-  const preserveAlpha=/image\/(png|webp)/i.test(image.dataset.photoMime||'')||/\.(png|webp)$/i.test(image.dataset.photoName||'');
-  const blob=await new Promise(ok=>tmp.toBlob(ok,preserveAlpha?'image/png':'image/jpeg',.88));if(!blob)throw Error("This photo could not be prepared.");
-  photos[key]=blob;
+  photos[key]=await snapshotPhotoBlob(image);
  }
  delete state.photos;let choice,clip;
  if(state.sound){
@@ -360,14 +356,14 @@ async function captureApprovedDraft(){
 }
 if(customerAcceptance){
  $("status").textContent=customerDeviceOnly?"PRIVATE DEVICE TEST · MP4 download only. No payment.":"PRIVATE CUSTOMER TEST · ₹149 simulation. No real payment.";
- import('./wedding-customer-acceptance.js?v=26').then(m=>m.attachWeddingCustomerAcceptance({deviceOnly:customerDeviceOnly,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop})).catch(()=>report("Private customer test could not load. Normal preview still works."));
+ import('./wedding-customer-acceptance.js?v=27').then(m=>m.attachWeddingCustomerAcceptance({deviceOnly:customerDeviceOnly,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop})).catch(()=>report("Private customer test could not load. Normal preview still works."));
 }else if(ownerSmoke){
  $("status").textContent=livePilot?"OWNER ONLY: one real ₹5 pilot. A real ₹5 charge applies if you approve it in Razorpay.":sandbox?"Owner Razorpay Test Mode. No real charge.":"Owner MP4 test: use your actual preview. No payment.";
- import("./wedding-owner-browser-test.js?v=24").then(m=>m.attachOwnerBrowserTest({
+ import("./wedding-owner-browser-test.js?v=25").then(m=>m.attachOwnerBrowserTest({
   sandbox,livePilot,read,isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
  })).catch(()=>report("Owner test could not load. Normal preview still works."));
 }else{
- import('./wedding-customer-live.js?v=28').then(m=>m.attachWeddingLive({
+ import('./wedding-customer-live.js?v=29').then(m=>m.attachWeddingLive({
   isReviewed:()=>lastOwnerPreview===ownerFingerprint(),snapshot:captureApprovedDraft,render,schedule,duration,fonts,loadArt,stop
  })).catch(()=>{ /* Keep free preview available if checkout cannot load. */ });
 }

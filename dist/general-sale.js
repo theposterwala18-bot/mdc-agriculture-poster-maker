@@ -1,4 +1,5 @@
-import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=1";
+import {hasPhotoAlpha,drawTransparentPhoto} from "./photo-alpha.js?v=1";
+import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=2";
 import { createPosterExportController } from "./poster-export.js?v=5.9.2";
 
 const canvas = document.getElementById("gsPosterCanvas");
@@ -255,6 +256,7 @@ function drawProduct(x, y, width, height, options = {}) {
 
 function drawModel(x, y, width, height, shape = "round") {
   if (!state.modelImage?.naturalWidth) return false;
+  if(hasPhotoAlpha(state.modelImage)){drawTransparentPhoto(ctx,state.modelImage,x,y,width,height,state.modelScale);return true;}
   ctx.save();
   if (shape === "circle") {
     ctx.beginPath();

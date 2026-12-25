@@ -1,5 +1,5 @@
 import {openWeddingAudio} from './wedding-custom-audio.js?v=1';
-import {preflight,exportMP4} from './wedding-device-media.js';
+import {preflight,exportMP4} from './wedding-device-media.js?v=2';
 
 export function isVerifiedWeddingOwner(session,user){
  return session?.success===true&&session.isOwner===true&&!!user?.uid&&session.user?.uid===user.uid;
@@ -29,7 +29,7 @@ export async function attachOwnerBrowserTest({sandbox=false,livePilot=false,read
  if(sandbox||livePilot){
   btn.forEach(x=>{x.textContent=livePilot?"Download HD Video · REAL ₹5 Owner Test":"Download HD Video · Razorpay Test";x.disabled=true;});
   try{
-   const m=await import('./wedding-owner-checkout-test.js?v=24');
+   const m=await import('./wedding-owner-checkout-test.js?v=alpha-24');
    m.attachCheckoutSandbox({livePilot,auth,permitted,read,isReviewed,snapshot,render,schedule,duration,fonts,loadArt,stop,btn,bar,links,msg,clearResult});
    btn.forEach(x=>x.disabled=false);
   }catch{msg('Razorpay checkout did not load. No new payment was made.');}

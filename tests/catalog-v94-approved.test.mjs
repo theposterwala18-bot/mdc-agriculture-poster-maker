@@ -33,18 +33,18 @@ test("Only the 24 expressly approved designs, stable order, actual billing IDs a
  assert.equal(latest.length,58);
  assert.deepEqual(latest.slice(7,31).map(t=>t.id),approved.map(t=>t.id));
 });
-test("Revision-1 saved preferences and default 18 featured designs remain unchanged; Worker extends allowlist without schema migration",()=>{
+test("Revision-1 v2 preferences and default 17 Featured designs remain unchanged; Worker supports all modules",()=>{
  const current={...clone(initialGalleryCuration),revision:1};
  current.featured.wedding.reverse();current.cover.wedding=current.featured.wedding[0];
  current.featured.birthday.reverse();current.cover.birthday=current.featured.birthday[0];
  assert.deepEqual(validateConfig(current),current);
  assert.deepEqual(normalizeCuration(current),current);
  const defaults=normalizeCuration(null);
- assert.equal(homeFeatured(defaults).length,18);
- assert.equal(homeFeatured(current).length,18);
+ assert.equal(homeFeatured(defaults).length,17);
+ assert.equal(homeFeatured(current).length,17);
  assert(homeFeatured(current).every(t=>!approved.some(a=>a.id===t.id)));
  for(const [cat] of categories)assert.equal(publicCategoryCover(current,cat).id,current.cover[cat]);
- assert.equal(Object.keys(templateIds).length,8);
+ assert.equal(Object.keys(templateIds).length,10);
  for(const t of approved.filter(x=>Object.hasOwn(templateIds,x.cat))){
   assert(templateIds[t.cat].includes(t.id));
   const changed=clone(current);
@@ -53,15 +53,16 @@ test("Revision-1 saved preferences and default 18 featured designs remain unchan
   assert.deepEqual(validateConfig(changed),changed);
  }
 });
-test("Missing and animal designs appear in Latest, All, search and category filters but are browsable only; unrelated owner control unaffected",()=>{
+test("Missing and animal designs remain browsable and become independently curatable, hidden from home by default",()=>{
  const c=normalizeCuration(null);
  for(const [cat,count] of [["missing",1],["animal-sale",2]]){
-  assert(browseCategories.some(x=>x[0]===cat));assert(!categories.some(x=>x[0]===cat));assert(!Object.hasOwn(templateIds,cat));
+  assert(browseCategories.some(x=>x[0]===cat));assert(categories.some(x=>x[0]===cat));assert(Object.hasOwn(templateIds,cat));
   const rows=orderedTemplates({cat,sort:"all"},c);assert.equal(rows.length,count);
   assert.equal(orderedTemplates({cat,sort:"latest"},c).length,count);
   assert.equal(orderedTemplates({cat,sort:"all",query:rows[0].name},c).length,1);
-  assert.equal(changeFeatured(c,cat,rows[0].id,"toggle"),false);
-  const bad=clone(c);bad.featured[cat]=[rows[0].id];bad.cover[cat]=rows[0].id;
-  assert.equal(validateConfig(bad),null);assert.equal(Object.keys(normalizeCuration(bad).featured).length,8);
+  assert.equal(changeFeatured(c,cat,rows[0].id,"toggle"),true);
+  assert(!homeFeatured(c).some(t=>t.cat===cat));
+  const next=clone(c);next.homeLimits[cat]=1;
+  assert.deepEqual(validateConfig(next),next);assert.equal(homeFeatured(next).filter(t=>t.cat===cat).length,1);
  }
 });

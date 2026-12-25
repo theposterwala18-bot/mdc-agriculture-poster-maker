@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="customer-start.css?v=1.0.0" />
     <link rel="stylesheet" href="professional-home.css?v=1.0.2" />
     <link rel="stylesheet" href="wedding-video-feature.css?v=1">
-<link rel="stylesheet" href="catalog-v9.css?v=2">
+<link rel="stylesheet" href="catalog-v9.css?v=3">
 <link rel="stylesheet" href="public-poster-theme.css?v=9.1">
 <link rel="stylesheet" href="compact-home.css?v=9.2">
 <link rel="stylesheet" href="./site-brand-v93.css?v=1">
@@ -120,27 +120,34 @@
           <button type="button" data-v9-sort="latest" aria-pressed="false">✦ Latest</button>
           <button type="button" data-v9-sort="all" aria-pressed="false">All Designs</button>
         </div>
-        <div class="v9-gallery-heading"><button type="button" id="v9Back" hidden>← All Categories</button><p id="v9Count" role="status">Choose a category</p></div></div>
+        <div class="v9-gallery-heading"><button type="button" id="v9Back" hidden>← All Categories</button><p id="v9Count" role="status">Choose a category</p></div>
+          <div id="v9OwnerEntry" hidden><button type="button" id="v9OwnerOpen">★ Manage Featured</button></div></div>
+        <section id="v9OwnerPanel" class="v9-owner-panel v9-owner-featured-v2" hidden aria-label="Owner Featured manager">
+          <div class="v9-gallery-heading"><div><h3>Featured Template Manager</h3><small>Owner only · Save applies to all customers</small></div><button type="button" id="v9OwnerClose">Close</button></div>
+          <div class="v9-owner-settings">
+            <label>Module · ਮੋਡੀਊਲ<select id="v9OwnerModule"></select></label>
+            <label>Show on homepage · ਗਿਣਤੀ<select id="v9HomeLimit"></select></label>
+            <div class="v9-owner-total"><strong id="v9OwnerHomeTotal">0</strong><small>Total on homepage</small></div>
+          </div>
+          <p class="v9-owner-help">Choose 0–10 for Home (0 hides this module). Use Position for #1, #2, #3. Cover is the separate category thumbnail. Remove Featured does not delete a design.</p>
+          <p id="v9OwnerSummary" role="status"></p>
+          <div id="v9OwnerHomePreview" aria-label="Homepage order for selected module"></div>
+          <label>Find design · ਡਿਜ਼ਾਈਨ ਲੱਭੋ<input type="search" id="v9OwnerSearch" placeholder="Search this module"></label>
+          <div id="v9OwnerList" class="v9-owner-list"></div>
+          <div class="v9-owner-savebar"><button type="button" id="v9OwnerSave" class="v9-main-button">Save Featured Settings</button><p id="v9OwnerStatus" role="status"></p></div>
+        </section>
         <div id="v9Faith" class="v9-chips v9-faith" hidden></div>
         <section id="v9HomeFeatured" hidden aria-label="Featured designs"><div id="v9FeaturedGrid" class="v9-grid"></div></section>
         <h3 id="v9CategoryHeading" hidden>Browse by category · ਸ਼੍ਰੇਣੀ ਚੁਣੋ</h3>
         <div id="v9Grid" class="v9-grid v9-categories">
           <a id="v9-category-wedding" class="v9-card" href="universal-poster.html?module=wedding"><img src="assets/catalog-v9/w502.webp" alt="Wedding design" loading="eager"><strong>Wedding</strong><small lang="pa">ਵਿਆਹ</small></a>
-          <a id="v9-category-birthday" class="v9-card" href="universal-poster.html?module=general-invite"><img src="assets/catalog-v9/v8-royal-gold.webp" alt="Birthday design" loading="eager"><strong>Birthday</strong><small lang="pa">ਜਨਮ ਦਿਨ</small></a>
+          <a id="v9-category-birthday" class="v9-card" href="universal-poster.html?module=general-invite"><img src="assets/catalog-v9/v8-champagne.webp" alt="Birthday design" loading="eager"><strong>Birthday</strong><small lang="pa">ਜਨਮ ਦਿਨ</small></a>
           <a id="v9-category-bhog" class="v9-card" href="death-bhog.html"><img src="assets/catalog-v9/b19.webp" alt="Death and Bhog design" loading="lazy"><strong>Death / Bhog</strong><small lang="pa">ਭੋਗ / ਅੰਤਿਮ ਅਰਦਾਸ</small></a>
           <a id="v9-category-path" class="v9-card" href="universal-poster.html?module=path"><img src="assets/catalog-v9/p711.webp" alt="Akhand Path design" loading="lazy"><strong>Akhand Path</strong><small lang="pa">ਖੁਸ਼ੀ / ਅਖੰਡ ਪਾਠ</small></a>
           <a id="v9-category-sale" class="v9-card" href="general-sale.html"><img src="assets/catalog-v9/v8-red-flash.webp" alt="Sale design" loading="lazy"><strong>General Item Sale</strong><small lang="pa">ਆਈਟਮ ਸੇਲ</small></a>
           <a id="v9-category-agri" class="v9-card" href="index.html?module=agri-sale"><img src="assets/catalog-v9/v8-field-pro.webp" alt="Agriculture sale design" loading="lazy"><strong>Agri Implement Sale</strong><small lang="pa">ਖੇਤੀਬਾੜੀ ਸੰਦ</small></a>
           <a id="v9-category-notice" class="v9-card" href="universal-poster.html?module=announcement"><img src="assets/catalog-v9/v8-grand-opening.webp" alt="Public notice design" loading="lazy"><strong>Public Notice</strong><small lang="pa">ਜਨਤਕ ਸੂਚਨਾ</small></a>
         </div>
-        <div id="v9OwnerEntry" hidden><button type="button" id="v9OwnerOpen">Manage Featured Templates</button></div>
-        <section id="v9OwnerPanel" class="v9-owner-panel" hidden>
-          <div class="v9-gallery-heading"><div><h3>Featured Template Manager</h3><small>Owner only · Save applies to all customers</small></div><button type="button" id="v9OwnerClose">Close</button></div>
-          <label>Module <select id="v9OwnerModule"></select></label><label>Find design <input type="search" id="v9OwnerSearch"></label>
-          <p id="v9OwnerSummary" role="status"></p><div id="v9OwnerList" class="v9-owner-list"></div>
-          <button type="button" id="v9OwnerSave" class="v9-main-button">Save Featured Order</button>
-          <p id="v9OwnerStatus" role="status"></p>
-        </section>
       </section>
       <details id="v9MoreModules" class="home-block v9-more" open><summary>More Poster Categories · ਹੋਰ ਪੋਸਟਰ</summary>      <nav class="home-featured" aria-label="Featured poster templates">
         <a href="universal-poster.html?module=wedding" data-home-preview="wedding"><strong>Wedding Studio</strong><small lang="pa">ਵਿਆਹ, ਮੰਗਣੀ, ਮਹਿੰਦੀ ਤੇ ਹੋਰ ਸਮਾਗਮ</small></a>
@@ -404,6 +411,6 @@
   <script src="./site-notice.js?v=1.0.1" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
 <script type="module" src="wedding-live-price.js?v=1"></script>
-<script type="module" src="catalog-v9.js?v=8"></script>
+<script type="module" src="catalog-v9.js?v=9"></script>
 </body>
 </html>

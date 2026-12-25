@@ -1,6 +1,6 @@
 // Independent public catalog metadata service. No payment, customer, auth-session or plan tables.
 import {templateIds} from "./gallery-v9-ids.mjs";
-import {initialGalleryCuration} from "../dist/catalog-v9-default.js";
+import {initialGalleryCuration,legacyHomeLimits,upgradeLegacyCuration} from "../dist/catalog-v9-default.js";
 const MAX_BYTES=16000, encoder=new TextEncoder();
 const allowedOrigins=new Set(["https://theposterwala.in","https://www.theposterwala.in"]);
 const JWK_URL="https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
@@ -29,18 +29,28 @@ export async function verifyOwner(request,env,fetchKeys=fetch){
 }
 function exact(obj,keys){return obj&&typeof obj==="object"&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k))}
 export function validateConfig(v){
- if(!exact(v,["featured","cover","revision"])||!Number.isSafeInteger(v.revision)||v.revision<0||!exact(v.featured,cats)||!exact(v.cover,cats))return null;
- const clean={featured:{},cover:{},revision:v.revision};
+ if(!exact(v,["featured","cover","homeLimits","revision"])||!Number.isSafeInteger(v.revision)||v.revision<0||!exact(v.featured,cats)||!exact(v.cover,cats)||!exact(v.homeLimits,cats))return null;
+ const clean={featured:{},cover:{},homeLimits:{},revision:v.revision};
  for(const cat of cats){
-  const ids=v.featured[cat];if(!Array.isArray(ids)||ids.length<1||ids.length>20||new Set(ids).size!==ids.length||!ids.every(id=>typeof id==="string"&&templateIds[cat].includes(id))||typeof v.cover[cat]!=="string"||!ids.includes(v.cover[cat]))return null;
-  clean.featured[cat]=ids.slice();clean.cover[cat]=v.cover[cat];
+  const ids=v.featured[cat],n=v.homeLimits[cat];
+  if(!Array.isArray(ids)||ids.length>20||new Set(ids).size!==ids.length||!ids.every(id=>typeof id==="string"&&templateIds[cat].includes(id))||typeof v.cover[cat]!=="string"||!templateIds[cat].includes(v.cover[cat])||!Number.isInteger(n)||n<0||n>10)return null;
+  clean.featured[cat]=ids.slice();clean.cover[cat]=v.cover[cat];clean.homeLimits[cat]=n;
  }
  return clean;
+}
+export function validateLegacyConfig(v){
+ const legacyCats=Object.keys(legacyHomeLimits);
+ if(!exact(v,["featured","cover","revision"])||!Number.isSafeInteger(v.revision)||v.revision<0||!exact(v.featured,legacyCats)||!exact(v.cover,legacyCats))return null;
+ for(const cat of legacyCats){const ids=v.featured[cat];if(!Array.isArray(ids)||ids.length<1||ids.length>20||new Set(ids).size!==ids.length||!ids.every(id=>typeof id==="string"&&templateIds[cat].includes(id))||!ids.includes(v.cover[cat]))return null}
+ return validateConfig(upgradeLegacyCuration(v));
 }
 async function readConfig(env){
  const row=await env.GALLERY_DB.prepare("SELECT config_json, revision FROM gallery_config WHERE id=1").first();
  if(!row)return {...copy(initialGalleryCuration),revision:0};
- const c=JSON.parse(row.config_json);return validateConfig({...c,revision:Number(row.revision)})??{...copy(initialGalleryCuration),revision:Number(row.revision)};
+ const c={...JSON.parse(row.config_json),revision:Number(row.revision)};
+ // No D1 schema migration or write on GET. Legacy records are losslessly
+ // interpreted with new defaults; only an explicit verified-owner save upgrades.
+ return validateConfig(c)??validateLegacyConfig(c)??{...copy(initialGalleryCuration),revision:Number(row.revision)};
 }
 async function limitedBody(request){
  const declared=Number(request.headers.get("Content-Length")||0);if(declared>MAX_BYTES)throw Error("Body too large");
@@ -59,11 +69,11 @@ export function createGalleryWorker(verify=verifyOwner){return {async fetch(requ
   if(!origin||!allowedOrigins.has(origin)||!(await verify(request,env)))return json(request,{success:false,error:"Verified owner login required"},403);
   if(!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json"))return json(request,{success:false,error:"JSON required"},415);
   let body;try{body=await limitedBody(request)}catch{return json(request,{success:false,error:"Invalid or oversized JSON"},400)}
-  const proposed=validateConfig(body);if(!proposed)return json(request,{success:false,error:"Invalid template ID, cover or Featured order"},400);
-  const saved=await env.GALLERY_DB.prepare("INSERT INTO gallery_config(id,config_json,revision) SELECT 1,?,1 WHERE ?=0 ON CONFLICT(id) DO NOTHING").bind(JSON.stringify({featured:proposed.featured,cover:proposed.cover}),proposed.revision).run();
+  const proposed=validateConfig(body);if(!proposed)return json(request,{success:false,error:"Invalid template, cover, Featured order or home count. Refresh before saving."},400);
+  const saved=await env.GALLERY_DB.prepare("INSERT INTO gallery_config(id,config_json,revision) SELECT 1,?,1 WHERE ?=0 ON CONFLICT(id) DO NOTHING").bind(JSON.stringify({featured:proposed.featured,cover:proposed.cover,homeLimits:proposed.homeLimits}),proposed.revision).run();
   if(!saved.success)throw Error("Insert failed");
   if(Number(saved.meta.changes)!==1){
-   const update=await env.GALLERY_DB.prepare("UPDATE gallery_config SET config_json=?,revision=revision+1 WHERE id=1 AND revision=?").bind(JSON.stringify({featured:proposed.featured,cover:proposed.cover}),proposed.revision).run();
+   const update=await env.GALLERY_DB.prepare("UPDATE gallery_config SET config_json=?,revision=revision+1 WHERE id=1 AND revision=?").bind(JSON.stringify({featured:proposed.featured,cover:proposed.cover,homeLimits:proposed.homeLimits}),proposed.revision).run();
    if(!update.success)throw Error("Update failed");
    if(Number(update.meta.changes)!==1)return json(request,{success:false,error:"Order was changed elsewhere. Refresh the page before retrying."},409);
   }

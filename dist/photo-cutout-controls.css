@@ -28,3 +28,10 @@ body .photo-tools button.photo-mode{min-height:44px;height:auto!important}
 .tpw-processing.running .tpw-processing-title span::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border-radius:50%;background:#b63e78;animation:tpw-process-pulse 1.5s ease-in-out infinite}
 @keyframes tpw-process-pulse{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.tpw-processing.running .tpw-processing-title span::after{animation:none}.tpw-processing progress::-webkit-progress-value{transition:none}}
+
+/* Visible from the original HTML on iPhone and desktop, even before the AI engine loads. */
+.tpw-cutout-help{margin:0 0 10px;font-size:12px;font-weight:650;color:#71465d;line-height:1.45}
+button.tpw-photo-cutout{display:flex!important;align-items:center;justify-content:center;gap:5px;background:#fce7f1;border-color:#cfa0b7;color:#64143b;font-size:14px;min-height:44px;font-weight:800;text-decoration:none}
+.tpw-cutout-slot:has(>.universal-logo-card){grid-column:1/-1}
+.tpw-cutout-slot>.universal-file-card{width:100%;box-sizing:border-box}
+button.tpw-photo-cutout:focus-visible{outline:2px solid #64143b;outline-offset:2px}

@@ -23,7 +23,9 @@
 <link rel="stylesheet" href="public-poster-theme.css?v=9.1">
 <link rel="stylesheet" href="./site-brand-v93.css?v=1">
 <link rel="stylesheet" href="./saved-designs.css?v=2">
-<link rel="stylesheet" href="./photo-cutout-controls.css?v=2">
+<link rel="stylesheet" href="./photo-cutout-controls.css?v=3">
+<link rel="stylesheet" href="./mobile-live-preview.css?v=2">
+<link rel="stylesheet" href="./customer-ui-review.css?v=2">
 </head>
   <body class="universal-page">
     <header class="topbar universal-topbar" id="universalTopbar">
@@ -88,22 +90,22 @@
         <details open>
           <summary><span class="section-number">3</span>Photos ਅਤੇ Logo</summary>
           <div class="details-body">
-            <p id="premiumSampleNote" class="helper-text" hidden>Sample portrait — upload your own photo before downloading. ਆਪਣੀ ਫੋਟੋ ਲਗਾਓ।</p><div class="universal-upload-grid">
-              <label class="universal-file-card" id="primaryPhotoCard">
+            <p class="tpw-cutout-help">AI Remove Background · ਫੋਟੋ ਚੁਣੋ ਜਾਂ ਪਹਿਲਾਂ ਲਾਈ ਫੋਟੋ ਦਾ Background ਹਟਾਓ।</p><p id="premiumSampleNote" class="helper-text" hidden>Sample portrait — upload your own photo before downloading. ਆਪਣੀ ਫੋਟੋ ਲਗਾਓ।</p><div class="universal-upload-grid">
+              <div class="tpw-cutout-slot"><label class="universal-file-card" id="primaryPhotoCard">
                 <strong id="primaryPhotoLabel">ਮੁੱਖ Photo Upload</strong>
                 <small>JPG ਜਾਂ PNG</small>
                 <input id="primaryPhotoInput" type="file" accept="image/*" />
-              </label>
-              <label class="universal-file-card" id="secondaryPhotoCard">
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="primaryPhotoInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button></div>
+              <div class="tpw-cutout-slot"><label class="universal-file-card" id="secondaryPhotoCard">
                 <strong id="secondaryPhotoLabel">ਦੂਜੀ Photo (Optional)</strong>
                 <small>JPG ਜਾਂ PNG</small>
                 <input id="secondaryPhotoInput" type="file" accept="image/*" />
-              </label>
-              <label class="universal-file-card universal-logo-card" id="universalLogoCard">
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="secondaryPhotoInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button></div>
+              <div class="tpw-cutout-slot"><label class="universal-file-card universal-logo-card" id="universalLogoCard">
                 <strong>Logo Upload</strong>
                 <small>Optional PNG/JPG</small>
                 <input id="universalLogoInput" type="file" accept="image/*" />
-              </label>
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="universalLogoInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button></div>
             </div>
             <div class="universal-photo-actions">
               <button class="secondary-button" id="removePrimaryPhoto" type="button">ਮੁੱਖ Photo ਹਟਾਓ</button>
@@ -150,6 +152,7 @@
     <script type="module" src="universal-poster-entry.js?v=6"></script>
     <script src="./site-notice.js?v=1.0.0" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
-<script type="module" src="./photo-cutout-controls.js?v=3"></script>
+<script defer src="./photo-cutout-controls.js?v=4"></script>
+<script type="module" src="./mobile-live-preview.js?v=2"></script>
 </body>
 </html>

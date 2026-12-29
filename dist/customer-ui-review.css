@@ -1,0 +1,49 @@
+/* Presentation only; pricing, catalog order and owner settings remain untouched. */
+.v9-static-design .v9-create-action{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px 5px;border-radius:9px;background:#64143b;color:#fff;text-align:center;text-decoration:none;font:800 .85rem/1.2 system-ui,sans-serif}
+.v9-static-design .v9-create-action:focus-visible{outline:3px solid #c890a7;outline-offset:2px}
+.v9-static-design .tpw-design-share-button{border-color:#ecd4df;background:#fff9fc;color:#65344c;font-size:.75rem;min-height:38px}
+.tpw-quick-studios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.tpw-quick-studios a{display:flex;gap:5px;align-items:center;justify-content:space-between;padding:8px 10px;min-height:44px;border:1px solid #e6c5d2;border-radius:10px;background:#fff;color:#64143b;font:750 .85rem/1.2 system-ui,sans-serif;text-decoration:none}
+.tpw-quick-studios span{font-size:.72rem;color:#8b3159;white-space:nowrap}
+.tpw-wedding-shell .intro .beta-callout strong>span{display:inline}
+@media(max-width:760px){
+ .tpw-wedding-shell .intro{padding:13px 15px!important;margin:4px 0 10px}
+ .tpw-wedding-shell .intro h1{font-size:clamp(1.42rem,5.5vw,2rem)!important}
+ .tpw-wedding-shell .intro p{margin:3px 0;font-size:.84rem}
+ .tpw-wedding-shell .intro .beta-callout{margin-top:8px;padding:7px 10px}
+ .tpw-wedding-shell .intro .beta-callout span,.tpw-wedding-shell .intro .beta-callout small{font-size:.76rem}
+ .tpw-wedding-shell .catalog-toolbar{gap:5px}
+ .tpw-wedding-shell .catalog-toolbar label{margin:2px 0}
+ .tpw-quick-studios a{font-size:.73rem;padding:7px}
+ .tpw-quick-studios span{font-size:.65rem}
+}
+
+/* A compact editor navigation bar, not a second homepage masthead.
+   Keep every original link and reset handler; desktop and tool pages unchanged. */
+@media(max-width:760px){
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar{
+  gap:9px;padding:10px 12px 11px;background:linear-gradient(125deg,#571331,#64143b 65%,#751b46)
+ }
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar .brand-lockup{display:grid;grid-template-columns:54px 36px minmax(0,1fr);gap:9px;align-items:center}
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar .module-home-button{
+  margin:0;padding:5px 3px;min-height:44px;width:54px;border-radius:10px;font-size:11px;line-height:1.2;background:#ffffff0e;border-color:#ffffff40;text-decoration:none
+ }
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar .brand-mark{
+  width:36px;height:36px;border-radius:10px;font-size:18px
+ }
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar .brand-lockup>div:last-child{min-width:0}
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar .eyebrow{display:block;font:700 9px/1.2 system-ui,sans-serif;letter-spacing:.11em;margin:0 0 3px;color:#ffe0a4}
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar h1{
+  white-space:normal!important;overflow:visible;text-overflow:clip;max-width:100%;font-size:clamp(13px,3.65vw,16px);line-height:1.25;letter-spacing:0;text-wrap:balance
+ }
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar-actions{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center
+ }
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar-actions .ghost-button{
+  display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;height:auto;padding:6px 3px;width:100%;min-width:0;border-radius:9px;border:1px solid #ffffff40;background:#ffffff10;color:#fff;font-size:clamp(10px,2.95vw,13px);font-weight:700;line-height:1.18;text-decoration:none;text-align:center;white-space:normal
+ }
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar-actions .ghost-button img{width:15px;height:15px;margin:0!important;flex:none}
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar-actions button.ghost-button{background:#fff3e6;color:#64143b;border-color:#ffe0a4}
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar-actions :is(.ghost-button,.module-home-button):focus-visible{outline:2px solid #ffdf9b;outline-offset:2px}
+ body:is(.universal-page,.general-sale-page,.bhog-page) .topbar-actions .header-counter:not([hidden]){grid-column:1/-1;justify-self:end}
+}

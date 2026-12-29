@@ -19,7 +19,9 @@
 <link rel="stylesheet" href="public-poster-theme.css?v=9.1">
 <link rel="stylesheet" href="./site-brand-v93.css?v=1">
 <link rel="stylesheet" href="./saved-designs.css?v=2">
-<link rel="stylesheet" href="./photo-cutout-controls.css?v=2">
+<link rel="stylesheet" href="./photo-cutout-controls.css?v=3">
+<link rel="stylesheet" href="./mobile-live-preview.css?v=2">
+<link rel="stylesheet" href="./customer-ui-review.css?v=2">
 </head>
   <body class="general-sale-page">
     <header class="topbar gs-topbar">
@@ -89,7 +91,7 @@
                 <small>PNG ਜਾਂ JPG</small>
                 <input id="gsLogoInput" type="file" accept="image/*" />
               </span>
-            </label>
+            </label><button type="button" class="tpw-photo-cutout" data-cutout-input="gsLogoInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button>
             <label class="range-control field-wide">
               <span>Logo Size <output id="gsLogoScaleValue">100%</output></span>
               <input id="gsLogoScale" type="range" min="45" max="170" value="100" />
@@ -147,12 +149,12 @@
                 <strong>Product Photo Upload</strong>
                 <small>Transparent PNG ਸਭ ਤੋਂ ਵਧੀਆ</small>
                 <input id="gsProductInput" type="file" accept="image/*" />
-              </label>
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="gsProductInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button>
               <label class="gs-file-card gs-photo-card" id="gsModelCard">
                 <strong>ਕੁੜੀ / Model Photo</strong>
                 <small>Optional photo</small>
                 <input id="gsModelInput" type="file" accept="image/*" />
-              </label>
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="gsModelInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button>
             </div>
             <div class="gs-photo-actions">
               <button class="secondary-button" id="gsRemoveProduct" type="button">Product Photo ਹਟਾਓ</button>
@@ -219,7 +221,7 @@
               <label class="secondary-button gs-upload-background">
                 ਆਪਣਾ Background Upload
                 <input id="gsBackgroundInput" type="file" accept="image/*" />
-              </label>
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="gsBackgroundInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button>
               <button class="secondary-button" id="gsRemoveBackground" type="button">Uploaded Background ਹਟਾਓ</button>
             </div>
           </div>
@@ -284,6 +286,7 @@
     <script type="module" src="general-sale.js?v=5.10.3"></script>
     <script src="./site-notice.js?v=1.0.0" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
-<script type="module" src="./photo-cutout-controls.js?v=3"></script>
+<script defer src="./photo-cutout-controls.js?v=4"></script>
+<script type="module" src="./mobile-live-preview.js?v=2"></script>
 </body>
 </html>

@@ -1,0 +1,28 @@
+/* Phone-only companion preview; the native canvas and export pipeline stay unchanged. */
+.tpw-live-dock[hidden],.tpw-live-dock [hidden]{display:none!important}
+.tpw-live-dock{display:none}
+@media(max-width:760px){
+ .tpw-live-dock{position:fixed;z-index:45;top:calc(var(--tpw-vv-top,0px) + max(6px,env(safe-area-inset-top)));left:calc(var(--tpw-vv-left,0px) + var(--tpw-vv-width,100vw) / 2);transform:translateX(-50%);width:min(calc(var(--tpw-vv-width,100vw) - 20px),420px);box-sizing:border-box;display:flex;gap:11px;align-items:center;padding:8px 10px;border:1px solid #e6c6d3;border-radius:14px;background:#fff8fc;color:#482337;box-shadow:0 5px 22px #421b3433;text-align:left}
+ .tpw-live-dock canvas{display:block;flex:0 0 auto;width:auto;height:170px;max-width:46%;object-fit:contain;border-radius:5px;background:#eee4eb}
+ .tpw-live-dock[data-size=compact] canvas{height:106px}
+ .tpw-live-dock[data-size=hidden]{width:auto;left:calc(var(--tpw-vv-left,0px) + var(--tpw-vv-width,100vw) - 10px);right:auto;transform:translateX(-100%);padding:4px;background:#fff}
+ .tpw-live-dock-copy{flex:1;min-width:0;display:grid;gap:4px;align-content:center}
+ .tpw-live-dock-copy strong{font:800 13px/1.25 system-ui,sans-serif;color:#64143b}
+ .tpw-live-dock-copy small{font:500 11px/1.3 system-ui,sans-serif;color:#745265}
+ .tpw-live-dock-controls{display:flex;flex-wrap:wrap;gap:5px}
+ .tpw-live-dock button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 10px;border:1px solid #ddb5c7;border-radius:9px;background:white;color:#64143b;font:750 12px/1.1 system-ui,sans-serif;cursor:pointer;white-space:normal}
+ .tpw-live-dock button:focus-visible{outline:2px solid #64143b;outline-offset:2px}
+ .tpw-live-dock[data-size=hidden] .tpw-live-dock-copy strong,.tpw-live-dock[data-size=hidden] .tpw-live-dock-copy small{display:none}
+ .tpw-live-dock[data-size=hidden] .tpw-live-dock-copy{display:block}
+ .tpw-live-dock-active :is(input,textarea,select,summary){scroll-margin-top:calc(var(--tpw-dock-height,0px) + 24px)}
+}
+/* The original mobile editor header was itself 160px sticky; do not stack it
+   underneath the floating preview. Home and all desktop headers are untouched. */
+@media(max-width:760px){
+ body:is(.universal-page,.general-sale-page,.bhog-page,.gallery-agri-open) .topbar{position:relative!important;top:auto!important}
+}
+
+/* Lock the chosen preview size across keyboard resize, and avoid iOS auto-zoom on edit fields. */
+@media(max-width:760px){
+ :is(.universal-editor,.bhog-editor,.gs-editor,#posterWorkspace .editor-panel,.layout .panel) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){font-size:16px!important}
+}

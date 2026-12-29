@@ -24,7 +24,8 @@ if(root){
   const link=el("a","v9-card-link");link.href=t.href;link.setAttribute("aria-label","Edit "+t.name);
   link.append(img(t),el("strong","",t.name),el("small","",title(t)));
   if(curation.featured[t.cat]?.includes(t.id))link.append(el("span","v9-tag","★ Featured"));else if(t.batch)link.append(el("span","v9-tag","✦ New"));
-  n.append(link,createDesignShareButton(t));return n;
+  const edit=el("a","v9-create-action","Edit & Create →");edit.href=t.href;edit.setAttribute("aria-label","Edit and create "+t.name);
+  n.append(link,edit,createDesignShareButton(t));return n;
  }
  function choose(cat,scroll=true){state.cat=cat;state.sort=cat==="all"?"featured":"all";state.query="";state.faith="all";$("v9Search").value="";render();if(scroll)$("catalogV9").scrollIntoView({block:"start"});}
  function categoryCard(cat,label,pa){

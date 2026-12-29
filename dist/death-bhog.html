@@ -21,7 +21,9 @@
 <link rel="stylesheet" href="public-poster-theme.css?v=9.1">
 <link rel="stylesheet" href="./site-brand-v93.css?v=1">
 <link rel="stylesheet" href="./saved-designs.css?v=2">
-<link rel="stylesheet" href="./photo-cutout-controls.css?v=2">
+<link rel="stylesheet" href="./photo-cutout-controls.css?v=3">
+<link rel="stylesheet" href="./mobile-live-preview.css?v=2">
+<link rel="stylesheet" href="./customer-ui-review.css?v=2">
 </head>
   <body class="bhog-page">
     <header class="topbar bhog-topbar">
@@ -86,12 +88,12 @@
                 <strong>ਮੁੱਖ ਫੋਟੋ Upload ਕਰੋ</strong>
                 <small>JPG ਜਾਂ PNG</small>
                 <input id="bhogPortraitInput" type="file" accept="image/*" />
-              </label>
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="bhogPortraitInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button>
               <label class="bhog-file-card" id="bhogVenueCard">
                 <strong>ਗੁਰਦੁਆਰਾ / ਸਥਾਨ ਦੀ ਫੋਟੋ</strong>
                 <small>Optional — Template 3</small>
                 <input id="bhogVenueInput" type="file" accept="image/*" />
-              </label>
+              </label><button type="button" class="tpw-photo-cutout" data-cutout-input="bhogVenueInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button>
             </div>
             <div class="bhog-photo-actions">
               <button class="secondary-button" id="bhogRemovePortrait" type="button">ਮੁੱਖ ਫੋਟੋ ਹਟਾਓ</button>
@@ -173,6 +175,7 @@
     <script type="module" src="death-bhog.js?v=5.10.3"></script>
     <script src="./site-notice.js?v=1.0.0" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
-<script type="module" src="./photo-cutout-controls.js?v=3"></script>
+<script defer src="./photo-cutout-controls.js?v=4"></script>
+<script type="module" src="./mobile-live-preview.js?v=2"></script>
 </body>
 </html>

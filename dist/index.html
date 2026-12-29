@@ -33,7 +33,9 @@
 <link rel="stylesheet" href="./site-brand-v93.css?v=1">
 <link rel="stylesheet" href="design-share.css?v=1">
 <link rel="stylesheet" href="./saved-designs.css?v=2">
-<link rel="stylesheet" href="./photo-cutout-controls.css?v=2">
+<link rel="stylesheet" href="./photo-cutout-controls.css?v=3">
+<link rel="stylesheet" href="./mobile-live-preview.css?v=2">
+<link rel="stylesheet" href="./customer-ui-review.css?v=2">
 </head>
   <body class="professional-home" data-hide-resolved-payment-notice>
     <header class="topbar">
@@ -137,6 +139,7 @@
           <div id="v9OwnerList" class="v9-owner-list"></div>
           <div class="v9-owner-savebar"><button type="button" id="v9OwnerSave" class="v9-main-button">Save Featured Settings</button><p id="v9OwnerStatus" role="status"></p></div>
         </section>
+        <div class="tpw-quick-studios"><a href="wedding-catalog.html">Wedding Video Invitations <span>Browse →</span></a><a href="custom-service.html">Custom Design Studio <span>Explore →</span></a></div>
         <div id="v9Faith" class="v9-chips v9-faith" hidden></div>
         <section id="v9HomeFeatured" hidden aria-label="Featured designs"><div id="v9FeaturedGrid" class="v9-grid"></div></section>
         <h3 id="v9CategoryHeading" hidden>Browse by category · ਸ਼੍ਰੇਣੀ ਚੁਣੋ</h3>
@@ -285,8 +288,8 @@
             <div class="field field-wide">
               <span>Poster ਦੇ ਸਾਈਡ Logo / Photo</span>
               <div class="logo-upload-grid">
-                <label class="logo-upload"><span id="leftLogoPreview">ਖੱਬਾ Logo</span><input id="leftLogoInput" type="file" accept="image/*" /></label>
-                <label class="logo-upload"><span id="rightLogoPreview">ਸੱਜਾ Logo</span><input id="rightLogoInput" type="file" accept="image/*" /></label>
+                <div class="tpw-cutout-slot"><label class="logo-upload"><span id="leftLogoPreview">ਖੱਬਾ Logo</span><input id="leftLogoInput" type="file" accept="image/*" /></label><button type="button" class="tpw-photo-cutout" data-cutout-input="leftLogoInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button></div>
+                <div class="tpw-cutout-slot"><label class="logo-upload"><span id="rightLogoPreview">ਸੱਜਾ Logo</span><input id="rightLogoInput" type="file" accept="image/*" /></label><button type="button" class="tpw-photo-cutout" data-cutout-input="rightLogoInput" onclick="if(!this.dataset.cutoutReady)alert('AI Photo Tool is still loading. Please wait or reopen the page.')">✂ AI Remove Background</button></div>
                 <button class="secondary-button same-logo-button" id="sameLogoButton" type="button">ਖੱਬਾ Logo ਦੋਵੇਂ ਪਾਸੇ ਲਗਾਓ</button>
               </div>
               <div class="logo-size-grid">
@@ -412,7 +415,8 @@
   <script src="./site-notice.js?v=1.0.1" defer></script>
 <script type="module" src="welcome-offer.js?v=1"></script>
 <script type="module" src="wedding-live-price.js?v=1"></script>
-<script type="module" src="catalog-v9.js?v=9"></script>
-<script type="module" src="./photo-cutout-controls.js?v=3"></script>
+<script type="module" src="catalog-v9.js?v=10"></script>
+<script defer src="./photo-cutout-controls.js?v=4"></script>
+<script type="module" src="./mobile-live-preview.js?v=2"></script>
 </body>
 </html>

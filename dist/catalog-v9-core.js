@@ -1,5 +1,5 @@
 import {matchesCatalogSearch,templateSearchFields,normalizeSearch} from "./catalog-smart-search.js?v=1";
-import {galleryTemplates} from "./catalog-v9-data.js?v=3";
+import {galleryTemplates} from "./catalog-v9-data.js?v=4";
 import {initialGalleryCuration,upgradeLegacyCuration} from "./catalog-v9-default.js?v=2";
 export const categories=[
  ["wedding","Wedding","ਵਿਆਹ"],["birthday","Birthday","ਜਨਮ ਦਿਨ"],["bhog","Death / Bhog","ਭੋਗ / ਅੰਤਿਮ ਅਰਦਾਸ"],["path","Akhand Path / Sukhmani Sahib","ਖੁਸ਼ੀ / ਅਖੰਡ ਪਾਠ"],["sale","General Item Sale","ਜਨਰਲ ਆਈਟਮ ਸੇਲ"],["agri","Agri Implement Sale","ਖੇਤੀਬਾੜੀ ਸੰਦ"],["notice","Public Notice","ਜਨਤਕ ਸੂਚਨਾ"],["video","Wedding Video","ਵੀਡੀਓ ਸੱਦਾ"]

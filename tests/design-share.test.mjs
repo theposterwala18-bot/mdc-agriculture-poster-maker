@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {publicGalleryTemplates} from "../dist/catalog-v9-core.js";
 import {publicDesignUrl,publicShareUrl,shareOptions} from "../dist/design-share.js";
-test("all 258 public cards share their unique preview URL and retain the exact editor URL with no session data",()=>{
- assert.equal(publicGalleryTemplates.length,258);
+test("all 267 public cards share their unique preview URL and retain the exact editor URL with no session data",()=>{
+ assert.equal(publicGalleryTemplates.length,267);
  for(const t of publicGalleryTemplates){
   const d=shareOptions(t.href,t.name);
   assert.equal(d.editorUrl,new URL(t.href,"https://theposterwala.in/").href);

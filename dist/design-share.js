@@ -1,4 +1,4 @@
-import {publicGalleryTemplates} from "./catalog-v9-core.js?v=5";
+import {publicGalleryTemplates} from "./catalog-v9-core.js?v=6";
 // Share public template routes only, never the user's edited text, photos, order,
 // login state, or current URL. All sharing destinations require an explicit click.
 const origin="https://theposterwala.in";

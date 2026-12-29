@@ -1,0 +1,74 @@
+/* Mobile catalog masthead only. No authentication, owner visibility, pricing,
+   menu behavior, counters, gallery or editor changes. */
+@media(max-width:760px){
+ .professional-home:not(.gallery-agri-open) .topbar{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;
+  gap:6px;padding:8px 11px 7px;min-height:0;
+  background:linear-gradient(120deg,#571331,#64143b 64%,#761d46);
+ }
+ .professional-home:not(.gallery-agri-open) .topbar>.brand-lockup{
+  grid-column:1;grid-row:1;display:flex;align-items:center;gap:7px;width:100%;min-width:0;min-height:44px
+ }
+ .professional-home:not(.gallery-agri-open) .topbar>.brand-lockup .brand-mark-logo{
+  width:32px;height:32px;flex:0 0 32px;box-shadow:none
+ }
+ .professional-home:not(.gallery-agri-open) .topbar>.brand-lockup .home-brand{
+  display:block;white-space:normal;overflow-wrap:normal;font-size:clamp(13px,3.7vw,16px);font-weight:800;line-height:1.15
+ }
+ /* Children retain their original DOM, IDs, event handlers and security state. */
+ .professional-home:not(.gallery-agri-open) .topbar>.topbar-actions{display:contents}
+ .professional-home:not(.gallery-agri-open) #plansButton{
+  grid-column:2;grid-row:1;min-height:44px;padding:7px 10px;border-radius:9px;
+  font:750 12px/1.15 system-ui,sans-serif;white-space:nowrap;color:#4e1631;background:#ffe6ac
+ }
+ .professional-home:not(.gallery-agri-open) #siteMenuButton:not([hidden]){
+  grid-column:3;grid-row:1;min-height:44px;padding:7px 10px;gap:4px;margin:0;
+  border-radius:9px;border:1px solid #ffffff40;background:#ffffff14;
+  color:#fff;font:750 12px/1.15 system-ui,sans-serif;white-space:nowrap
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-auth-shell{
+  grid-column:1/-1;grid-row:2;width:100%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:stretch
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-controls{
+  width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:grid;
+  grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;
+  padding:2px 4px 2px 7px;min-height:48px;border-radius:10px;
+  border:1px solid #ffffff25;background:#ffffff0b;box-shadow:none
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-controls:has(.tpw-owner-link){
+  grid-template-columns:minmax(0,1fr) auto auto
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-identity{min-width:0;gap:6px;overflow:hidden}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-avatar{width:28px;height:28px;flex:0 0 28px;border-width:1px}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-copy{display:grid;min-width:0;flex:1}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-copy strong{
+  max-width:none;min-width:0;font-size:12px;font-weight:750;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-user-copy small{
+  margin:2px 0 0;color:#f6dcea;font:500 10px/1.15 system-ui,sans-serif;white-space:nowrap
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions :is(.tpw-logout-button,.tpw-owner-link){
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-height:44px;padding:6px 8px;margin:0;border-radius:8px;white-space:nowrap;
+  font:750 11px/1.15 system-ui,sans-serif;text-decoration:none
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-logout-button{background:#42112b;color:#fff;border:1px solid #ffffff26}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-owner-link{background:#f5d483;color:#482337}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .tpw-google-login{
+  min-height:44px;width:100%;justify-content:center;border-radius:9px;box-shadow:none;font-size:12px;padding:7px 10px
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .header-counter:not([hidden]){
+  grid-column:1/-1;grid-row:3;justify-self:end;align-self:center;
+  width:auto;min-height:0;gap:4px;padding:0;border:0;border-radius:0;background:transparent
+ }
+ .professional-home:not(.gallery-agri-open) .topbar-actions .public-counter-badge{height:18px;max-width:130px;object-fit:contain}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .counter-fallback{font-size:10px;color:#f9dbe9}
+ .professional-home:not(.gallery-agri-open) .topbar-actions .home-nav{grid-column:1/-1;grid-row:4;min-width:0}
+ .professional-home:not(.gallery-agri-open) .topbar :is(a,button):focus-visible{outline:2px solid #ffdf9b;outline-offset:2px}
+}
+@media(max-width:350px){
+ .professional-home:not(.gallery-agri-open) .topbar{padding-inline:8px;gap:5px}
+ .professional-home:not(.gallery-agri-open) .topbar>.brand-lockup{gap:5px}
+ .professional-home:not(.gallery-agri-open) #plansButton,.professional-home:not(.gallery-agri-open) #siteMenuButton:not([hidden]){padding-inline:7px}
+ .professional-home:not(.gallery-agri-open) .topbar-actions :is(.tpw-logout-button,.tpw-owner-link){padding-inline:5px;font-size:10.5px}
+}

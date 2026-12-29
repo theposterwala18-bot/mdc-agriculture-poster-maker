@@ -25,3 +25,13 @@ test('Only the nine 28 December approved IDs are public; original Featured uncha
   assert(fs.existsSync('dist/share/'+row.id+'.html'));
  }
 });
+test('Immutable release entrypoints match the verified canonical catalogue, not a cached older import',async()=>{
+ const [a,b]=await Promise.all([import('../dist/catalog-v9-core-20261228.js'),import('../dist/catalog-v9-core.js')]);
+ assert.deepEqual(a.publicGalleryTemplates,b.publicGalleryTemplates);
+ assert.equal(a.publicGalleryTemplates.length,267);
+ assert(fs.readFileSync('dist/index.html','utf8').includes('src="catalog-v9-20261228.js"'));
+ for(const [old,alias] of [['catalog-v9.js','catalog-v9-20261228.js'],['catalog-v9-core.js','catalog-v9-core-20261228.js'],['catalog-v9-data.js','catalog-v9-data-20261228.js'],['design-share.js','design-share-20261228.js']]){
+  const strip=s=>s.replace(/(?:-20261228\.js|\.js\?v=\d+)/g,'.js');
+  assert.equal(strip(fs.readFileSync('dist/'+old,'utf8')),strip(fs.readFileSync('dist/'+alias,'utf8')));
+ }
+});

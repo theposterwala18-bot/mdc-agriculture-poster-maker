@@ -66,3 +66,25 @@ const newPending=newRecords.map(r=>{
 });
 for(const {f,b} of newPending)if(!fs.existsSync(f)){fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,b,{flag:'wx'});}
 console.log('Verified 24 Dec approved assets: '+newPending.length);
+
+// Exact revised selection, approved on 30 Dec.
+const dec30Manifest=JSON.parse(fs.readFileSync(path.join(packs,'rich-20261230-manifest.json'),'utf8'));
+const dec30Ids=new Set(["tpw-20261225-01","tpw-20261225-02","tpw-20261225-03","tpw-20261225-04","tpw-20261225-08","tpw-20261225-09","tpw-20261225-11","tpw-20261225-12","tpw-20261226-01","tpw-20261226-02","tpw-20261226-04","tpw-20261226-05","tpw-20261226-06","tpw-20261226-11","tpw-20261226-12","tpw-20261226-13","tpw-20261227-01","tpw-20261227-02","tpw-20261227-03","tpw-20261227-04","tpw-20261227-09","tpw-20261227-10","tpw-20261227-12"]);
+const dec30Bytes=Buffer.concat(dec30Manifest.parts.map(p=>{
+ if(!/^rich-20261230-\d{2}\.part$/.test(p.file))throw Error('Invalid 30 Dec pack filename');
+ const b=fs.readFileSync(path.join(packs,p.file));if(hash(b)!==p.sha256)throw Error('30 Dec asset pack integrity failure');return b;
+}));
+if(hash(dec30Bytes)!==dec30Manifest.sha256)throw Error('30 Dec archive integrity failed');
+const dec30Records=JSON.parse(gunzipSync(dec30Bytes,{maxOutputLength:70000000}).toString('utf8'));
+if(!Array.isArray(dec30Records)||dec30Records.length!==46||dec30Records.length!==dec30Manifest.count||new Set(dec30Records.map(r=>r.name)).size!==46)throw Error('Invalid revised asset set');
+const dec30Pending=dec30Records.map(r=>{
+ const match=/^(tpw-202612(?:25|26|27)-\d{2})\.(svg|webp)$/.exec(r.name);
+ if(!match||!dec30Ids.has(match[1]))throw Error('Unapproved asset '+r.name);
+ const b=Buffer.from(r.data,'base64'), valid=match[2]==='svg'?b.toString('utf8').includes('<svg'):b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP';
+ if(!valid||hash(b)!==r.sha256)throw Error('Invalid approved artwork '+r.name);
+ const f=path.join(dest,'rich-approved',r.name);
+ if(fs.existsSync(f)&&hash(fs.readFileSync(f))!==r.sha256)throw Error('Refusing changed artwork '+r.name);
+ return {f,b};
+});
+for(const {f,b} of dec30Pending)if(!fs.existsSync(f)){fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,b,{flag:'wx'});}
+console.log('Verified 23 newly approved posters (46 files).');

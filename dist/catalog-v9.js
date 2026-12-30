@@ -1,7 +1,7 @@
-import {createDesignShareButton} from "./design-share.js?v=3";
-import {galleryTemplates} from "./catalog-v9-data.js?v=4";
+import {createDesignShareButton} from "./design-share.js?v=4";
+import {galleryTemplates} from "./catalog-v9-data.js?v=5";
 import {GALLERY_ENDPOINT} from "./catalog-v9-endpoint.js?v=2";
-import {categories,browseCategories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,homeModuleFeatured,setHomeLimit,clone,isPublicTemplate,publicGalleryTemplates,publicCategoryCover} from "./catalog-v9-core.js?v=6";
+import {categories,browseCategories,byId,normalizeCuration,orderedTemplates,changeFeatured,homeFeatured,homeModuleFeatured,setHomeLimit,clone,isPublicTemplate,publicGalleryTemplates,publicCategoryCover} from "./catalog-v9-core.js?v=7";
 import {startGalleryMotion,stopGalleryMotion} from "./catalog-v9-motion.js?v=1";
 const $=id=>document.getElementById(id);
 const root=$("catalogV9");

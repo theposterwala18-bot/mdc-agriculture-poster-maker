@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {approvedGallery20261230 as gallery} from '../dist/catalog-20261230-approved.js';
+import {richApproved20261230 as rich} from '../dist/rich-approved-20261230-data.js';
+import {byId,publicGalleryTemplates,normalizeCuration,homeFeatured} from '../dist/catalog-v9-core.js';
+import {templateIds} from '../backend/gallery-v9-ids.mjs';import {validateConfig} from '../backend/featured-gallery.worker.mjs';
+const selected={27:[1,2,3,4,9,10,12],26:[1,2,4,5,6,11,12,13],25:[1,2,3,4,8,9,11,12]};
+const id=(d,n)=>'tpw-202612'+d+'-'+String(n).padStart(2,'0');
+const expected=[27,26,25].flatMap(d=>selected[d].map(n=>id(d,n)));
+test('Exactly 23 newly approved designs are visible, editable, shareable, and allowed for Featured; 14 unselected remain absent',()=>{assert.deepEqual(gallery.map(x=>x.id),expected);assert.deepEqual(rich.map(x=>x.id),expected);assert.equal(publicGalleryTemplates.length,290);for(const d of [25,26,27])for(let n=1;n<=(d===26?13:12);n++){const x=id(d,n);if(selected[d].includes(n)){const row=byId.get(x),item=rich.find(y=>y.id===x);assert(row&&item);const url=new URL(row.href,'https://theposterwala.in');assert.equal(url.searchParams.get('rich'),x);assert.equal(url.searchParams.get('module'),item.billingModule);assert(templateIds[row.cat].includes(x));assert(fs.existsSync('dist/'+item.source));assert(fs.existsSync('dist/'+item.thumb));assert(fs.existsSync('dist/share/'+x+'.html'));let c=normalizeCuration(null);assert.equal(homeFeatured(c).length,17);if(c.featured[row.cat].length===20)c.featured[row.cat].pop();c.featured[row.cat].push(x);assert(validateConfig(c));}else{assert(!byId.has(x));assert(!Object.values(templateIds).flat().includes(x));assert(!fs.existsSync('dist/assets/rich-approved/'+x+'.svg'));assert(!fs.existsSync('dist/share/'+x+'.html'));}}});

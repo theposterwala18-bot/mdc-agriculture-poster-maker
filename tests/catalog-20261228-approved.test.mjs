@@ -8,10 +8,10 @@ import {templateIds} from '../backend/gallery-v9-ids.mjs';
 import {validateConfig} from '../backend/featured-gallery.worker.mjs';
 const selected=[1,2,3,4,5,6,7,11,12].map(n=>'tpw-20261228-'+String(n).padStart(2,'0'));
 const rejected=[8,9,10].map(n=>'tpw-20261228-'+String(n).padStart(2,'0'));
-test('Only the nine 28 December approved IDs are public; original Featured unchanged',()=>{
+test('The nine 28 December approved IDs remain public; original Featured unchanged',()=>{
  assert.deepEqual(approvedGallery20261228.map(t=>t.id),selected);
  assert.deepEqual(richApproved20261228.map(t=>t.id),selected);
- assert.equal(publicGalleryTemplates.length,267);
+ assert.equal(publicGalleryTemplates.length,290);
  for(const id of rejected){assert(!byId.has(id));assert(!Object.values(templateIds).flat().includes(id));assert(!fs.existsSync('dist/assets/rich-approved/'+id+'.svg'))}
  const c=normalizeCuration(null);
  assert.equal(homeFeatured(c).length,17);
@@ -26,12 +26,12 @@ test('Only the nine 28 December approved IDs are public; original Featured uncha
  }
 });
 test('Immutable release entrypoints match the verified canonical catalogue, not a cached older import',async()=>{
- const [a,b]=await Promise.all([import('../dist/catalog-v9-core-20261228.js'),import('../dist/catalog-v9-core.js')]);
+ const [a,b]=await Promise.all([import('../dist/catalog-v9-core-20261230.js'),import('../dist/catalog-v9-core.js')]);
  assert.deepEqual(a.publicGalleryTemplates,b.publicGalleryTemplates);
- assert.equal(a.publicGalleryTemplates.length,267);
- assert(fs.readFileSync('dist/index.html','utf8').includes('src="catalog-v9-20261228.js"'));
- for(const [old,alias] of [['catalog-v9.js','catalog-v9-20261228.js'],['catalog-v9-core.js','catalog-v9-core-20261228.js'],['catalog-v9-data.js','catalog-v9-data-20261228.js'],['design-share.js','design-share-20261228.js']]){
-  const strip=s=>s.replace(/(?:-20261228\.js|\.js\?v=\d+)/g,'.js');
+ assert.equal(a.publicGalleryTemplates.length,290);
+ assert(fs.readFileSync('dist/index.html','utf8').includes('src="catalog-v9-20261230.js"'));
+ for(const [old,alias] of [['catalog-v9.js','catalog-v9-20261230.js'],['catalog-v9-core.js','catalog-v9-core-20261230.js'],['catalog-v9-data.js','catalog-v9-data-20261230.js'],['design-share.js','design-share-20261230.js']]){
+  const strip=s=>s.replace(/(?:-20261230\.js|\.js\?v=\d+)/g,'.js');
   assert.equal(strip(fs.readFileSync('dist/'+old,'utf8')),strip(fs.readFileSync('dist/'+alias,'utf8')));
  }
 });

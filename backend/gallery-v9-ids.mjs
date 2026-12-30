@@ -1,3 +1,4 @@
+import {approvedGallery20261230} from "../dist/catalog-20261230-approved.js";
 import {approvedGallery20261228} from "../dist/catalog-20261228-approved.js";
 import {approvedGalleryV95} from "../dist/catalog-v95-approved.js";
 import {approvedGalleryTemplates} from "../dist/catalog-v94-approved.js";
@@ -5,4 +6,4 @@ export const templateIds={"wedding":["w502","w503","w505","w510","w514","w401","
 
 // All ten public gallery modules now support owner curation.
 templateIds.missing=[];templateIds["animal-sale"]=[];
-for(const t of [...approvedGalleryTemplates,...approvedGalleryV95,...approvedGallery20261228]){if(Object.hasOwn(templateIds,t.cat))templateIds[t.cat].push(t.id);}
+for(const t of [...approvedGalleryTemplates,...approvedGalleryV95,...approvedGallery20261228,...approvedGallery20261230]){if(Object.hasOwn(templateIds,t.cat))templateIds[t.cat].push(t.id);}

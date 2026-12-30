@@ -12,8 +12,8 @@ test("Only seven 24 Dec approved IDs added; preserved featured, newest order, re
  assert.deepEqual(approvedGalleryV95.map(x=>x.id),ids);
  assert.deepEqual(richApprovedV95.map(x=>x.id),ids);
  const cur=normalizeCuration(null),latest=orderedTemplates({cat:"all",sort:"latest"},cur);
- assert.deepEqual(latest.slice(9,16).map(x=>x.id),ids);
- assert.equal(latest.length,67);assert.equal(homeFeatured(cur).length,17);
+ assert.deepEqual(latest.slice(32,39).map(x=>x.id),ids);
+ assert.equal(latest.length,90);assert.equal(homeFeatured(cur).length,17);
  for(const row of approvedGalleryV95){
   const d=richApprovedV95.find(x=>x.id===row.id),u=new URL(shareOptions(row.href,row.name).editorUrl);
   assert.equal(u.searchParams.get("rich"),row.id);assert.equal(d.billingModule,billing[row.cat]);
@@ -21,6 +21,6 @@ test("Only seven 24 Dec approved IDs added; preserved featured, newest order, re
   assert(templateIds[row.cat].includes(row.id));
   const c=structuredClone(cur);assert(changeFeatured(c,row.cat,row.id,"toggle"));assert.deepEqual(validateConfig(c),c);
  }
- assert.equal(publicGalleryTemplates.length,267);
+ assert.equal(publicGalleryTemplates.length,290);
  assert(!publicGalleryTemplates.some(x=>/20261224-rich-(path-aangan|path-indigo|path-lotus|bhog-ivory|bhog-sandstone)/.test(x.id)));
 });

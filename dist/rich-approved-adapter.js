@@ -1,7 +1,7 @@
 import {validPlacement,MANUAL_LIMITS,DEFAULT_LIMITS} from "./photo-placement.js?v=1";
 import {hasPhotoAlpha} from "./photo-alpha.js?v=1";
 import {mountDraftEditor,matchingState,restoreDraftFormat} from "./saved-designs.js?v=2";
-import {richApproved} from "./rich-approved-data.js?v=3";
+import {richApproved} from "./rich-approved-data.js?v=4";
 import {createPosterExportController} from "./poster-export.js?v=5.9.2";
 const W=1080,H=1620;
 const $=id=>document.getElementById(id);
